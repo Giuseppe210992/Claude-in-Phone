@@ -16,6 +16,27 @@ android {
         versionName = "0.1.0"
     }
 
+    // Chiave di firma "da sideload" del progetto, committata di proposito e NON segreta (password nota):
+    // serve solo a dare agli APK una firma stabile, cosi' ogni build si installa sopra la precedente.
+    // Non e' una chiave di pubblicazione: per il Play Store va creata una chiave privata a parte.
+    signingConfigs {
+        create("sideload") {
+            storeFile = file("signing/cip-sideload.jks")
+            storePassword = "cipsideload"
+            keyAlias = "cip"
+            keyPassword = "cipsideload"
+        }
+    }
+
+    buildTypes {
+        debug { signingConfig = signingConfigs.getByName("sideload") }
+        release {
+            // R8 spento: l'app non e' mai stata provata con la minificazione (Jackson/OkHttp via reflection).
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("sideload")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.toVersion(libs.versions.jvm.target.get())
         targetCompatibility = JavaVersion.toVersion(libs.versions.jvm.target.get())

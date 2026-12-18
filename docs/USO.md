@@ -1,0 +1,46 @@
+# Claude in Phone — installazione e uso
+
+App Android che fa da assistente agentico "stile Claude in Chrome": osserva una pagina, pianifica micro-azioni e le esegue con tool espliciti, chiedendo conferma per le operazioni sensibili.
+
+> Stato: compila e passa test e CI, ma **non è mai stata provata su un telefono reale**. Aspettati bug; segnalali con passi e schermata.
+
+## 1. Installare l'APK
+1. Dal telefono apri **https://github.com/Giuseppe210992/Claude-in-Phone/releases/tag/latest-apk** e scarica `claude-in-phone.apk` (si aggiorna a ogni build riuscita del ramo `wp6-webview`).
+2. Apri il file. Android chiederà di consentire l'installazione da questa fonte (Chrome/File): consenti.
+3. Se compare "Play Protect", scegli *Installa comunque*: l'APK è firmato con una chiave di progetto non pubblicata sul Play Store.
+4. Requisiti: Android 8.0 (API 26) o superiore. Gli aggiornamenti si installano sopra la versione precedente (firma stabile).
+
+## 2. Primo avvio
+- Scheda **Impostazioni** → campo *Chiave Anthropic* → incolla la tua chiave API → **Salva**. La chiave è cifrata con il KeyStore del telefono e non viene mai scritta nel log.
+- Scegli il modello (default `claude-opus-5-5`; `claude-sonnet-5-5` è più veloce ed economico).
+- *Siti vietati* / *Siti consentiti*: lista nera (blocco totale) e lista bianca (fuori elenco chiede conferma). *Nascondi gli indirizzi email al modello* oscura le email nel prompt. Password, carte, IBAN e codici OTP vengono sempre oscurati.
+- Limiti di spesa integrati: 400k token per sessione, 2M al giorno.
+
+## 3. Usarla come "Claude in Chrome" (modalità browser interno — consigliata)
+1. Scheda **Agente**: apri una pagina con la barra indirizzi (**Vai**) nel browser interno; l'agente vede il DOM reale della pagina.
+2. Scrivi in *Cosa devo fare?* un compito, es. "cerca il prezzo di X su questo sito e dimmi il più basso", poi **Avvia**.
+3. Lo stato mostra il ciclo: osserva → pianifica → (conferma) → esegue → verifica. Se l'agente ha bisogno di te, compare *L'agente chiede* e rispondi con **Rispondi**.
+4. Azioni sensibili (acquisti, invio di form, ecc.) aprono *Confermi questa azione?* → **Conferma** o **Rifiuta**. Nulla di irreversibile parte senza il tuo ok.
+5. **STOP** ferma subito la sessione (vedi sotto).
+
+Limite: il browser interno non ha i tuoi login/cookie di Chrome; accedi ai siti dentro l'app.
+
+## 4. Modalità Accessibilità (per agire su Chrome reale o altre app)
+1. Impostazioni → *Informativa e consenso* → **Consenti** (leggi l'informativa).
+2. Impostazioni di Android → Accessibilità → app scaricate → **Claude in Phone** → attiva. Il servizio agisce solo mentre una sessione è attiva e solo con il consenso dato.
+3. Qui non c'è il DOM: l'agente lavora sull'albero dei nodi dello schermo (meno preciso). I campi password non vengono mai riempiti. Revoca in qualsiasi momento con **Revoca consenso**.
+
+## 5. Fermare l'agente (kill-switch)
+- Pulsante **STOP** nell'app.
+- Azione **STOP** nella notifica della sessione (servizio in primo piano).
+- **Volume giù + volume su** insieme (con il servizio di accessibilità attivo).
+- Opzionale: pulsante STOP flottante (concedi *Mostra sopra altre app* a Claude in Phone).
+
+## 6. Storico e "Annulla"
+Scheda **Storico**: ogni sessione ha un registro append-only con i passi eseguiti (schermate con dati oscurati). **Annulla** avvia una *nuova* sessione che prova a invertire i passi: passa dalle stesse politiche e conferme e **non è un rollback garantito**.
+
+## 7. Cosa NON è garantito
+Mai eseguita su dispositivo: WebView, servizio di accessibilità, notifica/overlay STOP, KeyStore, SQLite e UI vanno verificati. Libreria `anthropic-java` su API 26 non verificata. Build release senza minificazione (R8 spento di proposito).
+
+## 8. Segnalare un problema
+Indica: modello Android e versione, modalità (browser/accessibilità), cosa hai chiesto, cosa è successo e lo stato mostrato. Non incollare mai la chiave API.
