@@ -707,6 +707,32 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
   - Nessuna chiave in chiaro: `KeyStore` salva solo dati cifrati (test su DataStore).
 - **Non-regressione**: `llm:api` non importa mai `com.anthropic.*`.
 
+- **Decisioni prese in WP5** (da rispettare in WP6–WP8):
+  - `llm:anthropic` è un modulo **JVM** (kotlin-jvm, non android-library): l'SDK `anthropic-java` 3.25.0 vi si prova con test
+    locali contro un server HTTP finto (12 test sul vero parsing SSE). Può importare `com.anthropic.*` ma non `android.*`
+    (`checkNoAndroid`). Non è in `pureModules`.
+  - **Spike Android: NON eseguito.** Qui non c'è un dispositivo. Verificato: l'SDK compila e parla correttamente su JVM.
+    Aperto: Jackson/OkHttp su API 26 (serve `coreLibraryDesugaring` per `java.time`) e regole R8. Va provato come primo passo
+    di WP8 (app di prova con una chiamata in streaming); se fallisce, si apre WP5b `llm:relay` senza toccare `llm:api`.
+  - Il modello riceve sempre `tool_choice: auto`, tool `strict: true` e `eager_input_streaming: true`, `output_config.effort`,
+    beta `server-side-fallback-2026-07-01` con `fallbacks: "default"`; mai `temperature/top_p/top_k` né `thinking` (test sul body).
+    Il `sessionId` non lascia il dispositivo. `maxRetries(0)` sull'SDK: i retry li fa `RetryingLlmClient`.
+  - Risposta completa invariata: `LlmEvent.Stopped.responseRef` identifica la risposta (id del messaggio); `AnthropicLlmClient` ne
+    tiene le ultime 64 in memoria e le rimanda con `addMessage(BetaMessage)` (blocchi thinking compresi). Senza ref (sessione
+    ripresa) ricostruisce da testo e tool_use. Per un rifiuto il ref non viene dato.
+  - `LlmPlanner` (core:agent) è per sessione e lega il ref all'n-esimo `ModelTurn`: nessuna modifica a `ConversationItem` né al riduttore.
+    `MAX_TOKENS` e `REFUSAL` → `PlanEvent.Failure`: con una risposta troncata o rifiutata non si eseguono mai tool.
+    Un input tool che non è JSON valido diventa `{"_invalid_json": true}`: il `DefaultPolicyGate` lo nega con un messaggio
+    al modello (un `back` troncato non parte).
+  - `PromptBuilder`: obiettivo dell'utente fuori dai delimitatori, pagina dentro `<page_content>`; solo l'ultima osservazione è
+    intera (le precedenti diventano una riga: il contesto resta piccolo, a costo di invalidare la cache oltre il prefisso
+    system+tool, che resta stabile); il risultato di `read_context` non duplica l'albero.
+  - `ApiKeyStore`: AES-GCM (`AesGcmSecretBox`) su un `BlobStorage` astratto, testato con storage in memoria (il test non
+    trova la chiave nei byte salvati; dati alterati o chiave diversa → `null`). Deviazione dall'acceptance ("test su DataStore"):
+    l'`AndroidKeystoreSecretBox` e il `BlobStorage` su file/DataStore sono codice Android di WP8.
+  - L'SDK 3.25.0 invia `apiKey` come `Authorization: Bearer`; è comportamento suo, il test accetta entrambe le forme.
+  - `core:agent` ha `llm:fake` solo come `testImplementation` (tabella `allowedProjectDeps` aggiornata).
+
 ### WP6. Superficie WebView (browser interno)
 - **File**: `surface/webview/**`, `app/.../ui/browser/BrowserScreen.kt`.
 - **Accettazione**:

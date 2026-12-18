@@ -1,29 +1,12 @@
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.jvm)
 }
 
-android {
-    namespace = "app.cip.llm.anthropic"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-
-    defaultConfig {
-        minSdk = libs.versions.android.minSdk.get().toInt()
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.toVersion(libs.versions.jvm.target.get())
-        targetCompatibility = JavaVersion.toVersion(libs.versions.jvm.target.get())
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(libs.versions.jvm.target.get()))
-    }
-}
-
+// Modulo JVM puro (nessun android.*): l'SDK ufficiale gira su JVM e lo si prova con test locali.
+// Il suo funzionamento su un dispositivo Android (Jackson/OkHttp, minSdk 26) è lo "spike" di WP5: vedi ARCHITECTURE.md.
 dependencies {
-    implementation(project(":llm:api"))
+    api(project(":llm:api"))
     implementation(project(":core:model"))
+    implementation(libs.anthropic.java)
+    implementation(libs.kotlinx.coroutines.core)
 }

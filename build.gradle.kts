@@ -18,6 +18,10 @@ val pureModules = setOf(
     ":llm:api", ":llm:fake", ":surface:api",
 )
 
+/** Moduli JVM che dipendono da un SDK di provider: stessa configurazione dei puri, ma possono importare com.anthropic.*. */
+val sdkJvmModules = setOf(":llm:anthropic")
+val jvmModules = pureModules + sdkJvmModules
+
 /** Dipendenze di progetto ammesse per modulo (docs/ARCHITECTURE.md §1.1). ":app" può dipendere da tutto. */
 val allowedProjectDeps = mapOf(
     ":core:model" to emptySet(),
@@ -45,7 +49,7 @@ subprojects {
             }
         }
     }
-    if (path in pureModules) pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+    if (path in jvmModules) pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
         extensions.configure<JavaPluginExtension> {
             sourceCompatibility = JavaVersion.toVersion(jvmTargetVersion)
             targetCompatibility = JavaVersion.toVersion(jvmTargetVersion)
@@ -66,6 +70,7 @@ subprojects {
         tasks.withType<Test>().configureEach { useJUnitPlatform() }
 
         // Un modulo puro non deve mai importare Android né l'SDK di un provider LLM.
+        if (path in pureModules) {
         val checkPureSources = tasks.register("checkPureSources") {
             group = "verification"
             description = "Fallisce se un modulo JVM puro importa android.*, androidx.* o com.anthropic.*"
@@ -82,6 +87,21 @@ subprojects {
             }
         }
         tasks.named("check") { dependsOn(checkPureSources) }
+        }
+        // llm:anthropic può usare com.anthropic ma non Android.
+        if (path in sdkJvmModules) {
+            val checkNoAndroid = tasks.register("checkNoAndroid") {
+                group = "verification"
+                val sources = fileTree("src") { include("**/*.kt") }
+                inputs.files(sources)
+                doLast {
+                    val forbidden = Regex("""^\s*import\s+(android|androidx)\.""", RegexOption.MULTILINE)
+                    val offenders = sources.files.filter { forbidden.containsMatchIn(it.readText()) }
+                    if (offenders.isNotEmpty()) throw GradleException("Import Android vietati in $path:\n" + offenders.joinToString("\n") { "  $it" })
+                }
+            }
+            tasks.named("check") { dependsOn(checkNoAndroid) }
+        }
     }
 }
 
