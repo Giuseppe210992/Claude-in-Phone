@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":core:model"))
-    implementation(project(":surface:api"))
-    implementation(libs.kotlinx.coroutines.core)
+    api(project(":core:model"))
+    api(project(":surface:api"))
+    api(libs.kotlinx.coroutines.core)
 }

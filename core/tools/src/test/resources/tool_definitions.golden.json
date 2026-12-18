@@ -1,0 +1,313 @@
+[
+    {
+        "name": "read_context",
+        "description": "Osserva la schermata o la pagina corrente e restituisce l'albero degli elementi con i loro ref e lo snapshot_id. Chiamalo all'inizio e dopo ogni azione che cambia la vista.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "include_screenshot": {
+                    "type": "boolean",
+                    "description": "Allega anche uno screenshot mascherato (se la superficie lo supporta)."
+                },
+                "max_nodes": {
+                    "type": "integer",
+                    "description": "Numero massimo di elementi da restituire.",
+                    "minimum": 1,
+                    "maximum": 2000
+                }
+            },
+            "required": [],
+            "additionalProperties": false
+        },
+        "base_risk": "read",
+        "timeout_ms": 5000,
+        "surfaces": [
+            "accessibility",
+            "webview"
+        ]
+    },
+    {
+        "name": "find",
+        "description": "Cerca nell'ultimo snapshot gli elementi la cui etichetta o il cui valore contiene il testo indicato.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Testo da cercare (senza distinzione tra maiuscole e minuscole).",
+                    "minLength": 1,
+                    "maxLength": 200
+                },
+                "role": {
+                    "type": "string",
+                    "description": "Limita a un ruolo (button, link, textbox, ...).",
+                    "minLength": 1,
+                    "maxLength": 40
+                }
+            },
+            "required": [
+                "query"
+            ],
+            "additionalProperties": false
+        },
+        "base_risk": "read",
+        "timeout_ms": 2000,
+        "surfaces": [
+            "accessibility",
+            "webview"
+        ]
+    },
+    {
+        "name": "tap",
+        "description": "Tocca un elemento tramite il suo ref (preferito), oppure un punto con x e y se l'elemento non ha ref.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "snapshot_id": {
+                    "type": "string",
+                    "description": "snapshot_id dell'ultima osservazione (da read_context).",
+                    "minLength": 1,
+                    "maxLength": 80
+                },
+                "ref": {
+                    "type": "string",
+                    "description": "Ref dell'elemento, es. e12.",
+                    "minLength": 1,
+                    "maxLength": 40
+                },
+                "x": {
+                    "type": "integer",
+                    "description": "Coordinata x in pixel (alternativa a ref).",
+                    "minimum": 0,
+                    "maximum": 20000
+                },
+                "y": {
+                    "type": "integer",
+                    "description": "Coordinata y in pixel (alternativa a ref).",
+                    "minimum": 0,
+                    "maximum": 20000
+                }
+            },
+            "required": [
+                "snapshot_id"
+            ],
+            "additionalProperties": false
+        },
+        "base_risk": "input",
+        "timeout_ms": 5000,
+        "surfaces": [
+            "accessibility",
+            "webview"
+        ]
+    },
+    {
+        "name": "type",
+        "description": "Scrive testo in un campo modificabile. Non scrive mai in campi password o sensibili: in quel caso chiedi all'utente.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "snapshot_id": {
+                    "type": "string",
+                    "description": "snapshot_id dell'ultima osservazione (da read_context).",
+                    "minLength": 1,
+                    "maxLength": 80
+                },
+                "ref": {
+                    "type": "string",
+                    "description": "Ref del campo.",
+                    "minLength": 1,
+                    "maxLength": 40
+                },
+                "text": {
+                    "type": "string",
+                    "description": "Testo da scrivere.",
+                    "maxLength": 4000
+                },
+                "clear": {
+                    "type": "boolean",
+                    "description": "Svuota il campo prima di scrivere (default true)."
+                },
+                "submit": {
+                    "type": "boolean",
+                    "description": "Invia il campo dopo la scrittura (default false)."
+                }
+            },
+            "required": [
+                "snapshot_id",
+                "ref",
+                "text"
+            ],
+            "additionalProperties": false
+        },
+        "base_risk": "input",
+        "timeout_ms": 10000,
+        "surfaces": [
+            "accessibility",
+            "webview"
+        ]
+    },
+    {
+        "name": "scroll",
+        "description": "Scorre la vista, o l'elemento indicato, di una frazione di schermata. Poi richiama read_context.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "direction": {
+                    "type": "string",
+                    "description": "Direzione.",
+                    "enum": [
+                        "up",
+                        "down",
+                        "left",
+                        "right"
+                    ]
+                },
+                "amount": {
+                    "type": "number",
+                    "description": "Frazione di schermata (default 1.0).",
+                    "minimum": 0.1,
+                    "maximum": 5.0
+                },
+                "ref": {
+                    "type": "string",
+                    "description": "Elemento scorrevole; se omesso, la vista principale.",
+                    "minLength": 1,
+                    "maxLength": 40
+                }
+            },
+            "required": [
+                "direction"
+            ],
+            "additionalProperties": false
+        },
+        "base_risk": "read",
+        "timeout_ms": 5000,
+        "surfaces": [
+            "accessibility",
+            "webview"
+        ]
+    },
+    {
+        "name": "open_url",
+        "description": "Apre un indirizzo http o https nel browser.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "url": {
+                    "type": "string",
+                    "description": "Indirizzo completo, http o https.",
+                    "minLength": 8,
+                    "maxLength": 2000,
+                    "pattern": "^https?://"
+                }
+            },
+            "required": [
+                "url"
+            ],
+            "additionalProperties": false
+        },
+        "base_risk": "navigate",
+        "timeout_ms": 20000,
+        "surfaces": [
+            "accessibility",
+            "webview"
+        ]
+    },
+    {
+        "name": "back",
+        "description": "Torna alla schermata o alla pagina precedente.",
+        "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+        },
+        "base_risk": "navigate",
+        "timeout_ms": 5000,
+        "surfaces": [
+            "accessibility",
+            "webview"
+        ]
+    },
+    {
+        "name": "wait",
+        "description": "Attende fino a 10 secondi, oppure finché compare un testo nella vista. Usalo dopo caricamenti o animazioni.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "seconds": {
+                    "type": "number",
+                    "description": "Secondi massimi di attesa.",
+                    "minimum": 0.0,
+                    "maximum": 10.0
+                },
+                "until_text": {
+                    "type": "string",
+                    "description": "Termina appena questo testo compare in un'etichetta o in un valore.",
+                    "minLength": 1,
+                    "maxLength": 200
+                }
+            },
+            "required": [
+                "seconds"
+            ],
+            "additionalProperties": false
+        },
+        "base_risk": "read",
+        "timeout_ms": 12000,
+        "surfaces": [
+            "accessibility",
+            "webview"
+        ]
+    },
+    {
+        "name": "ask_user",
+        "description": "Fa una domanda all'utente e attende la risposta. Usalo se manca un'informazione, per password o dati sensibili, o se l'obiettivo è ambiguo.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "question": {
+                    "type": "string",
+                    "description": "Domanda breve e chiara.",
+                    "minLength": 1,
+                    "maxLength": 500
+                }
+            },
+            "required": [
+                "question"
+            ],
+            "additionalProperties": false
+        },
+        "base_risk": "read",
+        "timeout_ms": null,
+        "surfaces": [
+            "accessibility",
+            "webview"
+        ]
+    },
+    {
+        "name": "finish",
+        "description": "Termina il compito. Da usare da solo, quando l'obiettivo è raggiunto o non è raggiungibile; riassumi il risultato.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "summary": {
+                    "type": "string",
+                    "description": "Riassunto del risultato per l'utente.",
+                    "minLength": 1,
+                    "maxLength": 2000
+                }
+            },
+            "required": [
+                "summary"
+            ],
+            "additionalProperties": false
+        },
+        "base_risk": "read",
+        "timeout_ms": 1000,
+        "surfaces": [
+            "accessibility",
+            "webview"
+        ]
+    }
+]

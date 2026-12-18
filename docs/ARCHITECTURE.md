@@ -533,7 +533,7 @@ interface LlmClient {
 data class LlmRequest(
     val model: String,
     val system: String,                                       // stabile tra le chiamate (cache)
-    val tools: List<ToolDefinition>,                          // ordine stabile (cache); da ToolSpec.toDefinition()
+    val tools: List<ToolDefinition>,                          // ordine stabile (cache); convertito da ToolSpec in core:agent
     val messages: List<LlmMessage>,
     val effort: Effort,                                       // LOW | MEDIUM | HIGH
     val maxOutputTokens: Int,
@@ -562,7 +562,8 @@ sealed interface LlmError {
 ```
 
 `ToolDefinition(name, description, inputSchema)` vive in `llm:api`: `llm:api` non può dipendere da `core:tools`.
-`ToolSpec` (in `core:tools`) espone `toDefinition()`, e `core:agent` fa la conversione.
+`core:tools` non può dipendere da `llm:api`: `ToolSpec` espone solo `toJson()`. La conversione `ToolSpec → ToolDefinition`
+vive in `core:agent` (WP5, PromptBuilder).
 
 Decoratori, sempre in quest'ordine: `BudgetGuardLlmClient(RetryingLlmClient(AnthropicLlmClient))`.
 - `RetryingLlmClient`: solo errori `retryable`, solo se **nessun evento è ancora stato emesso** per quella
@@ -656,7 +657,18 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
   - `ToolExecutor` restituisce `Timeout` allo scadere e `Cancelled` se il kill-switch è inserito prima o durante.
   - `definitions()` restituisce sempre lo stesso ordine (test su 100 chiamate).
 - **Non-regressione**: nomi tool e schemi sono un contratto con il modello: cambiarli richiede di aggiornare il
-  golden file in modo esplicito.
+  golden file in modo esplicito (`UPDATE_GOLDEN=1 ./gradlew :core:tools:test`).
+- **Decisioni prese in WP3** (da rispettare in WP4–WP8):
+  - Il contratto `Surface` (§2.3) vive in `surface:api`, creato qui perché i tool lo consumano.
+  - Errori dei tool: `ToolErrorCode` con stringa stabile in `data.error_code` e in testa a `content`; i messaggi
+    non contengono mai valori inseriti dall'utente né testo della pagina.
+  - `ToolExecutor(registry, killed: StateFlow<Boolean>)`: WP4 passa `KillSwitch.engaged`. Un'eccezione inattesa
+    diventa `internal` con solo il nome della classe.
+  - `ask_user` e `finish` sono tool dichiarati ma gestiti dal runtime: il loro `run` restituisce `internal`.
+  - `tap` a coordinate sale di un livello di rischio (`riskOf`) e richiede `capabilities.coordinates`.
+  - `type` rifiuta nodi PASSWORD/SENSITIVE anche se la policy li lasciasse passare (difesa in profondità).
+  - `tap`/`type` confrontano `snapshot_id` con l'ultimo snapshot redatto prima di agire.
+  - `SnapshotRenderer` produce il testo di `read_context`: `[ref] ruolo "etichetta" valore="..." {flag}`.
 
 ### WP4. Policy, redazione, kill-switch
 - **File**: `core/policy/**`, `docs/THREAT_MODEL.md`.
