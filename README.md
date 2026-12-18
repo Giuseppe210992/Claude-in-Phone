@@ -2,6 +2,11 @@
 
 Progetto per un agente Claude che lavora sul telefono, in modo simile a Claude in Chrome sul desktop.
 
+## Documenti
+
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): architettura v1 (moduli, contratti, flusso, Work Package).
+- [`HANDOFF_SONNET.md`](HANDOFF_SONNET.md): regole per chi implementa i Work Package.
+
 ## Stato
 
 Repository inizializzato. Strada scelta: **A, app Android nativa**. Le alternative restano documentate sotto.
