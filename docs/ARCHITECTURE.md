@@ -222,7 +222,8 @@ Claude-in-Phone/
 | `core:agent` | `core:model` (compresa l'interfaccia `AuditLog`), `core:tools`, `core:policy`, `llm:api`, `surface:api` |
 | `core:audit` | `core:model` |
 | `llm:anthropic`, `llm:fake`, `llm:relay` | `llm:api` |
-| `surface:webview`, `surface:accessibility` | `surface:api`, `core:model` |
+| `surface:webview` | `surface:api`, `core:model`, `core:policy` (UrlPolicy, ScreenshotMasker) |
+| `surface:accessibility` | `surface:api`, `core:model` |
 | `app` | tutto |
 
 Regola: `core:agent` non conosce né Android né Anthropic. Non importa mai `android.*` né `com.anthropic.*`.
@@ -742,7 +743,35 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
   - `act` con snapshot superato → `StaleSnapshot`.
   - `NavigationGuard` blocca un host in denylist anche se la navigazione parte da un redirect o da un link.
   - Albero oltre `max_nodes` → `truncated = true`, nessun crash.
-- **Non-regressione**: JavaScript iniettato solo dagli asset `cip/*.js`, mai costruito da stringhe del modello.
+- **Non-regressione**: JavaScript iniettato solo dagli asset `cip/` (file .js), mai costruito da stringhe del modello.
+
+- **Decisioni prese in WP6** (da rispettare in WP7–WP8):
+  - **Separazione logica/Android.** `WebViewSurface`, `DomBridge`, `NavigationGuard` e l'interfaccia `WebPage` non importano
+    `android.*` e girano nei test JVM del modulo (31 test: guardia, decodifica, stale, scroll, navigazione, iniezione).
+    Le classi Android (`android/AndroidWebPage`, `AssetScriptSource`, `BitmapScreenshotMasker`, `BrowserSession`,
+    `WebViewHost`) sono compilate solo dalla CI; nessuna WebView reale è stata eseguita in questa sessione (nessun dispositivo).
+  - **Script JS**: `snapshot.js` e `actions.js` sono espressioni `function (args)`; `DomBridge.compose` produce
+    `(<asset>)(<args come letterale JSON>)`. Id snapshot, ref e testo del modello viaggiano SOLO come dati JSON
+    (U+2028/2029 e `</` neutralizzati), mai come codice. Verifica locale con jsdom in `surface/webview/jstest/run.js`
+    (10 test, NON in CI: `npm i jsdom && NODE_PATH=... node jstest/run.js`).
+  - **Ref e stale**: i ref sono stabili (WeakMap elemento → `eN`, contatore per documento); il registro `window.__cip` è non
+    scrivibile/non configurabile. Ogni `observe` crea `sN`; `act` con id diverso dall'ultimo, o dopo un cambio di documento
+    (`WebPage.epoch`), dà `StaleSnapshot` senza toccare la pagina. `Navigate`/`Back` restano consentiti con snapshot superato
+    e invalidano quello corrente. Un tap che naviga invalida lo snapshot.
+  - **Bounds**: px dispositivo relativi alla WebView (CSS px × devicePixelRatio), non coordinate di schermo assolute.
+    Alla UI/overlay (WP8) conviene sommare la posizione della WebView.
+  - **NavigationGuard**: solo http/https (no javascript:, file:, intent:, data:, content:, blob:); host in `denyHosts` (e
+    sottodomini) bloccati in `shouldOverrideUrlLoading` (link e redirect del frame principale) e, come rete di sicurezza, in
+    `shouldInterceptRequest` (risposta 403). Le sotto-risorse (immagini, script, iframe) NON sono filtrate: limite noto.
+    Riusa `UrlPolicy` (nuova facciata pubblica in `core:policy`) così guardia e `DomainRule` non divergono.
+  - **Password**: mai estratta dal DOM (valore `null`, flag PASSWORD); `autocomplete` cc-/otp/password → SENSITIVE.
+  - **Limiti noti**: pagina ostile può alterare prototipi/`getComputedStyle` e falsare lo snapshot (la difesa resta policy +
+    conferma); iframe e shadow DOM chiuso non sono visitati (shadow DOM aperto sì); canvas senza etichetta richiedono
+    `TapPoint`. `observe` fallisce con `ObserveFailedException` (eccezione, non valore: la firma di `Surface.observe` non ha
+    un canale d'errore) se la pagina non risponde o cambia durante la lettura.
+  - **ScreenshotMasker**: `BitmapScreenshotMasker` annerisce le regioni sul PNG; il collegamento a `DefaultRedactor` è in WP8.
+  - Aggiunti: permesso `INTERNET`, libreria `compose-ui`, plugin compose nel modulo webview. `WebViewHost` è un
+    `AndroidView` che ospita la WebView della `BrowserSession` (la WebView appartiene alla sessione, non al composable).
 
 ### WP7. Superficie Accessibilità
 - **File**: `surface/accessibility/**`, `app/.../ui/onboarding/AccessibilityConsentScreen.kt`, `AndroidManifest.xml`.

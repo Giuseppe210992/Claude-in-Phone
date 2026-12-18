@@ -2,6 +2,8 @@
 <!-- WP1: manifest minimo. Activity, servizio di accessibilità e permessi arrivano con WP7 e WP8. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:allowBackup="false"
         android:label="Claude in Phone"

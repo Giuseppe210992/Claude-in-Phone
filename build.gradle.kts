@@ -33,7 +33,7 @@ val allowedProjectDeps = mapOf(
     ":core:audit" to setOf(":core:model"),
     ":llm:anthropic" to setOf(":llm:api", ":core:model"),
     ":llm:fake" to setOf(":llm:api", ":core:model"),
-    ":surface:webview" to setOf(":surface:api", ":core:model"),
+    ":surface:webview" to setOf(":surface:api", ":core:model", ":core:policy"),
     ":surface:accessibility" to setOf(":surface:api", ":core:model"),
 )
 

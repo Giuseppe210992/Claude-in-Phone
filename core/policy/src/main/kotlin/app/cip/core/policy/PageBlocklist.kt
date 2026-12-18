@@ -28,3 +28,14 @@ internal object PageBlocklist {
         return matches(host, config.denyHosts)
     }
 }
+
+/** Facciata pubblica sul confronto host/denylist, per le superfici che devono bloccare una navigazione prima che avvenga. */
+object UrlPolicy {
+    fun hostOf(url: String?): String? = PageBlocklist.hostOf(url)
+
+    /** true se l'host dell'url (o un suo dominio padre) è in `config.denyHosts`. */
+    fun isDenied(url: String, config: PolicyConfig): Boolean {
+        val host = PageBlocklist.hostOf(url) ?: return false
+        return PageBlocklist.matches(host, config.denyHosts)
+    }
+}
