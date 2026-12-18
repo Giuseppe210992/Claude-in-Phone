@@ -24,5 +24,10 @@ kotlin {
 }
 
 dependencies {
-    implementation(project(":core:model"))
+    api(project(":core:model"))
+
+    testImplementation(rootProject.libs.kotlin.test.junit5)
+    testRuntimeOnly(rootProject.libs.junit.platform.launcher)
 }
+
+tasks.withType<Test>().configureEach { useJUnitPlatform() }

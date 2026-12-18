@@ -1,0 +1,110 @@
+package app.cip.app.ui.settings
+
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import app.cip.app.CipApp
+import app.cip.app.settings.AppSettings
+import app.cip.core.model.SurfaceKind
+import kotlinx.coroutines.launch
+
+@Composable
+fun SettingsScreen(app: CipApp, onOpenConsent: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val s = app.settings
+    var key by remember { mutableStateOf("") }
+    var keyNotice by remember { mutableStateOf<String?>(null) }
+
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Section("Chiave API")
+        OutlinedTextField(
+            value = key, onValueChange = { key = it }, label = { Text("Chiave Anthropic") }, singleLine = true,
+            visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(enabled = key.isNotBlank(), onClick = {
+                scope.launch {
+                    runCatching { app.apiKeys.save(key) }
+                        .onSuccess { key = ""; keyNotice = "Chiave salvata (cifrata nel KeyStore)." }
+                        .onFailure { keyNotice = "Impossibile salvare la chiave." }
+                }
+            }) { Text("Salva") }
+            OutlinedButton(onClick = { scope.launch { app.apiKeys.clear(); keyNotice = "Chiave rimossa." } }) { Text("Rimuovi") }
+        }
+        keyNotice?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+
+        Section("Modello")
+        AppSettings.MODELS.forEach { m ->
+            Row(Modifier.fillMaxWidth().selectable(selected = s.model == m, onClick = { s.updateModel(m) })) {
+                RadioButton(selected = s.model == m, onClick = { s.updateModel(m) }); Text(m, Modifier.padding(top = 12.dp))
+            }
+        }
+
+        Section("Superficie")
+        listOf(SurfaceKind.WEBVIEW to "Browser interno (legge il DOM)", SurfaceKind.ACCESSIBILITY to "Accessibilità (Chrome e altre app)").forEach { (k, label) ->
+            Row(Modifier.fillMaxWidth().selectable(selected = s.surface == k, onClick = { s.updateSurface(k) })) {
+                RadioButton(selected = s.surface == k, onClick = { s.updateSurface(k) }); Text(label, Modifier.padding(top = 12.dp))
+            }
+        }
+        Text(
+            "Accessibilità: consenso ${if (app.consent.granted) "dato" else "non dato"}.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onOpenConsent) { Text("Informativa e consenso") }
+            if (app.consent.granted) OutlinedButton(onClick = { app.consent.revoke() }) { Text("Revoca consenso") }
+        }
+
+        Section("Siti")
+        OutlinedTextField(
+            value = s.denyHosts, onValueChange = s::updateDenyHosts, label = { Text("Siti vietati (uno per riga)") },
+            modifier = Modifier.fillMaxWidth(), minLines = 2,
+        )
+        OutlinedTextField(
+            value = s.allowHosts, onValueChange = s::updateAllowHosts,
+            label = { Text("Siti consentiti (vuoto = tutti; fuori elenco chiede conferma)") }, modifier = Modifier.fillMaxWidth(), minLines = 2,
+        )
+
+        Section("Privacy")
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Switch(checked = s.redactEmail, onCheckedChange = s::updateRedactEmail)
+            Text("Nascondi gli indirizzi email al modello", Modifier.padding(top = 12.dp))
+        }
+
+        Section("Pulsante STOP sopra le altre app")
+        Text("Facoltativo: permette di fermare la sessione anche da un'altra app. L'azione STOP della notifica e volume giù + su funzionano comunque.", style = MaterialTheme.typography.bodySmall)
+        OutlinedButton(onClick = {
+            context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }) { Text("Consenti") }
+    }
+}
+
+@Composable
+private fun Section(title: String) = Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)

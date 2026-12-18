@@ -817,6 +817,36 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
     `UndoHint` annullabile.
 - **Non-regressione**: la UI non chiama mai `Surface` o `LlmClient` direttamente: passa da `AgentRuntime`.
 
+- **Decisioni prese in WP8**:
+  - **Audit senza Room**: `SqliteAuditLog` usa `SQLiteOpenHelper` (due tabelle, JSON per voce con `AuditCodec`): niente KSP/kapt da
+    configurare. Deviazione dalla tabella dei file di §1 (`RoomAuditLog`, `db/*`): se serviranno query più ricche si passa a Room.
+    Solo in aggiunta: esistono `append` e `registerSession` (ignora una sessione già nota); nessun UPDATE/DELETE. Non c'è cancellazione
+    dello storico nemmeno per l'utente: va aggiunta con una decisione esplicita.
+  - **Logica senza Android in `app/session`** (`SessionController`, `VaultResolvingSurface`, `AuditEnricher`): 6 test JVM (percorso
+    completo, rifiuti, Busy, kill-switch da qualunque sorgente, nessuna fuga di valori reali verso modello e audit, hint di annullamento).
+    ReplayPlanner/InMemoryAuditLog/AuditCodec sono in `core:audit` con 6 test JVM. Tutto il resto (`CipApp`, UI, servizio,
+    Keystore, SQLite) è verificato solo dalla compilazione in CI: nessuna esecuzione su dispositivo.
+  - **Segnaposto**: il modello scrive «REDACTED:…»; `VaultResolvingSurface` rimette il valore vero solo dentro `SetText`, dopo la policy.
+    L'audit registra la chiamata con il segnaposto. Le risposte dell'utente a `ask_user` passano da `redactText` prima di tornare al modello.
+    Il vault è azzerato a fine sessione.
+  - **Annulla**: l'audit marca `UndoHint` solo sugli step `Executed` (type → `RestoreText` col valore PRECEDENTE già redatto,
+    open_url/back → `NavigateBack`, altro → `NotUndoable`; mai per campi password/sensibili). "Annulla" avvia una NUOVA sessione dell'agente
+    con un'istruzione in linguaggio naturale (`ReplayPlanner.undoPrompt`): passa da policy, conferme e audit, non tocca la superficie.
+    Limite: è un tentativo del modello, non un rollback garantito.
+  - **STOP**: un solo `AtomicKillSwitch`; sorgenti: pulsante in app (UI), azione della notifica (NOTIFICATION), pulsante fluttuante se è
+    concesso "mostra sopra altre app" (OVERLAY), volume giù+su dal servizio di accessibilità (VOLUME_KEYS). `SessionController` ascolta
+    `engaged` e ferma il runtime. **Non provato su dispositivo**; il test UI di overlay/notifica richiesto da WP8 non è scritto.
+  - **Servizio in primo piano** `SessionService` (tipo `specialUse`, Android 14+) mostra la notifica con STOP e si chiude a sessione finita.
+  - **Chiave API**: `KeystoreSecretBox` (AES-GCM, chiave non esportabile nell'AndroidKeyStore) + `FileBlobStorage`; mai in chiaro su disco.
+    Tetto di token: 400k per sessione, 2M al giorno (in memoria, si azzera al riavvio: costanti in `AndroidSessionEnvironment`).
+  - **Spike di `anthropic-java` su Android: ancora NON eseguito** (Jackson/OkHttp su API 26, R8). La build debug non fa minify; la release
+    non è stata costruita né provata. Se fallisce all'avvio su dispositivo: WP5b `llm:relay`.
+  - **Thread**: il controller gira su `Dispatchers.Default`; la WebView è creata all'avvio dell'activity (thread principale) e vive con il
+    processo (`CipApp.browser`).
+  - `WebViewHost` stacca la WebView dal vecchio genitore prima di riusarla (cambio scheda/rotazione).
+  - Non fatto: strumentazione UI (Compose/Espresso), anteprima dei dati redatti nella schermata di conferma oltre al testo, ripresa di una
+    sessione dopo la morte del processo, migrazioni del database (versione 1).
+
 ## 5. Fuori dalla v1 (deliberatamente)
 
 - Replay esecutivo delle sessioni.

@@ -47,4 +47,12 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
+    implementation(libs.kotlinx.coroutines.android)
+
+    testImplementation(project(":llm:fake"))
+    testImplementation(libs.kotlin.test.junit5)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
+
+// I test dell'app sono JVM (logica di sessione senza Android): JUnit 5 come negli altri moduli.
+tasks.withType<Test>().configureEach { useJUnitPlatform() }
