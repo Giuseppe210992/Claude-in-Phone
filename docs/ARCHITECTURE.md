@@ -681,6 +681,18 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
   - `KillSwitch.engage` cambia lo stato in meno di 50 ms in test JVM e `ToolExecutor` non esegue nulla dopo.
 - **Non-regressione**: la policy non legge mai campi che il modello può dichiarare su sé stesso per abbassare il
   rischio.
+- **Decisioni prese in WP4** (deviazioni dal §2.5, da rispettare in WP5–WP8):
+  - `PolicyRule.evaluate(PolicyRequest)` con `PolicyRequest(call, target, snapshot, baseRisk)`: il rischio base e il
+    bersaglio li risolve chi chiama dal `BoundCall` (`core:policy` non dipende da `core:tools`). L'adattatore
+    `PolicyGate` in `core:agent` (WP5) passa `bound.risk()` e `bound.target(snapshot)`.
+  - `Redactor.redact(Snapshot): Snapshot` (non `RedactedSnapshot`) e `redactText`. Pagine in denylist o app di
+    sistema non vengono mostrate al modello: la radice diventa un solo nodo «Contenuto bloccato».
+  - Screenshot: l'annerimento richiede Bitmap, quindi `ScreenshotMasker` è un'interfaccia da implementare in
+    WP6/WP7. Senza masker, o con albero troncato, lo screenshot è scartato.
+  - `KillSwitch` ha anche `source`; `AtomicKillSwitch.engaged` va passato a `ToolExecutor` (test in `core:agent`).
+  - Denylist vuota di default; `blockedPackages` ha i default di sistema. `confirmAtRisk` configurabile.
+  - Una regola che lancia un'eccezione produce `Deny` (fail-closed).
+  - Il dizionario irreversibile usa parole intere: «Ordina per prezzo» chiede conferma (falso positivo accettato).
 
 ### WP5. Client LLM
 - **File**: `llm/api/**`, `llm/fake/**`, `llm/anthropic/**`.
