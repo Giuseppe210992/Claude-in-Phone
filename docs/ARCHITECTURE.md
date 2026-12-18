@@ -1,6 +1,6 @@
 # Claude in Phone: architettura
 
-Stato: **v1, da approvare prima di scrivere codice applicativo.**
+Stato: **v1 approvata**, con due correzioni ai contratti fatte nel WP1 (vedi §2.6 e §2.7).
 Lingua: documentazione in italiano, identificatori di codice in inglese.
 Package radice: `app.cip` (Claude-in-Phone).
 
@@ -77,9 +77,14 @@ Claude-in-Phone/
 │       ├── ElementNode.kt                     Nodo osservato con ref, ruolo, testo, bounds, flag sensibilità
 │       ├── ToolCall.kt                        Chiamata tool (id, nome, input JSON validato)
 │       ├── ToolResult.kt                      Esito tool (ok/errore, payload, durata)
-│       ├── PolicyDecision.kt                  Allow / Confirm / Deny con motivazione
+│       ├── PolicyDecision.kt                  Allow / Confirm / Deny con motivazione, ConfirmPrompt
+│       ├── AgentError.kt                      Errori che portano la sessione in ERROR
+│       ├── Geometry.kt                        Rect e Direction, senza dipendere da android.graphics
 │       ├── RiskLevel.kt                       READ < NAVIGATE < INPUT < IRREVERSIBLE < SYSTEM
-│       └── Ids.kt                             SessionId, StepId, SnapshotId, ElementRef (value class)
+│       ├── Ids.kt                             SessionId, StepId, SnapshotId, ElementRef (value class)
+│       └── audit/
+│           ├── AuditEntry.kt                  Voce di audit e UndoHint
+│           └── AuditLog.kt                    Interfaccia append-only e SessionSummary (implementata in core:audit)
 │
 ├── core/agent/                                [JVM] Macchina a stati e orchestrazione
 │   └── src/main/kotlin/app/cip/core/agent/
@@ -123,8 +128,7 @@ Claude-in-Phone/
 │
 ├── core/audit/                                [Android lib] Persistenza sessioni
 │   └── src/main/kotlin/app/cip/core/audit/
-│       ├── AuditLog.kt                        Interfaccia: append-only, nessuna modifica
-│       ├── RoomAuditLog.kt                    Implementazione Room
+│       ├── RoomAuditLog.kt                    Implementazione Room dell'interfaccia AuditLog di core:model
 │       ├── db/AuditDatabase.kt                Database Room
 │       ├── db/SessionEntity.kt                Sessione: prompt, stato finale, modello, costo
 │       ├── db/StepEntity.kt                   Step: stato, tool, decisione, esito, hash snapshot
@@ -135,6 +139,7 @@ Claude-in-Phone/
 │   └── src/main/kotlin/app/cip/llm/api/
 │       ├── LlmClient.kt                       stream(request): Flow<LlmEvent>
 │       ├── LlmRequest.kt                      Messaggi, tool, modello, effort, limiti
+│       ├── ToolDefinition.kt                  Nome, descrizione e schema di un tool, come li vede il modello
 │       ├── LlmEvent.kt                        Delta testo, chiamata tool, uso token, stop, errore
 │       ├── LlmMessage.kt                      Messaggi e blocchi neutri (testo, immagine, tool use/result)
 │       ├── LlmError.kt                        Errori classificati: retryable, auth, quota, refusal
@@ -210,7 +215,7 @@ Claude-in-Phone/
 | `core:model` | nulla |
 | `surface:api`, `llm:api` | `core:model` |
 | `core:tools`, `core:policy` | `core:model`, `surface:api` |
-| `core:agent` | `core:model`, `core:tools`, `core:policy`, `llm:api`, `surface:api`, interfaccia `AuditLog` |
+| `core:agent` | `core:model` (compresa l'interfaccia `AuditLog`), `core:tools`, `core:policy`, `llm:api`, `surface:api` |
 | `core:audit` | `core:model` |
 | `llm:anthropic`, `llm:fake`, `llm:relay` | `llm:api` |
 | `surface:webview`, `surface:accessibility` | `surface:api`, `core:model` |
@@ -458,6 +463,9 @@ pagina convinca il modello a fare, passa comunque dalle regole 1-6 e dalla confe
 
 ### 2.6 Sessione e audit
 
+`AuditEntry`, `UndoHint`, `AuditLog` e `SessionSummary` stanno in `core:model` (package `app.cip.core.model.audit`)
+perché `core:agent`, modulo JVM puro, li usa. `core:audit` contiene solo l'implementazione Room.
+
 ```kotlin
 data class AuditEntry(
     val sessionId: SessionId,
@@ -504,7 +512,7 @@ interface LlmClient {
 data class LlmRequest(
     val model: String,
     val system: String,                                       // stabile tra le chiamate (cache)
-    val tools: List<ToolSpec>,                                // ordine stabile (cache)
+    val tools: List<ToolDefinition>,                          // ordine stabile (cache); da ToolSpec.toDefinition()
     val messages: List<LlmMessage>,
     val effort: Effort,                                       // LOW | MEDIUM | HIGH
     val maxOutputTokens: Int,
@@ -531,6 +539,9 @@ sealed interface LlmError {
     data class BadRequest(val message: String) : LlmError { override val retryable = false }
 }
 ```
+
+`ToolDefinition(name, description, inputSchema)` vive in `llm:api`: `llm:api` non può dipendere da `core:tools`.
+`ToolSpec` (in `core:tools`) espone `toDefinition()`, e `core:agent` fa la conversione.
 
 Decoratori, sempre in quest'ordine: `BudgetGuardLlmClient(RetryingLlmClient(AnthropicLlmClient))`.
 - `RetryingLlmClient`: solo errori `retryable`, solo se **nessun evento è ancora stato emesso** per quella

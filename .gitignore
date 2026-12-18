@@ -3,3 +3,12 @@ node_modules/
 .env
 .env.*
 *.log
+
+# Gradle / Android
+.gradle/
+build/
+.kotlin/
+local.properties
+.idea/
+*.iml
+captures/
