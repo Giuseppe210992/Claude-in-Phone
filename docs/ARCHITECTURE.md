@@ -88,12 +88,16 @@ Claude-in-Phone/
 │
 ├── core/agent/                                [JVM] Macchina a stati e orchestrazione
 │   └── src/main/kotlin/app/cip/core/agent/
-│       ├── AgentReducer.kt                    Funzione pura (State, Event) -> Transition(State, Effects)
-│       ├── AgentRuntime.kt                    Esegue gli effetti, emette eventi, possiede il CoroutineScope
-│       ├── AgentConfig.kt                     Limiti: maxSteps, timeout sessione, modello, effort
-│       ├── PromptBuilder.kt                   Costruisce system prompt, cronologia e osservazione per l'LLM
-│       ├── Verifier.kt                        Controlla la postcondizione dopo ogni azione
-│       └── StepBudget.kt                      Conta step, token e tempo; emette BudgetExceeded
+│       ├── AgentReducer.kt                    Funzione pura (State, Context, Event) -> Transition(State, Context, Effects)
+│       ├── AgentContext.kt                    Dati portati tra gli eventi: step, errori, chiamata attiva, coda, tempo
+│       ├── AgentRuntime.kt                    Esegue gli effetti, rimette in coda gli eventi, kill-switch, stato per la UI
+│       ├── AgentPorts.kt                      Porte: Observer, Planner, PolicyGate, ToolRunner (implementate dagli altri moduli)
+│       ├── Conversation.kt                    Cronologia neutra rispetto al provider
+│       ├── AgentUiState.kt                    Stato osservabile dalla UI (conferme e domande in attesa, esito)
+│       ├── AgentConfig.kt                     Limiti: maxSteps, timeout sessione, errori consecutivi
+│       ├── Hashing.kt                         Impronta di uno snapshot redatto, per l'audit e per Verifier
+│       ├── Verifier.kt                        Verifier e PostconditionVerifier: postcondizione dopo ogni azione
+│       └── (PromptBuilder.kt                  Spostato al WP5: dipende da LlmRequest, che nasce lì)
 │
 ├── core/tools/                                [JVM] Registro tool tipizzato
 │   └── src/main/kotlin/app/cip/core/tools/
@@ -264,10 +268,11 @@ sealed interface AgentEffect {
     data object StopEverything : AgentEffect
 }
 
-data class Transition(val state: AgentState, val effects: List<AgentEffect>)
+data class Transition(val state: AgentState, val ctx: AgentContext, val effects: List<AgentEffect>)
 
 interface AgentReducer {
-    fun reduce(state: AgentState, ctx: AgentContext, event: AgentEvent): Transition   // pura, deterministica
+    // Pura e deterministica. Il primo effetto è sempre l'Audit della transizione (uno per transizione, per costruzione).
+    fun reduce(state: AgentState, ctx: AgentContext, event: AgentEvent): Transition
 }
 ```
 
@@ -291,6 +296,22 @@ Tabella delle transizioni (normativa; ogni coppia non elencata produce `ERROR(Il
 | VERIFYING | Verified | OBSERVING | Audit, ReturnToolResult(esito + nota), Observe |
 | qualsiasi non terminale | Kill | CANCELLED | StopEverything, Audit |
 | qualsiasi non terminale | Failed | ERROR | StopEverything, Audit |
+
+Regole fissate nel WP2 (completano la tabella):
+- Gli stati terminali (DONE, ERROR, CANCELLED) sono assorbenti: nessun evento li cambia e non producono audit.
+- `ModelToolCall` è ammesso anche in AWAITING_USER, **solo per mettere in coda**: le chiamate di una risposta
+  arrivano insieme (il runtime le consegna come un unico gruppo di eventi) e la prima può essere `ask_user`.
+- In OBSERVING, un `Observed` con chiamate ancora in coda porta all'esecuzione della prossima (PLANNING +
+  EvaluatePolicy, oppure AWAITING_USER per `ask_user`) invece di richiamare il modello. Le osservazioni
+  intermedie non vanno al modello: ci va solo l'ultima, dopo i risultati di tutte le chiamate.
+- `finish` insieme ad altre chiamate (o più `finish`) non chiude il compito: riceve un risultato di errore e le
+  altre chiamate proseguono. `finish` da sola o una risposta senza chiamate equivalgono a `ModelFinished`.
+- La risposta libera di `ask_user` va al modello ma non entra nell'audit.
+- Una verifica fallita (`Verified(ok=false)`) torna al modello come errore e conta negli errori consecutivi;
+  "nessun cambiamento visibile" dopo un tap è solo una nota (ok = true).
+- `ReturnToolResult` accumula i risultati; il runtime li consegna al modello in un solo gruppo.
+- Gli errori dei coroutine di lavoro diventano `Failed(Internal)` con il solo tipo dell'eccezione, mai il messaggio.
+- Se l'audit non è scrivibile la sessione si ferma (fail-closed).
 
 Note:
 - `read_context`, `find`, `wait` sono tool di sola lettura: la policy li approva sempre, ma passano comunque da
@@ -619,7 +640,10 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
   - Test: `Kill` da ogni stato non terminale porta a `CANCELLED` con `StopEverything`.
   - Test: nessun percorso porta a `EXECUTING` senza un `PolicyDecided(Allow)` o `UserConfirmed(true)` per la
     stessa `callId`.
-  - Test end-to-end con `ScriptedLlmClient` e una `FakeSurface`: un compito di 3 step arriva a `DONE`.
+  - Test end-to-end del runtime con finti delle porte (`ScriptedPlanner`, `FakeObserver`, `FakePolicy`,
+    `FakeTools`): un compito di 3 step arriva a `DONE`. Nel WP2 `llm:api`, `llm:fake` e le superfici non esistono
+    ancora, quindi i finti stanno nei test di `core:agent`. Lo stesso scenario con `ScriptedLlmClient` si ripete
+    nel WP5, quando l'adattatore `Planner` sopra `LlmClient` esiste.
   - `maxSteps`, `sessionTimeout`, `maxConsecutiveErrors` producono `ERROR(BudgetExceeded)`.
 - **Non-regressione**: `AgentReducer.reduce` resta pura (nessun I/O, nessun orologio: il tempo entra come dato).
 
