@@ -9,4 +9,5 @@ dependencies {
     implementation(project(":llm:api"))
     implementation(project(":surface:api"))
     implementation(libs.kotlinx.coroutines.core)
+    testImplementation(project(":llm:fake"))
 }

@@ -25,7 +25,7 @@ val allowedProjectDeps = mapOf(
     ":surface:api" to setOf(":core:model"),
     ":core:tools" to setOf(":core:model", ":surface:api"),
     ":core:policy" to setOf(":core:model", ":surface:api"),
-    ":core:agent" to setOf(":core:model", ":core:tools", ":core:policy", ":llm:api", ":surface:api"),
+    ":core:agent" to setOf(":core:model", ":core:tools", ":core:policy", ":llm:api", ":surface:api", ":llm:fake"), // llm:fake solo come testImplementation
     ":core:audit" to setOf(":core:model"),
     ":llm:anthropic" to setOf(":llm:api", ":core:model"),
     ":llm:fake" to setOf(":llm:api", ":core:model"),
