@@ -20,3 +20,12 @@ jobs:
       # L'immagine ubuntu-latest include l'SDK Android (ANDROID_HOME); AGP scarica da sé le piattaforme mancanti.
       - name: Build, verifiche e test
         run: ./gradlew check assembleDebug --stacktrace
+
+      # APK debug scaricabile dalla pagina dell'esecuzione (firmato con la chiave di debug: solo per prove).
+      - name: Salva l'APK debug
+        uses: actions/upload-artifact@v4
+        with:
+          name: claude-in-phone-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
