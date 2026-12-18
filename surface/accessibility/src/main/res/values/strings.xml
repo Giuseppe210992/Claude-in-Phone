@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cip_accessibility_service_label">Claude in Phone</string>
+    <string name="cip_accessibility_description">Permette a Claude in Phone di leggere lo schermo e toccare, scrivere e scorrere al posto tuo, solo mentre tu hai avviato una sessione. Volume giù + su la interrompe subito.</string>
+</resources>

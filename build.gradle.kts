@@ -34,7 +34,7 @@ val allowedProjectDeps = mapOf(
     ":llm:anthropic" to setOf(":llm:api", ":core:model"),
     ":llm:fake" to setOf(":llm:api", ":core:model"),
     ":surface:webview" to setOf(":surface:api", ":core:model", ":core:policy"),
-    ":surface:accessibility" to setOf(":surface:api", ":core:model"),
+    ":surface:accessibility" to setOf(":surface:api", ":core:model", ":core:policy"),
 )
 
 subprojects {

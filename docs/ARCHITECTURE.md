@@ -223,7 +223,7 @@ Claude-in-Phone/
 | `core:audit` | `core:model` |
 | `llm:anthropic`, `llm:fake`, `llm:relay` | `llm:api` |
 | `surface:webview` | `surface:api`, `core:model`, `core:policy` (UrlPolicy, ScreenshotMasker) |
-| `surface:accessibility` | `surface:api`, `core:model` |
+| `surface:accessibility` | `surface:api`, `core:model`, `core:policy` (KillSwitch) |
 | `app` | tutto |
 
 Regola: `core:agent` non conosce né Android né Anthropic. Non importa mai `android.*` né `com.anthropic.*`.
@@ -783,6 +783,26 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
   - Tasti volume giù+su inseriscono il kill-switch.
   - Servizio disattivato a metà sessione → `ServiceDisconnected` e sessione in `ERROR`, nessun crash.
 - **Non-regressione**: nessun uso dell'accessibilità fuori da una sessione avviata dall'utente.
+
+- **Decisioni prese in WP7** (da rispettare in WP8):
+  - Stessa separazione di WP6: `AccessibilitySurface`, `NodeTreeSerializer`, `SessionGate`, `VolumeChordDetector` e le interfacce
+    `AxNode`/`AccessibilityBackend` non importano `android.*` (22 test JVM). Le classi in `android/` (`ServiceBackend`,
+    `CipAccessibilityService`, `GestureDispatcher`, `ScreenCapture`, `AccessibilityNodeAx`) sono verificate solo dalla CI:
+    nessun servizio è mai stato eseguito su un dispositivo.
+  - **Consenso e sessione**: `SessionGate.allowed = consenso && sessione avviata`. Senza, `observe` lancia `ObserveFailedException` e
+    `act` dà `ServiceDisconnected`. `SessionGate.begin()` rifiuta se manca il consenso; il consenso si dà solo con il tocco su
+    `AccessibilityConsentScreen`. Il servizio ignora tutti gli eventi (`onAccessibilityEvent` vuoto).
+    **Test UI di consenso: non scritto** (richiede strumentazione su dispositivo); coperto dai test JVM della guardia.
+  - **Ref**: `e1…` per snapshot; un `act` riuscito invalida lo snapshot (la schermata cambia), come un cambio di pacchetto.
+  - **FLAG_SECURE**: si riconosce solo dall'errore di `takeScreenshot` (API 30+). Perciò lo screenshot si tenta PRIMA dell'albero;
+    se la finestra è protetta, lo snapshot ha la sola radice (flag SENSITIVE) e ogni azione dà `SecureWindow` finché non cambia app.
+    Senza richiesta di screenshot (o API < 30) la protezione non è rilevabile: limite noto.
+  - **Password**: `SetText` su un nodo password → `Unsupported`; il testo di un campo password non entra mai nello snapshot né nell'etichetta.
+  - **Kill-switch**: volume giù + su (entro 600 ms) chiamano `AccessibilityHub.killSwitch?.engage(VOLUME_KEYS)`; l'app (WP8) deve
+    assegnare `AccessibilityHub.killSwitch`. I tasti non vengono consumati. Serve `canRequestFilterKeyEvents`.
+  - `Navigate` non è supportato dalla superficie (usare il browser interno); `Back` sì. `TapRef` prova `ACTION_CLICK` e ripiega su un tap
+    gestuale al centro. Il servizio disconnesso a metà sessione dà `ServiceDisconnected`; portare la sessione in `ERROR` spetta al runtime.
+  - `surface:accessibility` dipende ora anche da `core:policy` (KillSwitch).
 
 ### WP8. Audit, UI, conferme, kill-switch visibile
 - **File**: `core/audit/**`, `app/**` (chat, confirm, history, settings, overlay, notification).

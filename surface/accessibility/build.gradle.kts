@@ -24,6 +24,13 @@ kotlin {
 }
 
 dependencies {
-    implementation(project(":surface:api"))
+    api(project(":surface:api"))
     implementation(project(":core:model"))
+    implementation(project(":core:policy"))
+
+    testImplementation(rootProject.libs.kotlin.test.junit5)
+    testImplementation(rootProject.libs.junit.jupiter.params)
+    testRuntimeOnly(rootProject.libs.junit.platform.launcher)
 }
+
+tasks.withType<Test>().configureEach { useJUnitPlatform() }
