@@ -11,8 +11,11 @@ App Android che fa da assistente agentico "stile Claude in Chrome": osserva una 
 4. Requisiti: Android 8.0 (API 26) o superiore. Gli aggiornamenti si installano sopra la versione precedente (firma stabile).
 
 ## 2. Primo avvio
-- Scheda **Impostazioni** → campo *Chiave Anthropic* → incolla la tua chiave API → **Salva**. La chiave è cifrata con il KeyStore del telefono e non viene mai scritta nel log.
-- Scegli il modello (default `claude-opus-5-5`; `claude-sonnet-5-5` è più veloce ed economico).
+- Scheda **Impostazioni** → **Provider**: scegli *Anthropic (Claude)* oppure *Google (Gemini)*. Ogni provider ha la sua chiave e il suo modello.
+- Campo *Chiave…* → incolla la chiave API → **Salva**. La chiave è cifrata con il KeyStore del telefono e non viene mai scritta nel log.
+- Anthropic: chiave da console.anthropic.com → API Keys; modelli `claude-opus-5-5` (default) o `claude-sonnet-5-5` (più veloce ed economico).
+- Gemini: chiave da **aistudio.google.com/apikey** (Google AI Studio); modelli `gemini-3.8-flash` (default), `gemini-3.7-flash`, `gemini-2.5-flash`. Con il livello gratuito Google può usare i contenuti inviati per migliorare i suoi prodotti e i limiti di richieste sono bassi: per pagine sensibili usa un progetto a pagamento o Claude. L'app oscura password, carte, IBAN e OTP prima dell'invio, ma il resto della pagina viene inviato.
+- Gemini è collegato tramite l'endpoint di compatibilità OpenAI di Google ed è **provato solo con test su un server simulato**, non con la vera API: se un modello non chiama gli strumenti o dà errore, segnalalo con il testo mostrato dall'app.
 - *Siti vietati* / *Siti consentiti*: lista nera (blocco totale) e lista bianca (fuori elenco chiede conferma). *Nascondi gli indirizzi email al modello* oscura le email nel prompt. Password, carte, IBAN e codici OTP vengono sempre oscurati.
 - Limiti di spesa integrati: 400k token per sessione, 2M al giorno.
 

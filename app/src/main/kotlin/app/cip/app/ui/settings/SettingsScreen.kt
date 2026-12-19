@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.cip.app.CipApp
 import app.cip.app.settings.AppSettings
+import app.cip.app.settings.LlmProvider
 import app.cip.core.model.SurfaceKind
 import kotlinx.coroutines.launch
 
@@ -43,25 +44,34 @@ fun SettingsScreen(app: CipApp, onOpenConsent: () -> Unit, modifier: Modifier = 
     var keyNotice by remember { mutableStateOf<String?>(null) }
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Section("Provider")
+        LlmProvider.entries.forEach { p ->
+            Row(Modifier.fillMaxWidth().selectable(selected = s.provider == p, onClick = { s.updateProvider(p); key = ""; keyNotice = null })) {
+                RadioButton(selected = s.provider == p, onClick = { s.updateProvider(p); key = ""; keyNotice = null })
+                Text(p.label, Modifier.padding(top = 12.dp))
+            }
+        }
+        val keyStore = if (s.provider == LlmProvider.GEMINI) app.geminiKeys else app.apiKeys
+
         Section("Chiave API")
         OutlinedTextField(
-            value = key, onValueChange = { key = it }, label = { Text("Chiave Anthropic") }, singleLine = true,
+            value = key, onValueChange = { key = it }, label = { Text(if (s.provider == LlmProvider.GEMINI) "Chiave Gemini (Google AI Studio)" else "Chiave Anthropic") }, singleLine = true,
             visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(enabled = key.isNotBlank(), onClick = {
                 scope.launch {
-                    runCatching { app.apiKeys.save(key) }
+                    runCatching { keyStore.save(key) }
                         .onSuccess { key = ""; keyNotice = "Chiave salvata (cifrata nel KeyStore)." }
                         .onFailure { keyNotice = "Impossibile salvare la chiave." }
                 }
             }) { Text("Salva") }
-            OutlinedButton(onClick = { scope.launch { app.apiKeys.clear(); keyNotice = "Chiave rimossa." } }) { Text("Rimuovi") }
+            OutlinedButton(onClick = { scope.launch { keyStore.clear(); keyNotice = "Chiave rimossa." } }) { Text("Rimuovi") }
         }
         keyNotice?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
         Section("Modello")
-        AppSettings.MODELS.forEach { m ->
+        s.provider.models.forEach { m ->
             Row(Modifier.fillMaxWidth().selectable(selected = s.model == m, onClick = { s.updateModel(m) })) {
                 RadioButton(selected = s.model == m, onClick = { s.updateModel(m) }); Text(m, Modifier.padding(top = 12.dp))
             }

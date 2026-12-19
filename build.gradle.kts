@@ -15,7 +15,7 @@ val jvmTargetVersion = libs.versions.jvm.target.get()
 /** Moduli che devono restare Kotlin/JVM puri (docs/ARCHITECTURE.md §1.1). */
 val pureModules = setOf(
     ":core:model", ":core:agent", ":core:tools", ":core:policy",
-    ":llm:api", ":llm:fake", ":surface:api",
+    ":llm:api", ":llm:fake", ":llm:openai", ":surface:api",
 )
 
 /** Moduli JVM che dipendono da un SDK di provider: stessa configurazione dei puri, ma possono importare com.anthropic.*. */
@@ -32,6 +32,7 @@ val allowedProjectDeps = mapOf(
     ":core:agent" to setOf(":core:model", ":core:tools", ":core:policy", ":llm:api", ":surface:api", ":llm:fake"), // llm:fake solo come testImplementation
     ":core:audit" to setOf(":core:model"),
     ":llm:anthropic" to setOf(":llm:api", ":core:model"),
+    ":llm:openai" to setOf(":llm:api", ":core:model"),
     ":llm:fake" to setOf(":llm:api", ":core:model"),
     ":surface:webview" to setOf(":surface:api", ":core:model", ":core:policy"),
     ":surface:accessibility" to setOf(":surface:api", ":core:model", ":core:policy"),

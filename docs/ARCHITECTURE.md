@@ -854,3 +854,14 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
 - iOS.
 - Uso dello strumento computer use di Anthropic.
 - Esecuzione in background senza l'utente davanti.
+
+
+## Decisioni prese: provider Gemini (`llm:openai`)
+
+- Nuovo modulo JVM puro `llm:openai` (solo JDK `HttpURLConnection` + kotlinx-serialization): client per `POST {base}/chat/completions` in streaming SSE, riutilizzabile per qualunque API compatibile OpenAI (Gemini, FreeLLMAPI, Groq...). Dipende solo da `llm:api` e `core:model`.
+- Gemini = `OpenAiCompatLlmClient.gemini(key)` su `https://generativelanguage.googleapis.com/v1beta/openai`. Solo HTTPS (HTTP ammesso unicamente su localhost per i test).
+- Gemini 3 richiede di rimandare le firme di ragionamento dei tool call (`extra_content`): il client conserva i `tool_calls` originali per `responseRef` e li rimanda invariati.
+- `tool_choice` sempre `auto`; nessun `reasoning_effort` inviato (meno parametri = meno incompatibilita').
+- Errori: mai il corpo della risposta nei messaggi; HTTP 400 con "API key not valid" (come risponde Google) e' trattato come `Unauthorized`.
+- App: `LlmProvider` nelle impostazioni, una chiave cifrata per provider (`api_key.bin`, `gemini_key.bin`), modello per provider.
+- **Non verificato**: nessuna chiamata alla vera API Gemini (solo server simulato); comportamento dei modelli Gemini con i nostri tool.

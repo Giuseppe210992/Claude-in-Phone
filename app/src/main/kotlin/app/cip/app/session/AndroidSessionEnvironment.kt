@@ -10,7 +10,9 @@ import app.cip.core.model.SurfaceKind
 import app.cip.core.model.audit.AuditLog
 import app.cip.core.policy.KillSwitch
 import app.cip.core.policy.ScreenshotMasker
+import app.cip.app.settings.LlmProvider
 import app.cip.llm.anthropic.AnthropicLlmClient
+import app.cip.llm.openai.OpenAiCompatLlmClient
 import app.cip.llm.api.ApiKeyStore
 import app.cip.llm.api.BudgetGuardLlmClient
 import app.cip.llm.api.BudgetLimits
@@ -33,6 +35,7 @@ class AndroidSessionEnvironment(
     override val killSwitch: KillSwitch,
     override val gate: SessionGate,
     private val apiKeys: ApiKeyStore,
+    private val geminiKeys: ApiKeyStore,
     private val browser: () -> BrowserSession,
 ) : SessionEnvironment {
     private val shots = ScreenshotStore(context)
@@ -43,9 +46,12 @@ class AndroidSessionEnvironment(
     override val masker: ScreenshotMasker = BitmapScreenshotMasker()
 
     override suspend fun llm(): LlmClient? {
-        val key = apiKeys.load() ?: return null
+        val raw: LlmClient = when (appSettings.provider) {
+            LlmProvider.ANTHROPIC -> AnthropicLlmClient.create(apiKeys.load() ?: return null)
+            LlmProvider.GEMINI -> OpenAiCompatLlmClient.gemini(geminiKeys.load() ?: return null)
+        }
         return BudgetGuardLlmClient(
-            RetryingLlmClient(AnthropicLlmClient.create(key)),
+            RetryingLlmClient(raw),
             ledger,
             BudgetLimits(perSession = SESSION_TOKEN_CAP, perDay = DAY_TOKEN_CAP),
         )

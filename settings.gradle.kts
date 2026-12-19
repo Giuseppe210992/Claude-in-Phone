@@ -22,6 +22,6 @@ include(":llm:api", ":llm:fake")
 include(":surface:api")
 
 // Moduli Android.
-include(":core:audit", ":llm:anthropic")
+include(":core:audit", ":llm:anthropic", ":llm:openai")
 include(":surface:webview", ":surface:accessibility")
 include(":app")

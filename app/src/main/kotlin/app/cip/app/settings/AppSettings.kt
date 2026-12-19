@@ -9,13 +9,21 @@ import app.cip.core.model.SurfaceKind
 import app.cip.core.policy.PolicyConfig
 import app.cip.llm.api.Effort
 
+/** Provider del modello linguistico. Ognuno ha la propria chiave API, salvata a parte. */
+enum class LlmProvider(val label: String, val models: List<String>) {
+    ANTHROPIC("Anthropic (Claude)", listOf("claude-opus-5-5", "claude-sonnet-5-5")),
+    GEMINI("Google (Gemini)", listOf("gemini-3.8-flash", "gemini-3.7-flash", "gemini-2.5-flash")),
+}
+
 /** Impostazioni dell'utente, salvate in locale. Modificarle vale dalla sessione successiva. */
 class AppSettings(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("cip_settings", Context.MODE_PRIVATE)
 
     var surface by mutableStateOf(runCatching { SurfaceKind.valueOf(prefs.getString("surface", null) ?: "") }.getOrDefault(SurfaceKind.WEBVIEW))
         private set
-    var model by mutableStateOf(prefs.getString("model", null) ?: MODELS.first())
+    var provider by mutableStateOf(runCatching { LlmProvider.valueOf(prefs.getString("provider", null) ?: "") }.getOrDefault(LlmProvider.ANTHROPIC))
+        private set
+    var model by mutableStateOf(loadModel(provider))
         private set
     var denyHosts by mutableStateOf(prefs.getString("deny", "") ?: "")
         private set
@@ -25,7 +33,12 @@ class AppSettings(context: Context) {
         private set
 
     fun updateSurface(v: SurfaceKind) { surface = v; prefs.edit().putString("surface", v.name).apply() }
-    fun updateModel(v: String) { model = v; prefs.edit().putString("model", v).apply() }
+    fun updateModel(v: String) { model = v; prefs.edit().putString(modelKey(provider), v).apply() }
+    fun updateProvider(v: LlmProvider) { provider = v; prefs.edit().putString("provider", v.name).apply(); model = loadModel(v) }
+
+    // "model" e' la chiave storica (solo Anthropic): resta valida per chi aggiorna.
+    private fun modelKey(p: LlmProvider) = if (p == LlmProvider.ANTHROPIC) "model" else "model_${p.name.lowercase()}"
+    private fun loadModel(p: LlmProvider) = prefs.getString(modelKey(p), null)?.takeIf { it in p.models } ?: p.models.first()
     fun updateDenyHosts(v: String) { denyHosts = v; prefs.edit().putString("deny", v).apply() }
     fun updateAllowHosts(v: String) { allowHosts = v; prefs.edit().putString("allow", v).apply() }
     fun updateRedactEmail(v: Boolean) { redactEmail = v; prefs.edit().putBoolean("redact_email", v).apply() }
@@ -39,9 +52,6 @@ class AppSettings(context: Context) {
     fun toSessionSettings() = SessionSettings(surface = surface, model = model, effort = Effort.MEDIUM, policy = policy())
 
     companion object {
-        /** Modelli proposti: il primo è il predefinito. */
-        val MODELS = listOf("claude-opus-5-5", "claude-sonnet-5-5")
-
         /** Un host per riga o separati da virgola/spazio: "https://www.banca.it/x" diventa "www.banca.it". */
         fun parseHosts(text: String): Set<String> = text.split(Regex("[,\\s]+"))
             .map { it.trim().substringAfter("://").substringBefore('/').substringBefore(':').trim('.').lowercase() }

@@ -61,6 +61,7 @@ dependencies {
     implementation(project(":core:audit"))
     implementation(project(":llm:api"))
     implementation(project(":llm:anthropic"))
+    implementation(project(":llm:openai"))
     implementation(project(":surface:api"))
     implementation(project(":surface:webview"))
     implementation(project(":surface:accessibility"))
