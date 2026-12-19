@@ -29,6 +29,7 @@ import app.cip.app.service.SessionService
 import app.cip.app.session.StartOutcome
 import app.cip.app.ui.browser.BrowserScreen
 import app.cip.core.agent.AgentUiState
+import app.cip.core.model.AgentState
 import app.cip.core.model.SurfaceKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -67,6 +68,13 @@ fun AgentScreen(app: CipApp, modifier: Modifier = Modifier) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (active != null) {
                 Text("Stato: ${ui.state.name.lowercase()} · passo ${ui.stepCount}", style = MaterialTheme.typography.labelLarge)
+                Text("Modello: ${app.settings.provider.label} · ${app.settings.model}", style = MaterialTheme.typography.bodySmall)
+                if (running && ui.state == AgentState.PLANNING) {
+                    Text(
+                        "In attesa del modello… Se non risponde entro 1 minuto l'app riprova (fino a 3 tentativi), poi mostra l'errore.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
                 ui.summary?.let { Text(it) }
                 ui.error?.let { Text("Errore: $it", color = MaterialTheme.colorScheme.error) }
                 if (stream.isNotBlank() && running) Text(stream, style = MaterialTheme.typography.bodySmall)

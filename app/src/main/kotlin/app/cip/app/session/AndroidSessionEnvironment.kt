@@ -18,6 +18,7 @@ import app.cip.llm.api.BudgetGuardLlmClient
 import app.cip.llm.api.BudgetLimits
 import app.cip.llm.api.InMemoryUsageLedger
 import app.cip.llm.api.LlmClient
+import app.cip.llm.api.IdleTimeoutLlmClient
 import app.cip.llm.api.RetryingLlmClient
 import app.cip.surface.accessibility.AccessibilityHub
 import app.cip.surface.accessibility.AccessibilitySurface
@@ -51,7 +52,7 @@ class AndroidSessionEnvironment(
             LlmProvider.GEMINI -> OpenAiCompatLlmClient.gemini(geminiKeys.load() ?: return null)
         }
         return BudgetGuardLlmClient(
-            RetryingLlmClient(raw),
+            RetryingLlmClient(IdleTimeoutLlmClient(raw)),
             ledger,
             BudgetLimits(perSession = SESSION_TOKEN_CAP, perDay = DAY_TOKEN_CAP),
         )
