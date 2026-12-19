@@ -1,6 +1,6 @@
 # Claude in Phone: architettura
 
-Stato: **v1, da approvare prima di scrivere codice applicativo.**
+Stato: **v1 approvata**, con due correzioni ai contratti fatte nel WP1 (vedi §2.6 e §2.7).
 Lingua: documentazione in italiano, identificatori di codice in inglese.
 Package radice: `app.cip` (Claude-in-Phone).
 
@@ -77,18 +77,27 @@ Claude-in-Phone/
 │       ├── ElementNode.kt                     Nodo osservato con ref, ruolo, testo, bounds, flag sensibilità
 │       ├── ToolCall.kt                        Chiamata tool (id, nome, input JSON validato)
 │       ├── ToolResult.kt                      Esito tool (ok/errore, payload, durata)
-│       ├── PolicyDecision.kt                  Allow / Confirm / Deny con motivazione
+│       ├── PolicyDecision.kt                  Allow / Confirm / Deny con motivazione, ConfirmPrompt
+│       ├── AgentError.kt                      Errori che portano la sessione in ERROR
+│       ├── Geometry.kt                        Rect e Direction, senza dipendere da android.graphics
 │       ├── RiskLevel.kt                       READ < NAVIGATE < INPUT < IRREVERSIBLE < SYSTEM
-│       └── Ids.kt                             SessionId, StepId, SnapshotId, ElementRef (value class)
+│       ├── Ids.kt                             SessionId, StepId, SnapshotId, ElementRef (value class)
+│       └── audit/
+│           ├── AuditEntry.kt                  Voce di audit e UndoHint
+│           └── AuditLog.kt                    Interfaccia append-only e SessionSummary (implementata in core:audit)
 │
 ├── core/agent/                                [JVM] Macchina a stati e orchestrazione
 │   └── src/main/kotlin/app/cip/core/agent/
-│       ├── AgentReducer.kt                    Funzione pura (State, Event) -> Transition(State, Effects)
-│       ├── AgentRuntime.kt                    Esegue gli effetti, emette eventi, possiede il CoroutineScope
-│       ├── AgentConfig.kt                     Limiti: maxSteps, timeout sessione, modello, effort
-│       ├── PromptBuilder.kt                   Costruisce system prompt, cronologia e osservazione per l'LLM
-│       ├── Verifier.kt                        Controlla la postcondizione dopo ogni azione
-│       └── StepBudget.kt                      Conta step, token e tempo; emette BudgetExceeded
+│       ├── AgentReducer.kt                    Funzione pura (State, Context, Event) -> Transition(State, Context, Effects)
+│       ├── AgentContext.kt                    Dati portati tra gli eventi: step, errori, chiamata attiva, coda, tempo
+│       ├── AgentRuntime.kt                    Esegue gli effetti, rimette in coda gli eventi, kill-switch, stato per la UI
+│       ├── AgentPorts.kt                      Porte: Observer, Planner, PolicyGate, ToolRunner (implementate dagli altri moduli)
+│       ├── Conversation.kt                    Cronologia neutra rispetto al provider
+│       ├── AgentUiState.kt                    Stato osservabile dalla UI (conferme e domande in attesa, esito)
+│       ├── AgentConfig.kt                     Limiti: maxSteps, timeout sessione, errori consecutivi
+│       ├── Hashing.kt                         Impronta di uno snapshot redatto, per l'audit e per Verifier
+│       ├── Verifier.kt                        Verifier e PostconditionVerifier: postcondizione dopo ogni azione
+│       └── (PromptBuilder.kt                  Spostato al WP5: dipende da LlmRequest, che nasce lì)
 │
 ├── core/tools/                                [JVM] Registro tool tipizzato
 │   └── src/main/kotlin/app/cip/core/tools/
@@ -123,8 +132,7 @@ Claude-in-Phone/
 │
 ├── core/audit/                                [Android lib] Persistenza sessioni
 │   └── src/main/kotlin/app/cip/core/audit/
-│       ├── AuditLog.kt                        Interfaccia: append-only, nessuna modifica
-│       ├── RoomAuditLog.kt                    Implementazione Room
+│       ├── RoomAuditLog.kt                    Implementazione Room dell'interfaccia AuditLog di core:model
 │       ├── db/AuditDatabase.kt                Database Room
 │       ├── db/SessionEntity.kt                Sessione: prompt, stato finale, modello, costo
 │       ├── db/StepEntity.kt                   Step: stato, tool, decisione, esito, hash snapshot
@@ -135,6 +143,7 @@ Claude-in-Phone/
 │   └── src/main/kotlin/app/cip/llm/api/
 │       ├── LlmClient.kt                       stream(request): Flow<LlmEvent>
 │       ├── LlmRequest.kt                      Messaggi, tool, modello, effort, limiti
+│       ├── ToolDefinition.kt                  Nome, descrizione e schema di un tool, come li vede il modello
 │       ├── LlmEvent.kt                        Delta testo, chiamata tool, uso token, stop, errore
 │       ├── LlmMessage.kt                      Messaggi e blocchi neutri (testo, immagine, tool use/result)
 │       ├── LlmError.kt                        Errori classificati: retryable, auth, quota, refusal
@@ -210,10 +219,11 @@ Claude-in-Phone/
 | `core:model` | nulla |
 | `surface:api`, `llm:api` | `core:model` |
 | `core:tools`, `core:policy` | `core:model`, `surface:api` |
-| `core:agent` | `core:model`, `core:tools`, `core:policy`, `llm:api`, `surface:api`, interfaccia `AuditLog` |
+| `core:agent` | `core:model` (compresa l'interfaccia `AuditLog`), `core:tools`, `core:policy`, `llm:api`, `surface:api` |
 | `core:audit` | `core:model` |
 | `llm:anthropic`, `llm:fake`, `llm:relay` | `llm:api` |
-| `surface:webview`, `surface:accessibility` | `surface:api`, `core:model` |
+| `surface:webview` | `surface:api`, `core:model`, `core:policy` (UrlPolicy, ScreenshotMasker) |
+| `surface:accessibility` | `surface:api`, `core:model`, `core:policy` (KillSwitch) |
 | `app` | tutto |
 
 Regola: `core:agent` non conosce né Android né Anthropic. Non importa mai `android.*` né `com.anthropic.*`.
@@ -259,10 +269,11 @@ sealed interface AgentEffect {
     data object StopEverything : AgentEffect
 }
 
-data class Transition(val state: AgentState, val effects: List<AgentEffect>)
+data class Transition(val state: AgentState, val ctx: AgentContext, val effects: List<AgentEffect>)
 
 interface AgentReducer {
-    fun reduce(state: AgentState, ctx: AgentContext, event: AgentEvent): Transition   // pura, deterministica
+    // Pura e deterministica. Il primo effetto è sempre l'Audit della transizione (uno per transizione, per costruzione).
+    fun reduce(state: AgentState, ctx: AgentContext, event: AgentEvent): Transition
 }
 ```
 
@@ -286,6 +297,22 @@ Tabella delle transizioni (normativa; ogni coppia non elencata produce `ERROR(Il
 | VERIFYING | Verified | OBSERVING | Audit, ReturnToolResult(esito + nota), Observe |
 | qualsiasi non terminale | Kill | CANCELLED | StopEverything, Audit |
 | qualsiasi non terminale | Failed | ERROR | StopEverything, Audit |
+
+Regole fissate nel WP2 (completano la tabella):
+- Gli stati terminali (DONE, ERROR, CANCELLED) sono assorbenti: nessun evento li cambia e non producono audit.
+- `ModelToolCall` è ammesso anche in AWAITING_USER, **solo per mettere in coda**: le chiamate di una risposta
+  arrivano insieme (il runtime le consegna come un unico gruppo di eventi) e la prima può essere `ask_user`.
+- In OBSERVING, un `Observed` con chiamate ancora in coda porta all'esecuzione della prossima (PLANNING +
+  EvaluatePolicy, oppure AWAITING_USER per `ask_user`) invece di richiamare il modello. Le osservazioni
+  intermedie non vanno al modello: ci va solo l'ultima, dopo i risultati di tutte le chiamate.
+- `finish` insieme ad altre chiamate (o più `finish`) non chiude il compito: riceve un risultato di errore e le
+  altre chiamate proseguono. `finish` da sola o una risposta senza chiamate equivalgono a `ModelFinished`.
+- La risposta libera di `ask_user` va al modello ma non entra nell'audit.
+- Una verifica fallita (`Verified(ok=false)`) torna al modello come errore e conta negli errori consecutivi;
+  "nessun cambiamento visibile" dopo un tap è solo una nota (ok = true).
+- `ReturnToolResult` accumula i risultati; il runtime li consegna al modello in un solo gruppo.
+- Gli errori dei coroutine di lavoro diventano `Failed(Internal)` con il solo tipo dell'eccezione, mai il messaggio.
+- Se l'audit non è scrivibile la sessione si ferma (fail-closed).
 
 Note:
 - `read_context`, `find`, `wait` sono tool di sola lettura: la policy li approva sempre, ma passano comunque da
@@ -458,6 +485,9 @@ pagina convinca il modello a fare, passa comunque dalle regole 1-6 e dalla confe
 
 ### 2.6 Sessione e audit
 
+`AuditEntry`, `UndoHint`, `AuditLog` e `SessionSummary` stanno in `core:model` (package `app.cip.core.model.audit`)
+perché `core:agent`, modulo JVM puro, li usa. `core:audit` contiene solo l'implementazione Room.
+
 ```kotlin
 data class AuditEntry(
     val sessionId: SessionId,
@@ -504,7 +534,7 @@ interface LlmClient {
 data class LlmRequest(
     val model: String,
     val system: String,                                       // stabile tra le chiamate (cache)
-    val tools: List<ToolSpec>,                                // ordine stabile (cache)
+    val tools: List<ToolDefinition>,                          // ordine stabile (cache); convertito da ToolSpec in core:agent
     val messages: List<LlmMessage>,
     val effort: Effort,                                       // LOW | MEDIUM | HIGH
     val maxOutputTokens: Int,
@@ -531,6 +561,10 @@ sealed interface LlmError {
     data class BadRequest(val message: String) : LlmError { override val retryable = false }
 }
 ```
+
+`ToolDefinition(name, description, inputSchema)` vive in `llm:api`: `llm:api` non può dipendere da `core:tools`.
+`core:tools` non può dipendere da `llm:api`: `ToolSpec` espone solo `toJson()`. La conversione `ToolSpec → ToolDefinition`
+vive in `core:agent` (WP5, PromptBuilder).
 
 Decoratori, sempre in quest'ordine: `BudgetGuardLlmClient(RetryingLlmClient(AnthropicLlmClient))`.
 - `RetryingLlmClient`: solo errori `retryable`, solo se **nessun evento è ancora stato emesso** per quella
@@ -608,7 +642,10 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
   - Test: `Kill` da ogni stato non terminale porta a `CANCELLED` con `StopEverything`.
   - Test: nessun percorso porta a `EXECUTING` senza un `PolicyDecided(Allow)` o `UserConfirmed(true)` per la
     stessa `callId`.
-  - Test end-to-end con `ScriptedLlmClient` e una `FakeSurface`: un compito di 3 step arriva a `DONE`.
+  - Test end-to-end del runtime con finti delle porte (`ScriptedPlanner`, `FakeObserver`, `FakePolicy`,
+    `FakeTools`): un compito di 3 step arriva a `DONE`. Nel WP2 `llm:api`, `llm:fake` e le superfici non esistono
+    ancora, quindi i finti stanno nei test di `core:agent`. Lo stesso scenario con `ScriptedLlmClient` si ripete
+    nel WP5, quando l'adattatore `Planner` sopra `LlmClient` esiste.
   - `maxSteps`, `sessionTimeout`, `maxConsecutiveErrors` producono `ERROR(BudgetExceeded)`.
 - **Non-regressione**: `AgentReducer.reduce` resta pura (nessun I/O, nessun orologio: il tempo entra come dato).
 
@@ -621,7 +658,18 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
   - `ToolExecutor` restituisce `Timeout` allo scadere e `Cancelled` se il kill-switch è inserito prima o durante.
   - `definitions()` restituisce sempre lo stesso ordine (test su 100 chiamate).
 - **Non-regressione**: nomi tool e schemi sono un contratto con il modello: cambiarli richiede di aggiornare il
-  golden file in modo esplicito.
+  golden file in modo esplicito (`UPDATE_GOLDEN=1 ./gradlew :core:tools:test`).
+- **Decisioni prese in WP3** (da rispettare in WP4–WP8):
+  - Il contratto `Surface` (§2.3) vive in `surface:api`, creato qui perché i tool lo consumano.
+  - Errori dei tool: `ToolErrorCode` con stringa stabile in `data.error_code` e in testa a `content`; i messaggi
+    non contengono mai valori inseriti dall'utente né testo della pagina.
+  - `ToolExecutor(registry, killed: StateFlow<Boolean>)`: WP4 passa `KillSwitch.engaged`. Un'eccezione inattesa
+    diventa `internal` con solo il nome della classe.
+  - `ask_user` e `finish` sono tool dichiarati ma gestiti dal runtime: il loro `run` restituisce `internal`.
+  - `tap` a coordinate sale di un livello di rischio (`riskOf`) e richiede `capabilities.coordinates`.
+  - `type` rifiuta nodi PASSWORD/SENSITIVE anche se la policy li lasciasse passare (difesa in profondità).
+  - `tap`/`type` confrontano `snapshot_id` con l'ultimo snapshot redatto prima di agire.
+  - `SnapshotRenderer` produce il testo di `read_context`: `[ref] ruolo "etichetta" valore="..." {flag}`.
 
 ### WP4. Policy, redazione, kill-switch
 - **File**: `core/policy/**`, `docs/THREAT_MODEL.md`.
@@ -634,6 +682,18 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
   - `KillSwitch.engage` cambia lo stato in meno di 50 ms in test JVM e `ToolExecutor` non esegue nulla dopo.
 - **Non-regressione**: la policy non legge mai campi che il modello può dichiarare su sé stesso per abbassare il
   rischio.
+- **Decisioni prese in WP4** (deviazioni dal §2.5, da rispettare in WP5–WP8):
+  - `PolicyRule.evaluate(PolicyRequest)` con `PolicyRequest(call, target, snapshot, baseRisk)`: il rischio base e il
+    bersaglio li risolve chi chiama dal `BoundCall` (`core:policy` non dipende da `core:tools`). L'adattatore
+    `PolicyGate` in `core:agent` (WP5) passa `bound.risk()` e `bound.target(snapshot)`.
+  - `Redactor.redact(Snapshot): Snapshot` (non `RedactedSnapshot`) e `redactText`. Pagine in denylist o app di
+    sistema non vengono mostrate al modello: la radice diventa un solo nodo «Contenuto bloccato».
+  - Screenshot: l'annerimento richiede Bitmap, quindi `ScreenshotMasker` è un'interfaccia da implementare in
+    WP6/WP7. Senza masker, o con albero troncato, lo screenshot è scartato.
+  - `KillSwitch` ha anche `source`; `AtomicKillSwitch.engaged` va passato a `ToolExecutor` (test in `core:agent`).
+  - Denylist vuota di default; `blockedPackages` ha i default di sistema. `confirmAtRisk` configurabile.
+  - Una regola che lancia un'eccezione produce `Deny` (fail-closed).
+  - Il dizionario irreversibile usa parole intere: «Ordina per prezzo» chiede conferma (falso positivo accettato).
 
 ### WP5. Client LLM
 - **File**: `llm/api/**`, `llm/fake/**`, `llm/anthropic/**`.
@@ -648,6 +708,32 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
   - Nessuna chiave in chiaro: `KeyStore` salva solo dati cifrati (test su DataStore).
 - **Non-regressione**: `llm:api` non importa mai `com.anthropic.*`.
 
+- **Decisioni prese in WP5** (da rispettare in WP6–WP8):
+  - `llm:anthropic` è un modulo **JVM** (kotlin-jvm, non android-library): l'SDK `anthropic-java` 3.25.0 vi si prova con test
+    locali contro un server HTTP finto (12 test sul vero parsing SSE). Può importare `com.anthropic.*` ma non `android.*`
+    (`checkNoAndroid`). Non è in `pureModules`.
+  - **Spike Android: NON eseguito.** Qui non c'è un dispositivo. Verificato: l'SDK compila e parla correttamente su JVM.
+    Aperto: Jackson/OkHttp su API 26 (serve `coreLibraryDesugaring` per `java.time`) e regole R8. Va provato come primo passo
+    di WP8 (app di prova con una chiamata in streaming); se fallisce, si apre WP5b `llm:relay` senza toccare `llm:api`.
+  - Il modello riceve sempre `tool_choice: auto`, tool `strict: true` e `eager_input_streaming: true`, `output_config.effort`,
+    beta `server-side-fallback-2026-07-01` con `fallbacks: "default"`; mai `temperature/top_p/top_k` né `thinking` (test sul body).
+    Il `sessionId` non lascia il dispositivo. `maxRetries(0)` sull'SDK: i retry li fa `RetryingLlmClient`.
+  - Risposta completa invariata: `LlmEvent.Stopped.responseRef` identifica la risposta (id del messaggio); `AnthropicLlmClient` ne
+    tiene le ultime 64 in memoria e le rimanda con `addMessage(BetaMessage)` (blocchi thinking compresi). Senza ref (sessione
+    ripresa) ricostruisce da testo e tool_use. Per un rifiuto il ref non viene dato.
+  - `LlmPlanner` (core:agent) è per sessione e lega il ref all'n-esimo `ModelTurn`: nessuna modifica a `ConversationItem` né al riduttore.
+    `MAX_TOKENS` e `REFUSAL` → `PlanEvent.Failure`: con una risposta troncata o rifiutata non si eseguono mai tool.
+    Un input tool che non è JSON valido diventa `{"_invalid_json": true}`: il `DefaultPolicyGate` lo nega con un messaggio
+    al modello (un `back` troncato non parte).
+  - `PromptBuilder`: obiettivo dell'utente fuori dai delimitatori, pagina dentro `<page_content>`; solo l'ultima osservazione è
+    intera (le precedenti diventano una riga: il contesto resta piccolo, a costo di invalidare la cache oltre il prefisso
+    system+tool, che resta stabile); il risultato di `read_context` non duplica l'albero.
+  - `ApiKeyStore`: AES-GCM (`AesGcmSecretBox`) su un `BlobStorage` astratto, testato con storage in memoria (il test non
+    trova la chiave nei byte salvati; dati alterati o chiave diversa → `null`). Deviazione dall'acceptance ("test su DataStore"):
+    l'`AndroidKeystoreSecretBox` e il `BlobStorage` su file/DataStore sono codice Android di WP8.
+  - L'SDK 3.25.0 invia `apiKey` come `Authorization: Bearer`; è comportamento suo, il test accetta entrambe le forme.
+  - `core:agent` ha `llm:fake` solo come `testImplementation` (tabella `allowedProjectDeps` aggiornata).
+
 ### WP6. Superficie WebView (browser interno)
 - **File**: `surface/webview/**`, `app/.../ui/browser/BrowserScreen.kt`.
 - **Accettazione**:
@@ -657,7 +743,35 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
   - `act` con snapshot superato → `StaleSnapshot`.
   - `NavigationGuard` blocca un host in denylist anche se la navigazione parte da un redirect o da un link.
   - Albero oltre `max_nodes` → `truncated = true`, nessun crash.
-- **Non-regressione**: JavaScript iniettato solo dagli asset `cip/*.js`, mai costruito da stringhe del modello.
+- **Non-regressione**: JavaScript iniettato solo dagli asset `cip/` (file .js), mai costruito da stringhe del modello.
+
+- **Decisioni prese in WP6** (da rispettare in WP7–WP8):
+  - **Separazione logica/Android.** `WebViewSurface`, `DomBridge`, `NavigationGuard` e l'interfaccia `WebPage` non importano
+    `android.*` e girano nei test JVM del modulo (31 test: guardia, decodifica, stale, scroll, navigazione, iniezione).
+    Le classi Android (`android/AndroidWebPage`, `AssetScriptSource`, `BitmapScreenshotMasker`, `BrowserSession`,
+    `WebViewHost`) sono compilate solo dalla CI; nessuna WebView reale è stata eseguita in questa sessione (nessun dispositivo).
+  - **Script JS**: `snapshot.js` e `actions.js` sono espressioni `function (args)`; `DomBridge.compose` produce
+    `(<asset>)(<args come letterale JSON>)`. Id snapshot, ref e testo del modello viaggiano SOLO come dati JSON
+    (U+2028/2029 e `</` neutralizzati), mai come codice. Verifica locale con jsdom in `surface/webview/jstest/run.js`
+    (10 test, NON in CI: `npm i jsdom && NODE_PATH=... node jstest/run.js`).
+  - **Ref e stale**: i ref sono stabili (WeakMap elemento → `eN`, contatore per documento); il registro `window.__cip` è non
+    scrivibile/non configurabile. Ogni `observe` crea `sN`; `act` con id diverso dall'ultimo, o dopo un cambio di documento
+    (`WebPage.epoch`), dà `StaleSnapshot` senza toccare la pagina. `Navigate`/`Back` restano consentiti con snapshot superato
+    e invalidano quello corrente. Un tap che naviga invalida lo snapshot.
+  - **Bounds**: px dispositivo relativi alla WebView (CSS px × devicePixelRatio), non coordinate di schermo assolute.
+    Alla UI/overlay (WP8) conviene sommare la posizione della WebView.
+  - **NavigationGuard**: solo http/https (no javascript:, file:, intent:, data:, content:, blob:); host in `denyHosts` (e
+    sottodomini) bloccati in `shouldOverrideUrlLoading` (link e redirect del frame principale) e, come rete di sicurezza, in
+    `shouldInterceptRequest` (risposta 403). Le sotto-risorse (immagini, script, iframe) NON sono filtrate: limite noto.
+    Riusa `UrlPolicy` (nuova facciata pubblica in `core:policy`) così guardia e `DomainRule` non divergono.
+  - **Password**: mai estratta dal DOM (valore `null`, flag PASSWORD); `autocomplete` cc-/otp/password → SENSITIVE.
+  - **Limiti noti**: pagina ostile può alterare prototipi/`getComputedStyle` e falsare lo snapshot (la difesa resta policy +
+    conferma); iframe e shadow DOM chiuso non sono visitati (shadow DOM aperto sì); canvas senza etichetta richiedono
+    `TapPoint`. `observe` fallisce con `ObserveFailedException` (eccezione, non valore: la firma di `Surface.observe` non ha
+    un canale d'errore) se la pagina non risponde o cambia durante la lettura.
+  - **ScreenshotMasker**: `BitmapScreenshotMasker` annerisce le regioni sul PNG; il collegamento a `DefaultRedactor` è in WP8.
+  - Aggiunti: permesso `INTERNET`, libreria `compose-ui`, plugin compose nel modulo webview. `WebViewHost` è un
+    `AndroidView` che ospita la WebView della `BrowserSession` (la WebView appartiene alla sessione, non al composable).
 
 ### WP7. Superficie Accessibilità
 - **File**: `surface/accessibility/**`, `app/.../ui/onboarding/AccessibilityConsentScreen.kt`, `AndroidManifest.xml`.
@@ -669,6 +783,26 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
   - Tasti volume giù+su inseriscono il kill-switch.
   - Servizio disattivato a metà sessione → `ServiceDisconnected` e sessione in `ERROR`, nessun crash.
 - **Non-regressione**: nessun uso dell'accessibilità fuori da una sessione avviata dall'utente.
+
+- **Decisioni prese in WP7** (da rispettare in WP8):
+  - Stessa separazione di WP6: `AccessibilitySurface`, `NodeTreeSerializer`, `SessionGate`, `VolumeChordDetector` e le interfacce
+    `AxNode`/`AccessibilityBackend` non importano `android.*` (22 test JVM). Le classi in `android/` (`ServiceBackend`,
+    `CipAccessibilityService`, `GestureDispatcher`, `ScreenCapture`, `AccessibilityNodeAx`) sono verificate solo dalla CI:
+    nessun servizio è mai stato eseguito su un dispositivo.
+  - **Consenso e sessione**: `SessionGate.allowed = consenso && sessione avviata`. Senza, `observe` lancia `ObserveFailedException` e
+    `act` dà `ServiceDisconnected`. `SessionGate.begin()` rifiuta se manca il consenso; il consenso si dà solo con il tocco su
+    `AccessibilityConsentScreen`. Il servizio ignora tutti gli eventi (`onAccessibilityEvent` vuoto).
+    **Test UI di consenso: non scritto** (richiede strumentazione su dispositivo); coperto dai test JVM della guardia.
+  - **Ref**: `e1…` per snapshot; un `act` riuscito invalida lo snapshot (la schermata cambia), come un cambio di pacchetto.
+  - **FLAG_SECURE**: si riconosce solo dall'errore di `takeScreenshot` (API 30+). Perciò lo screenshot si tenta PRIMA dell'albero;
+    se la finestra è protetta, lo snapshot ha la sola radice (flag SENSITIVE) e ogni azione dà `SecureWindow` finché non cambia app.
+    Senza richiesta di screenshot (o API < 30) la protezione non è rilevabile: limite noto.
+  - **Password**: `SetText` su un nodo password → `Unsupported`; il testo di un campo password non entra mai nello snapshot né nell'etichetta.
+  - **Kill-switch**: volume giù + su (entro 600 ms) chiamano `AccessibilityHub.killSwitch?.engage(VOLUME_KEYS)`; l'app (WP8) deve
+    assegnare `AccessibilityHub.killSwitch`. I tasti non vengono consumati. Serve `canRequestFilterKeyEvents`.
+  - `Navigate` non è supportato dalla superficie (usare il browser interno); `Back` sì. `TapRef` prova `ACTION_CLICK` e ripiega su un tap
+    gestuale al centro. Il servizio disconnesso a metà sessione dà `ServiceDisconnected`; portare la sessione in `ERROR` spetta al runtime.
+  - `surface:accessibility` dipende ora anche da `core:policy` (KillSwitch).
 
 ### WP8. Audit, UI, conferme, kill-switch visibile
 - **File**: `core/audit/**`, `app/**` (chat, confirm, history, settings, overlay, notification).
@@ -683,6 +817,36 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
     `UndoHint` annullabile.
 - **Non-regressione**: la UI non chiama mai `Surface` o `LlmClient` direttamente: passa da `AgentRuntime`.
 
+- **Decisioni prese in WP8**:
+  - **Audit senza Room**: `SqliteAuditLog` usa `SQLiteOpenHelper` (due tabelle, JSON per voce con `AuditCodec`): niente KSP/kapt da
+    configurare. Deviazione dalla tabella dei file di §1 (`RoomAuditLog`, `db/*`): se serviranno query più ricche si passa a Room.
+    Solo in aggiunta: esistono `append` e `registerSession` (ignora una sessione già nota); nessun UPDATE/DELETE. Non c'è cancellazione
+    dello storico nemmeno per l'utente: va aggiunta con una decisione esplicita.
+  - **Logica senza Android in `app/session`** (`SessionController`, `VaultResolvingSurface`, `AuditEnricher`): 6 test JVM (percorso
+    completo, rifiuti, Busy, kill-switch da qualunque sorgente, nessuna fuga di valori reali verso modello e audit, hint di annullamento).
+    ReplayPlanner/InMemoryAuditLog/AuditCodec sono in `core:audit` con 6 test JVM. Tutto il resto (`CipApp`, UI, servizio,
+    Keystore, SQLite) è verificato solo dalla compilazione in CI: nessuna esecuzione su dispositivo.
+  - **Segnaposto**: il modello scrive «REDACTED:…»; `VaultResolvingSurface` rimette il valore vero solo dentro `SetText`, dopo la policy.
+    L'audit registra la chiamata con il segnaposto. Le risposte dell'utente a `ask_user` passano da `redactText` prima di tornare al modello.
+    Il vault è azzerato a fine sessione.
+  - **Annulla**: l'audit marca `UndoHint` solo sugli step `Executed` (type → `RestoreText` col valore PRECEDENTE già redatto,
+    open_url/back → `NavigateBack`, altro → `NotUndoable`; mai per campi password/sensibili). "Annulla" avvia una NUOVA sessione dell'agente
+    con un'istruzione in linguaggio naturale (`ReplayPlanner.undoPrompt`): passa da policy, conferme e audit, non tocca la superficie.
+    Limite: è un tentativo del modello, non un rollback garantito.
+  - **STOP**: un solo `AtomicKillSwitch`; sorgenti: pulsante in app (UI), azione della notifica (NOTIFICATION), pulsante fluttuante se è
+    concesso "mostra sopra altre app" (OVERLAY), volume giù+su dal servizio di accessibilità (VOLUME_KEYS). `SessionController` ascolta
+    `engaged` e ferma il runtime. **Non provato su dispositivo**; il test UI di overlay/notifica richiesto da WP8 non è scritto.
+  - **Servizio in primo piano** `SessionService` (tipo `specialUse`, Android 14+) mostra la notifica con STOP e si chiude a sessione finita.
+  - **Chiave API**: `KeystoreSecretBox` (AES-GCM, chiave non esportabile nell'AndroidKeyStore) + `FileBlobStorage`; mai in chiaro su disco.
+    Tetto di token: 400k per sessione, 2M al giorno (in memoria, si azzera al riavvio: costanti in `AndroidSessionEnvironment`).
+  - **Spike di `anthropic-java` su Android: ancora NON eseguito** (Jackson/OkHttp su API 26, R8). La build debug non fa minify; la release
+    non è stata costruita né provata. Se fallisce all'avvio su dispositivo: WP5b `llm:relay`.
+  - **Thread**: il controller gira su `Dispatchers.Default`; la WebView è creata all'avvio dell'activity (thread principale) e vive con il
+    processo (`CipApp.browser`).
+  - `WebViewHost` stacca la WebView dal vecchio genitore prima di riusarla (cambio scheda/rotazione).
+  - Non fatto: strumentazione UI (Compose/Espresso), anteprima dei dati redatti nella schermata di conferma oltre al testo, ripresa di una
+    sessione dopo la morte del processo, migrazioni del database (versione 1).
+
 ## 5. Fuori dalla v1 (deliberatamente)
 
 - Replay esecutivo delle sessioni.
@@ -690,3 +854,14 @@ Ogni WP si chiude con build verde, test verdi e una voce nel `CHANGELOG` della P
 - iOS.
 - Uso dello strumento computer use di Anthropic.
 - Esecuzione in background senza l'utente davanti.
+
+
+## Decisioni prese: provider Gemini (`llm:openai`)
+
+- Nuovo modulo JVM puro `llm:openai` (solo JDK `HttpURLConnection` + kotlinx-serialization): client per `POST {base}/chat/completions` in streaming SSE, riutilizzabile per qualunque API compatibile OpenAI (Gemini, FreeLLMAPI, Groq...). Dipende solo da `llm:api` e `core:model`.
+- Gemini = `OpenAiCompatLlmClient.gemini(key)` su `https://generativelanguage.googleapis.com/v1beta/openai`. Solo HTTPS (HTTP ammesso unicamente su localhost per i test).
+- Gemini 3 richiede di rimandare le firme di ragionamento dei tool call (`extra_content`): il client conserva i `tool_calls` originali per `responseRef` e li rimanda invariati.
+- `tool_choice` sempre `auto`; nessun `reasoning_effort` inviato (meno parametri = meno incompatibilita').
+- Errori: mai il corpo della risposta nei messaggi; HTTP 400 con "API key not valid" (come risponde Google) e' trattato come `Unauthorized`.
+- App: `LlmProvider` nelle impostazioni, una chiave cifrata per provider (`api_key.bin`, `gemini_key.bin`), modello per provider.
+- **Non verificato**: nessuna chiamata alla vera API Gemini (solo server simulato); comportamento dei modelli Gemini con i nostri tool.

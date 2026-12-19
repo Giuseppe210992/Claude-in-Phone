@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # L'immagine ubuntu-latest include l'SDK Android (ANDROID_HOME); AGP scarica da sé le piattaforme mancanti.
+      # Maven Central risponde ogni tanto 429: fino a 3 tentativi (non maschera i fallimenti dei test, che sono deterministici).
+      - name: Build, verifiche e test
+        run: |
+          for i in 1 2 3; do
+            ./gradlew check assembleDebug assembleRelease --stacktrace && exit 0
+            echo "Tentativo $i fallito"; sleep $((i * 30))
+          done
+          exit 1
+
+      - name: Verifica la firma dell'APK release
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
+          "$APKSIGNER" verify --verbose app/build/outputs/apk/release/app-release.apk
+
+      # Artefatto scaricabile dalla pagina dell'esecuzione.
+      - name: Salva gli APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: claude-in-phone-apk-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      # Pubblica l'APK come "pre-release" fissa, scaricabile dal telefono senza login (repo pubblico).
+      - name: Pubblica l'APK nella pre-release "latest-apk"
+        if: github.event_name == 'push' && github.ref_name == 'wp6-webview'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk claude-in-phone.apk
+          if gh release view latest-apk >/dev/null 2>&1; then
+            gh release upload latest-apk claude-in-phone.apk --clobber
+            gh release edit latest-apk --prerelease --notes "APK aggiornato dalla commit ${GITHUB_SHA::7}. Istruzioni: docs/USO.md"
+          else
+            gh release create latest-apk claude-in-phone.apk --prerelease --target "$GITHUB_SHA" \
+              --title "Claude in Phone (APK piu' recente)" --notes "APK aggiornato dalla commit ${GITHUB_SHA::7}. Istruzioni: docs/USO.md"
+          fi
