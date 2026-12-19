@@ -37,6 +37,7 @@ class AndroidSessionEnvironment(
     override val gate: SessionGate,
     private val apiKeys: ApiKeyStore,
     private val geminiKeys: ApiKeyStore,
+    private val customKeys: ApiKeyStore,
     private val browser: () -> BrowserSession,
 ) : SessionEnvironment {
     private val shots = ScreenshotStore(context)
@@ -50,6 +51,12 @@ class AndroidSessionEnvironment(
         val raw: LlmClient = when (appSettings.provider) {
             LlmProvider.ANTHROPIC -> AnthropicLlmClient.create(apiKeys.load() ?: return null)
             LlmProvider.GEMINI -> OpenAiCompatLlmClient.gemini(geminiKeys.load() ?: return null)
+            LlmProvider.CUSTOM -> {
+                val url = appSettings.customBaseUrl
+                if (url.isBlank() || appSettings.customModel.isBlank()) return null
+                // https obbligatorio (il costruttore lo impone): un indirizzo non valido equivale a «non configurato».
+                runCatching { OpenAiCompatLlmClient("custom", url, customKeys.load() ?: return null) }.getOrNull() ?: return null
+            }
         }
         return BudgetGuardLlmClient(
             RetryingLlmClient(IdleTimeoutLlmClient(raw)),

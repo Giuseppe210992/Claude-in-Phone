@@ -201,6 +201,15 @@ class OpenAiCompatLlmClientTest {
         assertTrue("reasoning_effort" in seen[2].body)
     }
 
+    @Test fun `la diagnosi del servizio generico ha due prove e nessun ragionamento`() = test {
+        replies.add(Reply(200, """{"data":[{"id":"agnes-2.5"}]}"""))
+        replies.add(Reply(200, """{"choices":[{"message":{"role":"assistant","content":"OK"}}]}"""))
+        val out = OpenAiCompatLlmClient("custom", base, KEY).probe("agnes-2.5")
+        assertEquals(2, out.lines().size, out)
+        assertTrue(out.lines()[1].startsWith("2) agnes-2.5: HTTP 200"), out)
+        assertFalse("reasoning_effort" in seen.last().body)
+    }
+
     @Test fun `solo HTTPS tranne in locale, chiave non vuota`() {
         assertFailsWith<IllegalArgumentException> { OpenAiCompatLlmClient("x", "http://esempio.it/v1", "k") }
         assertFailsWith<IllegalArgumentException> { OpenAiCompatLlmClient.gemini(" ") }

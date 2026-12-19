@@ -182,8 +182,9 @@ class OpenAiCompatLlmClient(
             }.getOrNull()
             if (ids == null) null else "${ids.size} modelli; $model ${if (ids.any { it.endsWith(model) }) "presente" else "NON presente"}"
         }
-        lines += "2) $FALLBACK_PROBE_MODEL senza ragionamento: " + generate(FALLBACK_PROBE_MODEL, effort = false)
-        lines += "3) $model" + (if (reasoningEffort) " (ragionamento low)" else "") + ": " + generate(model, effort = reasoningEffort)
+        // Il modello di riferimento è di Gemini: per gli altri servizi si prova solo il modello scelto.
+        if (reasoningEffort) lines += "2) $FALLBACK_PROBE_MODEL senza ragionamento: " + generate(FALLBACK_PROBE_MODEL, effort = false)
+        lines += "${if (reasoningEffort) 3 else 2}) $model" + (if (reasoningEffort) " (ragionamento low)" else "") + ": " + generate(model, effort = reasoningEffort)
         lines.joinToString("\n")
     }
 

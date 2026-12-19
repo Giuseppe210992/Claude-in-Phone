@@ -52,11 +52,26 @@ fun SettingsScreen(app: CipApp, onOpenConsent: () -> Unit, modifier: Modifier = 
                 Text(p.label, Modifier.padding(top = 12.dp))
             }
         }
-        val keyStore = if (s.provider == LlmProvider.GEMINI) app.geminiKeys else app.apiKeys
+        val keyStore = when (s.provider) {
+            LlmProvider.GEMINI -> app.geminiKeys
+            LlmProvider.CUSTOM -> app.customKeys
+            LlmProvider.ANTHROPIC -> app.apiKeys
+        }
+        if (s.provider == LlmProvider.CUSTOM) {
+            Text("Indirizzo base (https, quello che precede /chat/completions) e nome esatto del modello. Il servizio deve supportare gli strumenti (tool calling).", style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(
+                value = s.customBaseUrl, onValueChange = s::updateCustomBaseUrl, label = { Text("Indirizzo base, es. https://esempio.it/v1") },
+                singleLine = true, modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = s.customModel, onValueChange = s::updateCustomModel, label = { Text("Modello, es. agnes-2.5") },
+                singleLine = true, modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         Section("Chiave API")
         OutlinedTextField(
-            value = key, onValueChange = { key = it }, label = { Text(if (s.provider == LlmProvider.GEMINI) "Chiave Gemini (Google AI Studio)" else "Chiave Anthropic") }, singleLine = true,
+            value = key, onValueChange = { key = it }, label = { Text(when (s.provider) { LlmProvider.GEMINI -> "Chiave Gemini (Google AI Studio)"; LlmProvider.CUSTOM -> "Chiave del servizio"; else -> "Chiave Anthropic" }) }, singleLine = true,
             visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -70,21 +85,27 @@ fun SettingsScreen(app: CipApp, onOpenConsent: () -> Unit, modifier: Modifier = 
             OutlinedButton(onClick = { scope.launch { keyStore.clear(); keyNotice = "Chiave rimossa." } }) { Text("Rimuovi") }
         }
         keyNotice?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        if (s.provider == LlmProvider.GEMINI) {
+        if (s.provider == LlmProvider.GEMINI || s.provider == LlmProvider.CUSTOM) {
             var probing by remember { mutableStateOf(false) }
             var probe by remember { mutableStateOf<String?>(null) }
             OutlinedButton(enabled = !probing, onClick = {
                 scope.launch {
-                    probing = true; probe = "Provo la connessione a Gemini…"
-                    val k = app.geminiKeys.load()
-                    probe = if (k == null) "Salva prima la chiave." else OpenAiCompatLlmClient.gemini(k).probe(s.model)
+                    probing = true; probe = "Provo la connessione…"
+                    val k = keyStore.load()
+                    probe = when {
+                        k == null -> "Salva prima la chiave."
+                        s.provider == LlmProvider.GEMINI -> OpenAiCompatLlmClient.gemini(k).probe(s.model)
+                        s.customBaseUrl.isBlank() || s.customModel.isBlank() -> "Inserisci indirizzo e modello."
+                        else -> runCatching { OpenAiCompatLlmClient("custom", s.customBaseUrl, k).probe(s.customModel) }
+                            .getOrElse { "Indirizzo non valido: serve un indirizzo https." }
+                    }
                     probing = false
                 }
             }) { Text("Prova connessione") }
             probe?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
 
-        Section("Modello")
+        if (s.provider != LlmProvider.CUSTOM) Section("Modello")
         s.provider.models.forEach { m ->
             Row(Modifier.fillMaxWidth().selectable(selected = s.model == m, onClick = { s.updateModel(m) })) {
                 RadioButton(selected = s.model == m, onClick = { s.updateModel(m) }); Text(m, Modifier.padding(top = 12.dp))

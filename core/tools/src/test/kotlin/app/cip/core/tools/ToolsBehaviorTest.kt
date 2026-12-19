@@ -121,7 +121,7 @@ class ToolsBehaviorTest {
         val (r, _) = run(toolCall("find", "query" to "EMAIL"))
         assertTrue("[e2]" in r.content)
         assertFalse("[e1]" in r.content)
-        assertEquals("nessun elemento trovato.", run(toolCall("find", "query" to "zzz")).first.content)
+        assertTrue(run(toolCall("find", "query" to "zzz")).first.content.startsWith("nessun elemento trovato"))
     }
 
     @Test fun waitWithoutTextReturnsAndWithTextPolls() {

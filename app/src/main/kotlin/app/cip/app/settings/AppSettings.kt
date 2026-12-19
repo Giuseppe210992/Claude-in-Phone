@@ -13,6 +13,8 @@ import app.cip.llm.api.Effort
 enum class LlmProvider(val label: String, val models: List<String>) {
     ANTHROPIC("Anthropic (Claude)", listOf("claude-opus-5-5", "claude-sonnet-5-5")),
     GEMINI("Google (Gemini)", listOf("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.7-flash")),
+    /** Qualsiasi servizio compatibile con l'API OpenAI (gateway personale, FreeLLMAPI...): indirizzo e modello a scelta. */
+    CUSTOM("Altro (compatibile OpenAI)", emptyList()),
 }
 
 /** Impostazioni dell'utente, salvate in locale. Modificarle vale dalla sessione successiva. */
@@ -24,6 +26,11 @@ class AppSettings(context: Context) {
     var provider by mutableStateOf(runCatching { LlmProvider.valueOf(prefs.getString("provider", null) ?: "") }.getOrDefault(LlmProvider.ANTHROPIC))
         private set
     var model by mutableStateOf(loadModel(provider))
+        private set
+    /** Indirizzo base del provider generico, es. https://miogateway.it/v1 (solo https). */
+    var customBaseUrl by mutableStateOf(prefs.getString("custom_url", "") ?: "")
+        private set
+    var customModel by mutableStateOf(prefs.getString("custom_model", "") ?: "")
         private set
     var denyHosts by mutableStateOf(prefs.getString("deny", "") ?: "")
         private set
@@ -47,7 +54,11 @@ class AppSettings(context: Context) {
 
     // "model" e' la chiave storica (solo Anthropic): resta valida per chi aggiorna.
     private fun modelKey(p: LlmProvider) = if (p == LlmProvider.ANTHROPIC) "model" else "model_${p.name.lowercase()}"
-    private fun loadModel(p: LlmProvider) = prefs.getString(modelKey(p), null)?.takeIf { it in p.models } ?: p.models.first()
+    private fun loadModel(p: LlmProvider) =
+        if (p == LlmProvider.CUSTOM) prefs.getString("custom_model", "").orEmpty()
+        else prefs.getString(modelKey(p), null)?.takeIf { it in p.models } ?: p.models.first()
+    fun updateCustomBaseUrl(v: String) { customBaseUrl = v.trim(); prefs.edit().putString("custom_url", v.trim()).apply() }
+    fun updateCustomModel(v: String) { customModel = v.trim(); prefs.edit().putString("custom_model", v.trim()).apply() }
     fun updateDenyHosts(v: String) { denyHosts = v; prefs.edit().putString("deny", v).apply() }
     fun updateAllowHosts(v: String) { allowHosts = v; prefs.edit().putString("allow", v).apply() }
     fun updateRedactEmail(v: Boolean) { redactEmail = v; prefs.edit().putBoolean("redact_email", v).apply() }
@@ -66,7 +77,10 @@ class AppSettings(context: Context) {
         redactEmail = redactEmail,
     )
 
-    fun toSessionSettings() = SessionSettings(surface = surface, model = model, effort = if (provider == LlmProvider.GEMINI) Effort.LOW else Effort.MEDIUM, policy = policy(), requirePlan = requirePlan, trustedHosts = parseHosts(trustedHosts))
+    /** Il modello effettivo: per il provider generico è quello scritto a mano. */
+    fun activeModel() = if (provider == LlmProvider.CUSTOM) customModel else model
+
+    fun toSessionSettings() = SessionSettings(surface = surface, model = activeModel(), effort = if (provider == LlmProvider.GEMINI) Effort.LOW else Effort.MEDIUM, policy = policy(), requirePlan = requirePlan, trustedHosts = parseHosts(trustedHosts))
 
     companion object {
         const val DEFAULT_SHORTCUTS = "riassumi = Riassumi in italiano il contenuto della pagina aperta in 5 punti.\n" +

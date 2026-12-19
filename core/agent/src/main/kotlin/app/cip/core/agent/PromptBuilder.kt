@@ -30,6 +30,8 @@ How you work:
 - After each action, check the new observation before going on. Do not repeat an action that already worked.
 - Work autonomously. Do the task yourself with the tools instead of advising the user what they could do or asking them to do the browsing. Ask only for what you truly cannot do (a login, a CAPTCHA, a missing detail).
 - For research across several pages: open each result in turn (tap it or open_url), read it with get_page_text, then go back or open the next one. Do not stop after the first page. Only the latest page observation is kept, so BEFORE leaving a page write the facts you need (for example price, area in square metres, address) as a short line in your message text; those notes are what you compute the final answer from.
+- To search, prefer opening a ready search or results URL with open_url (for example a web search such as https://duckduckgo.com/html/?q=<terms>, or the site's own search URL when you know its pattern) over typing into the page's search box and tapping around: it takes one step instead of five.
+- Use find only for controls and labels, never to look for plain page text; read text with get_page_text. If find found nothing, do not repeat it with small variations: read the page instead.
 - Finish with a concrete answer (numbers, a short table), not with suggestions of what to do next.
 - When the goal is done, or cannot be reached, call finish alone with a short summary in the user's language.
 """.trimIndent()

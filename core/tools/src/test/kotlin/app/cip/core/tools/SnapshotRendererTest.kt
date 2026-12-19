@@ -57,7 +57,8 @@ class SnapshotRendererTest {
         val s = snap("s", SurfaceKind.WEBVIEW,
             node("e1", "other", "Titolo articolo", children = listOf(node("e2", "other", "Titolo articolo"))),
             node("e3", "other", "Primo   paragrafo\ncon a capo"),
-            node("e4", "textbox", "Cerca", value = "scarpe"))
+            node("e4", "textbox", "Cerca", value = "scarpe"),
+            node("e5", "other", "Primo paragrafo con a capo".replace("Primo paragrafo", "Primo   paragrafo").replace(" a capo", "\na capo")))
         val out = SnapshotRenderer.text(s)
         assertEquals("snapshot_id: s\nurl: https://example.org/\nTitolo articolo\nPrimo paragrafo con a capo\nCerca\nscarpe\n", out)
         assertFalse("[e" in out)

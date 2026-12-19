@@ -127,7 +127,7 @@ object FindTool : Tool<FindTool.Input> {
                 (n.label?.lowercase()?.contains(q) == true || n.value?.lowercase()?.contains(q) == true)
         }.toList()
         val shown = matches.take(MAX_RESULTS)
-        val text = if (shown.isEmpty()) "nessun elemento trovato." else
+        val text = if (shown.isEmpty()) "nessun elemento trovato tra i controlli e le etichette. Il testo semplice della pagina non è qui: usa get_page_text per leggerlo, o scorri e richiama read_context." else
             shown.joinToString("\n") { SnapshotRenderer.line(it) } +
                 if (matches.size > shown.size) "\n[altri ${matches.size - shown.size} risultati omessi]" else ""
         return ToolResult.ok(ctx.callId, text, 0, buildJsonObject { put("matches", matches.size) })

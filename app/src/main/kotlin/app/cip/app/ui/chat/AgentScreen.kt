@@ -68,7 +68,7 @@ fun AgentScreen(app: CipApp, modifier: Modifier = Modifier) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (active != null) {
                 Text("Stato: ${ui.state.name.lowercase()} · passo ${ui.stepCount}", style = MaterialTheme.typography.labelLarge)
-                Text("Modello: ${app.settings.provider.label} · ${app.settings.model}", style = MaterialTheme.typography.bodySmall)
+                Text("Modello: ${app.settings.provider.label} · ${app.settings.activeModel()}", style = MaterialTheme.typography.bodySmall)
                 if (running && ui.state == AgentState.PLANNING) {
                     Text(
                         "In attesa del modello… Se non risponde entro 1 minuto l'app riprova (fino a 3 tentativi), poi mostra l'errore.",

@@ -32,6 +32,7 @@ class CipApp : Application() {
     lateinit var apiKeys: ApiKeyStore
         private set
     lateinit var geminiKeys: ApiKeyStore
+    lateinit var customKeys: ApiKeyStore
         private set
     lateinit var screenshots: ScreenshotStore
         private set
@@ -61,8 +62,9 @@ class CipApp : Application() {
         screenshots = ScreenshotStore(this)
         apiKeys = ApiKeyStore(FileBlobStorage(File(filesDir, "api_key.bin")), KeystoreSecretBox())
         geminiKeys = ApiKeyStore(FileBlobStorage(File(filesDir, "gemini_key.bin")), KeystoreSecretBox())
+        customKeys = ApiKeyStore(FileBlobStorage(File(filesDir, "custom_key.bin")), KeystoreSecretBox())
         AccessibilityHub.killSwitch = killSwitch // i tasti volume del servizio fermano la sessione
-        val env = AndroidSessionEnvironment(this, settings, audit, killSwitch, gate, apiKeys, geminiKeys) { browser }
+        val env = AndroidSessionEnvironment(this, settings, audit, killSwitch, gate, apiKeys, geminiKeys, customKeys) { browser }
         controller = SessionController(env, scope)
     }
 }

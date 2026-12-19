@@ -49,19 +49,19 @@ object SnapshotRenderer {
 
     /**
      * Solo il testo visibile, senza ref né ruoli, in ordine di lettura: per leggere articoli e risultati spendendo poco.
-     * Le righe ripetute consecutive (etichetta del padre uguale a quella del figlio) compaiono una volta.
+     * Le righe identiche compaiono una sola volta in tutta la pagina.
      */
     fun text(snapshot: Snapshot, maxChars: Int = Int.MAX_VALUE): String {
         val out = StringBuilder()
-        var last: String? = null
+        val seen = HashSet<String>()
         var cut = false
         for (node in snapshot.root.walk()) {
             for (t in listOfNotNull(node.label, node.value)) {
                 val line = t.replace(Regex("\\s+"), " ").trim()
-                if (line.isEmpty() || line == last) continue
+                // Una riga identica compare una volta sola: didascalie di foto, voci di menu e ripetizioni del padre.
+                if (line.isEmpty() || !seen.add(line)) continue
                 if (out.length + line.length + 1 > maxChars) { cut = true; break }
                 out.append(line).append('\n')
-                last = line
             }
             if (cut) break
         }
