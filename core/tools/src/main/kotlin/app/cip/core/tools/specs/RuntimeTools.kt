@@ -1,6 +1,7 @@
 package app.cip.core.tools.specs
 
 import app.cip.core.model.ElementNode
+import app.cip.core.model.PlanBook
 import app.cip.core.model.RiskLevel
 import app.cip.core.model.Snapshot
 import app.cip.core.model.ToolResult
@@ -63,7 +64,10 @@ object FinishTool : Tool<FinishTool.Input> {
 
 object DefaultTools {
     /** L'ordine è parte del contratto (cache del prompt): non cambiarlo senza aggiornare il golden file. */
-    fun registry(): ToolRegistry = ToolRegistry(
-        listOf(ReadContextTool, FindTool, TapTool, TypeTool, ScrollTool, OpenUrlTool, BackTool, WaitTool, AskUserTool, FinishTool),
+    fun registry(plan: PlanBook = PlanBook(required = false)): ToolRegistry = ToolRegistry(
+        listOf(
+            ReadContextTool, FindTool, TapTool, TypeTool, ScrollTool, OpenUrlTool, BackTool, WaitTool, AskUserTool, FinishTool,
+            GetPageTextTool, ProposePlanTool(plan),
+        ),
     )
 }

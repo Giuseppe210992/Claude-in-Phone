@@ -14,9 +14,10 @@ internal object Tools {
     const val BACK = "back"
     const val ASK_USER = "ask_user"
     const val FINISH = "finish"
+    const val PROPOSE_PLAN = "propose_plan"
 
-    /** Tool che non toccano la pagina: restano consentiti anche su pagine bloccate. */
-    val ALWAYS_ALLOWED = setOf(BACK, ASK_USER, FINISH)
+    /** Tool che non toccano la pagina: restano consentiti anche su pagine bloccate (propose_plan passa comunque dalla conferma di PlanRule). */
+    val ALWAYS_ALLOWED = setOf(BACK, ASK_USER, FINISH, PROPOSE_PLAN)
 }
 
 internal fun ToolCall.stringArg(name: String): String? = (input[name] as? JsonPrimitive)?.takeIf { it.isString }?.content

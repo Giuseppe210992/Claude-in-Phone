@@ -26,18 +26,24 @@ import app.cip.core.policy.RedactionVault
 @Composable
 fun ConfirmSheet(pending: PendingConfirmation, vault: RedactionVault, onDecision: (approved: Boolean) -> Unit) {
     val prompt = pending.decision.prompt
+    val isPlan = pending.call.name == "propose_plan"
     ModalBottomSheet(onDismissRequest = { onDecision(false) }) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Confermi questa azione?", style = MaterialTheme.typography.titleLarge)
-            Labeled("Azione", vault.restore(prompt.action))
-            prompt.target?.let { Labeled("Bersaglio", vault.restore(it)) }
-            prompt.domain?.let { Labeled("Sito", it) }
+            Text(if (isPlan) "Approvi il piano?" else "Confermi questa azione?", style = MaterialTheme.typography.titleLarge)
+            if (isPlan) {
+                prompt.domain?.let { Labeled("Siti su cui agirà", it) }
+                prompt.target?.let { Labeled("Passi", vault.restore(it)) }
+            } else {
+                Labeled("Azione", vault.restore(prompt.action))
+                prompt.target?.let { Labeled("Bersaglio", vault.restore(it)) }
+                prompt.domain?.let { Labeled("Sito", it) }
+            }
             if (pending.decision.reasons.isNotEmpty()) {
                 Labeled("Perché te lo chiedo", pending.decision.reasons.joinToString("\n") { "• " + vault.restore(it) })
             }
             Row(Modifier.fillMaxWidth().padding(bottom = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = { onDecision(false) }, modifier = Modifier.weight(1f)) { Text("Rifiuta") }
-                Button(onClick = { onDecision(true) }, modifier = Modifier.weight(1f)) { Text("Conferma") }
+                Button(onClick = { onDecision(true) }, modifier = Modifier.weight(1f)) { Text(if (isPlan) "Approva" else "Conferma") }
             }
         }
     }

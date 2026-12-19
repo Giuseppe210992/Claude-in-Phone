@@ -10,6 +10,7 @@ import app.cip.core.agent.PostconditionVerifier
 import app.cip.core.agent.toDefinition
 import app.cip.core.model.SessionId
 import app.cip.core.model.Snapshot
+import app.cip.core.model.PlanBook
 import app.cip.core.model.SurfaceKind
 import app.cip.core.model.audit.AuditLog
 import app.cip.core.model.MaskedImage
@@ -45,6 +46,8 @@ data class SessionSettings(
     val effort: Effort = Effort.MEDIUM,
     val policy: PolicyConfig = PolicyConfig(),
     val agent: AgentConfig = AgentConfig(),
+    /** L'agente deve far approvare un piano (siti + passi) prima di agire sulla pagina. */
+    val requirePlan: Boolean = true,
 )
 
 /** Tutto ciò che il controller non può costruire da sé perché dipende da Android o dalla rete. */
@@ -115,7 +118,8 @@ class SessionController(private val env: SessionEnvironment, private val scope: 
             redactor.redact(rawSurface.observe(opts)).also { last.set(it) }
         }
         val audit = AuditEnricher(env.audit, { last.get() }, env::saveShot)
-        val registry = DefaultTools.registry()
+        val plan = PlanBook(required = settings.requirePlan)
+        val registry = DefaultTools.registry(plan)
         val runtime = AgentRuntime(
             config = settings.agent,
             observer = { observe(ObserveOptions()) },
@@ -126,7 +130,7 @@ class SessionController(private val env: SessionEnvironment, private val scope: 
                 tools = registry.definitions(settings.surface).map { it.toDefinition() },
                 effort = settings.effort,
             ),
-            policy = DefaultPolicyGate(registry, PolicyEngine.default(settings.policy)),
+            policy = DefaultPolicyGate(registry, PolicyEngine.default(settings.policy, plan)),
             tools = ExecutorToolRunner(ToolExecutor(registry, env.killSwitch.engaged), surface, observe),
             verifier = PostconditionVerifier { observe(ObserveOptions()) },
             audit = audit,

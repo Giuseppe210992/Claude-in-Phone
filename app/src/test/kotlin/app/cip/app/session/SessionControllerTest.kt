@@ -93,7 +93,7 @@ class SessionControllerTest {
     }
 
     private fun env(client: LlmClient?, kind: SurfaceKind = SurfaceKind.WEBVIEW, consent: Boolean = true) =
-        Env(FakeSurface(email, kind), client, SessionSettings(surface = kind, policy = PolicyConfig(redactEmail = true)), consent)
+        Env(FakeSurface(email, kind), client, SessionSettings(surface = kind, policy = PolicyConfig(redactEmail = true), requirePlan = false), consent)
 
     private fun finish(summary: String = "fatto") = toolCall("f", "finish", """{"summary":"$summary"}""")
 

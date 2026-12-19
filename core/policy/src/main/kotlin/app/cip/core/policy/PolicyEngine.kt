@@ -1,6 +1,7 @@
 package app.cip.core.policy
 
 import app.cip.core.model.ElementNode
+import app.cip.core.model.PlanBook
 import app.cip.core.model.PolicyDecision
 import app.cip.core.model.RiskLevel
 import app.cip.core.model.Snapshot
@@ -41,12 +42,13 @@ class PolicyEngine(private val rules: List<PolicyRule>) {
     }
 
     companion object {
-        fun default(config: PolicyConfig = PolicyConfig()) = PolicyEngine(
-            listOf(
+        fun default(config: PolicyConfig = PolicyConfig(), plan: PlanBook? = null) = PolicyEngine(
+            listOfNotNull(
                 app.cip.core.policy.rules.DomainRule(config),
                 app.cip.core.policy.rules.SensitiveFieldRule(),
                 app.cip.core.policy.rules.IrreversibleActionRule(config),
                 app.cip.core.policy.rules.RiskRule(config),
+                plan?.let { app.cip.core.policy.rules.PlanRule(it) },
             ),
         )
     }

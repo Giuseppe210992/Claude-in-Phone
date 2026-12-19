@@ -31,6 +31,9 @@ class AppSettings(context: Context) {
         private set
     var redactEmail by mutableStateOf(prefs.getBoolean("redact_email", true))
         private set
+    /** Come «Chiedi prima di agire» di Claude in Chrome: l'agente propone siti e passi, l'utente approva. */
+    var requirePlan by mutableStateOf(prefs.getBoolean("require_plan", true))
+        private set
 
     fun updateSurface(v: SurfaceKind) { surface = v; prefs.edit().putString("surface", v.name).apply() }
     fun updateModel(v: String) { model = v; prefs.edit().putString(modelKey(provider), v).apply() }
@@ -42,6 +45,7 @@ class AppSettings(context: Context) {
     fun updateDenyHosts(v: String) { denyHosts = v; prefs.edit().putString("deny", v).apply() }
     fun updateAllowHosts(v: String) { allowHosts = v; prefs.edit().putString("allow", v).apply() }
     fun updateRedactEmail(v: Boolean) { redactEmail = v; prefs.edit().putBoolean("redact_email", v).apply() }
+    fun updateRequirePlan(v: Boolean) { requirePlan = v; prefs.edit().putBoolean("require_plan", v).apply() }
 
     fun policy(): PolicyConfig = PolicyConfig(
         denyHosts = parseHosts(denyHosts),
@@ -49,7 +53,7 @@ class AppSettings(context: Context) {
         redactEmail = redactEmail,
     )
 
-    fun toSessionSettings() = SessionSettings(surface = surface, model = model, effort = if (provider == LlmProvider.GEMINI) Effort.LOW else Effort.MEDIUM, policy = policy())
+    fun toSessionSettings() = SessionSettings(surface = surface, model = model, effort = if (provider == LlmProvider.GEMINI) Effort.LOW else Effort.MEDIUM, policy = policy(), requirePlan = requirePlan)
 
     companion object {
         /** Un host per riga o separati da virgola/spazio: "https://www.banca.it/x" diventa "www.banca.it". */

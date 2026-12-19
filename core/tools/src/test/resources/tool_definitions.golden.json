@@ -14,6 +14,16 @@
                     "description": "Numero massimo di elementi da restituire.",
                     "minimum": 1,
                     "maximum": 2000
+                },
+                "interactive_only": {
+                    "type": "boolean",
+                    "description": "Solo pulsanti, link, campi e titoli: lettura più leggera quando ti serve solo dove agire."
+                },
+                "ref": {
+                    "type": "string",
+                    "description": "Restituisce solo questo elemento e ciò che contiene (es. un modulo o un elenco).",
+                    "minLength": 1,
+                    "maxLength": 40
                 }
             },
             "required": [],
@@ -300,6 +310,61 @@
             },
             "required": [
                 "summary"
+            ],
+            "additionalProperties": false
+        },
+        "base_risk": "read",
+        "timeout_ms": 1000,
+        "surfaces": [
+            "accessibility",
+            "webview"
+        ]
+    },
+    {
+        "name": "get_page_text",
+        "description": "Restituisce solo il testo della pagina o schermata corrente, senza ref: usalo per leggere articoli, risultati o descrizioni. Per agire serve comunque read_context.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "max_chars": {
+                    "type": "integer",
+                    "description": "Numero massimo di caratteri (default 20000).",
+                    "minimum": 500,
+                    "maximum": 50000
+                }
+            },
+            "required": [],
+            "additionalProperties": false
+        },
+        "base_risk": "read",
+        "timeout_ms": 5000,
+        "surfaces": [
+            "accessibility",
+            "webview"
+        ]
+    },
+    {
+        "name": "propose_plan",
+        "description": "Propone all'utente il piano prima di agire: i siti che visiterai e i passi, in breve. Attende l'approvazione; dopo agisci solo su quei siti.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "domains": {
+                    "type": "string",
+                    "description": "Siti su cui agirai, separati da virgola (es. \"amazon.it, ebay.it\").",
+                    "minLength": 3,
+                    "maxLength": 400
+                },
+                "steps": {
+                    "type": "string",
+                    "description": "Passi previsti, numerati, uno per riga.",
+                    "minLength": 1,
+                    "maxLength": 1500
+                }
+            },
+            "required": [
+                "domains",
+                "steps"
             ],
             "additionalProperties": false
         },

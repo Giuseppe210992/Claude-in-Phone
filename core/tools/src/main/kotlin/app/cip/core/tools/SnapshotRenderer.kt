@@ -12,11 +12,22 @@ import app.cip.core.model.Snapshot
 object SnapshotRenderer {
     private const val MAX_TEXT = 120
 
-    fun render(snapshot: Snapshot, maxNodes: Int = Int.MAX_VALUE): String {
+    private val INTERACTIVE_ROLES = setOf("button", "link", "textbox", "checkbox", "heading")
+    private val INTERACTIVE_FLAGS = setOf(NodeFlag.CLICKABLE, NodeFlag.EDITABLE, NodeFlag.SCROLLABLE, NodeFlag.FOCUSED)
+
+    /**
+     * @param interactiveOnly solo controlli e titoli (lettura leggera): niente testo di contorno.
+     * @param focus se non null, solo il sottoalbero di quell'elemento (deve esistere nello snapshot).
+     */
+    fun render(snapshot: Snapshot, maxNodes: Int = Int.MAX_VALUE, interactiveOnly: Boolean = false, focus: ElementNode? = null): String {
         val lines = mutableListOf<String>()
         var cut = false
         fun visit(node: ElementNode, depth: Int) {
-            val informative = node.label != null || node.value != null || node.flags.isNotEmpty() || node.role != "other"
+            val informative = if (interactiveOnly) {
+                node.role in INTERACTIVE_ROLES || node.flags.any { it in INTERACTIVE_FLAGS }
+            } else {
+                node.label != null || node.value != null || node.flags.isNotEmpty() || node.role != "other"
+            }
             var childDepth = depth
             if (informative) {
                 if (lines.size >= maxNodes) {
@@ -28,14 +39,40 @@ object SnapshotRenderer {
             }
             node.children.forEach { visit(it, childDepth) }
         }
-        visit(snapshot.root, 0)
-        val header = buildString {
-            append("snapshot_id: ").append(snapshot.id.value)
-            snapshot.url?.let { append("\nurl: ").append(it) }
-            snapshot.packageName?.let { append("\napp: ").append(it) }
+        visit(focus ?: snapshot.root, 0)
+        val footer = buildString {
+            if (cut || snapshot.truncated) append("\n[albero troncato: usa find o scroll per vedere il resto]")
+            if (interactiveOnly) append("\n[solo elementi interattivi: per il testo usa get_page_text]")
         }
-        val footer = if (cut || snapshot.truncated) "\n[albero troncato: usa find o scroll per vedere il resto]" else ""
-        return header + "\n" + lines.joinToString("\n") + footer
+        return header(snapshot) + "\n" + lines.joinToString("\n") + footer
+    }
+
+    /**
+     * Solo il testo visibile, senza ref né ruoli, in ordine di lettura: per leggere articoli e risultati spendendo poco.
+     * Le righe ripetute consecutive (etichetta del padre uguale a quella del figlio) compaiono una volta.
+     */
+    fun text(snapshot: Snapshot, maxChars: Int = Int.MAX_VALUE): String {
+        val out = StringBuilder()
+        var last: String? = null
+        var cut = false
+        for (node in snapshot.root.walk()) {
+            for (t in listOfNotNull(node.label, node.value)) {
+                val line = t.replace(Regex("\\s+"), " ").trim()
+                if (line.isEmpty() || line == last) continue
+                if (out.length + line.length + 1 > maxChars) { cut = true; break }
+                out.append(line).append('\n')
+                last = line
+            }
+            if (cut) break
+        }
+        val footer = if (cut || snapshot.truncated) "[testo troncato: scorri e richiama get_page_text per il resto]" else ""
+        return header(snapshot) + "\n" + out.toString() + footer
+    }
+
+    private fun header(snapshot: Snapshot) = buildString {
+        append("snapshot_id: ").append(snapshot.id.value)
+        snapshot.url?.let { append("\nurl: ").append(it) }
+        snapshot.packageName?.let { append("\napp: ").append(it) }
     }
 
     fun line(node: ElementNode): String = buildString {

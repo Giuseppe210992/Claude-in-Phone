@@ -136,4 +136,31 @@ class ToolsBehaviorTest {
         assertEquals("internal", run(toolCall("ask_user", "question" to "?")).first.errorCode)
         assertEquals("internal", run(toolCall("finish", "summary" to "ok")).first.errorCode)
     }
+
+    @Test fun readContextWithUnknownRefIsAnErrorAndWithKnownRefShowsOnlyThatBranch() {
+        assertEquals("ref_not_found", run(toolCall("read_context", "ref" to "e99")).first.errorCode)
+        val (r, _) = run(toolCall("read_context", "ref" to "e2"))
+        assertTrue("[e2]" in r.content)
+        assertFalse("[e1]" in r.content)
+    }
+
+    @Test fun getPageTextReturnsTextWithoutRefs() {
+        val (r, _) = run(toolCall("get_page_text"))
+        assertFalse(r.isError)
+        assertTrue("Contatti" in r.content)
+        assertFalse("[e1]" in r.content)
+    }
+
+    @Test fun proposePlanRecordsTheApprovedPlan() {
+        val book = app.cip.core.model.PlanBook(required = true)
+        val exec = ToolExecutor(DefaultTools.registry(book), MutableStateFlow(false))
+        val surface = FakeSurface(current = page)
+        val r = runBlocking {
+            exec.execute(toolCall("propose_plan", "domains" to "www.amazon.it, ebay.it", "steps" to "1. cerca"), surface, page) { surface.observe(it) }
+        }
+        assertFalse(r.isError, r.content)
+        assertEquals(listOf("amazon.it", "ebay.it"), book.current?.domains)
+        val bad = runBlocking { exec.execute(toolCall("propose_plan", "domains" to "nessuno", "steps" to "x"), surface, page) { surface.observe(it) } }
+        assertEquals("invalid_input", bad.errorCode)
+    }
 }

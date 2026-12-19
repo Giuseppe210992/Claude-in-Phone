@@ -22,7 +22,7 @@ class ToolRegistryTest {
     private val registry = DefaultTools.registry()
 
     @Test fun defaultOrderIsStable() = assertEquals(
-        listOf("read_context", "find", "tap", "type", "scroll", "open_url", "back", "wait", "ask_user", "finish"),
+        listOf("read_context", "find", "tap", "type", "scroll", "open_url", "back", "wait", "ask_user", "finish", "get_page_text", "propose_plan"),
         registry.definitions(SurfaceKind.WEBVIEW).map { it.name },
     )
 
@@ -44,7 +44,8 @@ class ToolRegistryTest {
     @Test fun risksMatchTheCatalog() = assertEquals(
         mapOf("read_context" to RiskLevel.READ, "find" to RiskLevel.READ, "tap" to RiskLevel.INPUT, "type" to RiskLevel.INPUT,
             "scroll" to RiskLevel.READ, "open_url" to RiskLevel.NAVIGATE, "back" to RiskLevel.NAVIGATE,
-            "wait" to RiskLevel.READ, "ask_user" to RiskLevel.READ, "finish" to RiskLevel.READ),
+            "wait" to RiskLevel.READ, "ask_user" to RiskLevel.READ, "finish" to RiskLevel.READ,
+            "get_page_text" to RiskLevel.READ, "propose_plan" to RiskLevel.READ),
         registry.definitions(SurfaceKind.WEBVIEW).associate { it.name to it.baseRisk },
     )
 

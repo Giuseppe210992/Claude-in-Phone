@@ -31,4 +31,38 @@ class SnapshotRendererTest {
         val out = SnapshotRenderer.render(snap("s", SurfaceKind.WEBVIEW, node("e1", "button", "x".repeat(500))))
         assertTrue(out.lines().last().length < 200)
     }
+
+    @Test fun interactiveOnlyKeepsControlsAndHeadingsFlat() {
+        val s = snap("s", SurfaceKind.WEBVIEW,
+            node("e1", "heading", "Titolo"),
+            node("e2", "other", "Paragrafo lungo di testo", children = listOf(node("e3", "link", "Leggi", flags = setOf(NodeFlag.CLICKABLE)))),
+            node("e4", "other", "Altro testo"))
+        val out = SnapshotRenderer.render(s, interactiveOnly = true)
+        assertTrue("[e1] heading" in out)
+        assertTrue("\n[e3] link \"Leggi\"" in out, out)
+        assertFalse("Paragrafo" in out)
+        assertFalse("Altro testo" in out)
+        assertTrue("get_page_text" in out)
+    }
+
+    @Test fun focusRendersOnlyTheSubtree() {
+        val form = node("e2", "other", "Modulo", children = listOf(node("e3", "textbox", "Nome")))
+        val s = snap("s", SurfaceKind.WEBVIEW, node("e1", "button", "Fuori"), form)
+        val out = SnapshotRenderer.render(s, focus = form)
+        assertTrue("[e3]" in out)
+        assertFalse("[e1]" in out)
+    }
+
+    @Test fun textHasNoRefsDedupesAndRespectsMaxChars() {
+        val s = snap("s", SurfaceKind.WEBVIEW,
+            node("e1", "other", "Titolo articolo", children = listOf(node("e2", "other", "Titolo articolo"))),
+            node("e3", "other", "Primo   paragrafo\ncon a capo"),
+            node("e4", "textbox", "Cerca", value = "scarpe"))
+        val out = SnapshotRenderer.text(s)
+        assertEquals("snapshot_id: s\nurl: https://example.org/\nTitolo articolo\nPrimo paragrafo con a capo\nCerca\nscarpe\n", out)
+        assertFalse("[e" in out)
+        val short = SnapshotRenderer.text(s, maxChars = 20)
+        assertTrue("troncato" in short)
+        assertFalse("Primo" in short)
+    }
 }

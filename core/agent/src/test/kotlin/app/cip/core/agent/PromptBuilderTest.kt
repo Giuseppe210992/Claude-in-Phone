@@ -73,7 +73,7 @@ class PromptBuilderTest {
     @Test fun toolDefinitionsKeepRegistryOrderAndSchemas() {
         val defs = DefaultTools.registry().definitions(app.cip.core.model.SurfaceKind.WEBVIEW).map { it.toDefinition() }
         assertEquals("read_context", defs.first().name)
-        assertEquals(10, defs.size)
+        assertEquals(12, defs.size)
     }
 
     @Test fun systemPromptIsStable() {
