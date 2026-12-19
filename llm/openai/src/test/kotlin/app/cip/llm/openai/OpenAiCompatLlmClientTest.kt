@@ -177,6 +177,25 @@ class OpenAiCompatLlmClientTest {
         assertTrue(failed.error.retryable)
     }
 
+    @Test fun `Gemini invia reasoning_effort, il client generico no`() = test {
+        replies.add(textReply); replies.add(textReply)
+        client.stream(request()).toList()
+        OpenAiCompatLlmClient("x", base, KEY).stream(request()).toList()
+        assertEquals("medium", Json.parseToJsonElement(seen[0].body).jsonObject["reasoning_effort"]!!.jsonPrimitive.content)
+        assertNull(Json.parseToJsonElement(seen[1].body).jsonObject["reasoning_effort"])
+    }
+
+    @Test fun `la diagnosi riporta stato, tempi e risposta senza la chiave`() = test {
+        replies.add(Reply(200, """{"choices":[{"message":{"role":"assistant","content":"OK"}}]}""", mapOf()))
+        val ok = client.probe("gemini-3.8-flash")
+        assertTrue(ok.startsWith("HTTP 200"), ok)
+        assertTrue(ok.endsWith("OK"), ok)
+        replies.add(Reply(429, """{"error":{"message":"quota esaurita","status":"RESOURCE_EXHAUSTED"}}"""))
+        val limited = client.probe("gemini-3.8-flash")
+        assertTrue(limited.startsWith("HTTP 429") && limited.contains("RESOURCE_EXHAUSTED"), limited)
+        assertFalse(limited.contains(KEY) || ok.contains(KEY))
+    }
+
     @Test fun `solo HTTPS tranne in locale, chiave non vuota`() {
         assertFailsWith<IllegalArgumentException> { OpenAiCompatLlmClient("x", "http://esempio.it/v1", "k") }
         assertFailsWith<IllegalArgumentException> { OpenAiCompatLlmClient.gemini(" ") }

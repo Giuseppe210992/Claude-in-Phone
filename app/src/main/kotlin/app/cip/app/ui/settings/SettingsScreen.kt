@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import app.cip.app.CipApp
 import app.cip.app.settings.AppSettings
 import app.cip.app.settings.LlmProvider
+import app.cip.llm.openai.OpenAiCompatLlmClient
 import app.cip.core.model.SurfaceKind
 import kotlinx.coroutines.launch
 
@@ -69,6 +70,19 @@ fun SettingsScreen(app: CipApp, onOpenConsent: () -> Unit, modifier: Modifier = 
             OutlinedButton(onClick = { scope.launch { keyStore.clear(); keyNotice = "Chiave rimossa." } }) { Text("Rimuovi") }
         }
         keyNotice?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        if (s.provider == LlmProvider.GEMINI) {
+            var probing by remember { mutableStateOf(false) }
+            var probe by remember { mutableStateOf<String?>(null) }
+            OutlinedButton(enabled = !probing, onClick = {
+                scope.launch {
+                    probing = true; probe = "Provo la connessione a Gemini…"
+                    val k = app.geminiKeys.load()
+                    probe = if (k == null) "Salva prima la chiave." else OpenAiCompatLlmClient.gemini(k).probe(s.model)
+                    probing = false
+                }
+            }) { Text("Prova connessione") }
+            probe?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        }
 
         Section("Modello")
         s.provider.models.forEach { m ->

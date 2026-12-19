@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.job
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -36,6 +38,7 @@ class OpenAiCompatLlmClient(
     override val provider: String,
     baseUrl: String,
     private val apiKey: String,
+    private val reasoningEffort: Boolean = false,
     private val keep: Int = 64,
 ) : LlmClient {
     private val endpoint: URI = URI.create(baseUrl.trimEnd('/') + "/chat/completions")
@@ -59,7 +62,7 @@ class OpenAiCompatLlmClient(
     private class Call(var id: String?, var name: String?, val args: StringBuilder = StringBuilder(), var extra: JsonObject? = null)
 
     override fun stream(request: LlmRequest): Flow<LlmEvent> = flow {
-        val body = OpenAiMapper.toBody(request) { rawCalls[it] }.toString().toByteArray(Charsets.UTF_8)
+        val body = OpenAiMapper.toBody(request, reasoningEffort) { rawCalls[it] }.toString().toByteArray(Charsets.UTF_8)
         val conn = (endpoint.toURL().openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             connectTimeout = 15_000
@@ -162,10 +165,49 @@ class OpenAiCompatLlmClient(
         }
     }.flowOn(Dispatchers.IO)
 
+    /**
+     * Diagnosi: una richiesta minima senza strumenti, con il racconto di dove si ferma (rete, intestazioni, corpo).
+     * Mostra solo cio' che serve a capire: stato HTTP, tempi, e il testo d'errore del server (mai la chiave).
+     */
+    suspend fun probe(model: String): String = withContext(Dispatchers.IO) {
+        val t0 = System.nanoTime()
+        fun ms() = (System.nanoTime() - t0) / 1_000_000
+        val body = buildJsonObject {
+            put("model", model)
+            put("max_tokens", 256)
+            if (reasoningEffort) put("reasoning_effort", "low")
+            putJsonArray("messages") { add(buildJsonObject { put("role", "user"); put("content", "Rispondi solo: OK") }) }
+        }.toString().toByteArray(Charsets.UTF_8)
+        val conn = (endpoint.toURL().openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"; connectTimeout = 15_000; readTimeout = 60_000; doOutput = true
+            setRequestProperty("Authorization", "Bearer $apiKey"); setRequestProperty("Content-Type", "application/json")
+        }
+        try {
+            conn.outputStream.use { it.write(body) }
+            val status = conn.responseCode
+            val headersAt = ms()
+            val text = (if (status in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            val reply = runCatching {
+                json.parseToJsonElement(text).jsonObject["choices"]
+                    ?.let { (it as JsonArray).firstOrNull() as? JsonObject }
+                    ?.get("message")?.let { (it as? JsonObject)?.get("content").str() }
+            }.getOrNull()
+            val shown = (reply ?: text).replace(Regex("\\s+"), " ").take(300)
+            "HTTP $status · intestazioni dopo $headersAt ms · risposta completa dopo ${ms()} ms\n$shown"
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            "Errore dopo ${ms()} ms: ${e::class.simpleName}: ${e.message.orEmpty().take(150)}"
+        } finally {
+            conn.disconnect()
+        }
+    }
+
     companion object {
         const val GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 
         /** [baseUrl] solo per i test (server locale). */
-        fun gemini(apiKey: String, baseUrl: String = GEMINI_BASE_URL) = OpenAiCompatLlmClient("gemini", baseUrl, apiKey)
+        fun gemini(apiKey: String, baseUrl: String = GEMINI_BASE_URL) =
+            OpenAiCompatLlmClient("gemini", baseUrl, apiKey, reasoningEffort = true)
     }
 }

@@ -24,8 +24,9 @@ internal object OpenAiMapper {
      * [rawToolCalls]: tool_calls originali di una risposta precedente (con i campi extra del provider, come le firme di
      * ragionamento di Gemini 3), cercati per `responseRef`. Se mancano, il messaggio si ricostruisce da testo e tool use.
      */
-    fun toBody(request: LlmRequest, rawToolCalls: (String) -> List<JsonObject>?): JsonObject = buildJsonObject {
+    fun toBody(request: LlmRequest, reasoningEffort: Boolean = false, rawToolCalls: (String) -> List<JsonObject>?): JsonObject = buildJsonObject {
         put("model", request.model)
+        if (reasoningEffort) put("reasoning_effort", request.effort.name.lowercase())
         put("stream", true)
         putJsonObject("stream_options") { put("include_usage", true) }
         put("max_tokens", request.maxOutputTokens)

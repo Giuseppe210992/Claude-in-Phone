@@ -49,7 +49,7 @@ class AppSettings(context: Context) {
         redactEmail = redactEmail,
     )
 
-    fun toSessionSettings() = SessionSettings(surface = surface, model = model, effort = Effort.MEDIUM, policy = policy())
+    fun toSessionSettings() = SessionSettings(surface = surface, model = model, effort = if (provider == LlmProvider.GEMINI) Effort.LOW else Effort.MEDIUM, policy = policy())
 
     companion object {
         /** Un host per riga o separati da virgola/spazio: "https://www.banca.it/x" diventa "www.banca.it". */
