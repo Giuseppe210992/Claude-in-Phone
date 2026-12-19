@@ -8,8 +8,8 @@ import kotlin.time.Duration.Companion.minutes
  * Modello ed effort non stanno qui: li conosce il Planner (adattatore LLM, WP5).
  */
 data class AgentConfig(
-    val maxSteps: Int = 40,
-    val sessionTimeout: Duration = 10.minutes,
+    val maxSteps: Int = 80,
+    val sessionTimeout: Duration = 20.minutes,
     val maxConsecutiveErrors: Int = 3,
 ) {
     init {

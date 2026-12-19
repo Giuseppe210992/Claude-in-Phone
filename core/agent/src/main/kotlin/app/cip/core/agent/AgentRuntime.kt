@@ -254,6 +254,9 @@ class AgentRuntime(
                 block()
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: app.cip.surface.api.SurfaceFailureException) {
+                // Messaggio fisso scritto dalla superficie: sicuro da mostrare.
+                post(AgentEvent.Failed(AgentError.Surface(e.message ?: "superficie non disponibile")))
             } catch (e: Exception) {
                 // Solo il tipo dell'eccezione: il messaggio potrebbe contenere testo della pagina.
                 post(AgentEvent.Failed(AgentError.Internal("$label: ${e::class.simpleName}")))

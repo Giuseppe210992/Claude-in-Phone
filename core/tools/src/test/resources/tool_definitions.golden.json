@@ -328,7 +328,7 @@
             "properties": {
                 "max_chars": {
                     "type": "integer",
-                    "description": "Numero massimo di caratteri (default 20000).",
+                    "description": "Numero massimo di caratteri (default 8000).",
                     "minimum": 500,
                     "maximum": 50000
                 }

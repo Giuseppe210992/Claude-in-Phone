@@ -30,7 +30,7 @@ class AgentRuntimeTest {
         val planner: ScriptedPlanner,
         val policy: FakePolicy = FakePolicy(),
         val tools: FakeTools = FakeTools(),
-        val observer: FakeObserver = FakeObserver(),
+        val observer: Observer = FakeObserver(),
         val audit: MemoryAuditLog = MemoryAuditLog(),
         val clock: FakeClock = FakeClock(),
         val config: AgentConfig = AgentConfig(),
@@ -41,6 +41,26 @@ class AgentRuntimeTest {
         config = rig.config, observer = rig.observer, planner = rig.planner, policy = rig.policy,
         tools = rig.tools, verifier = rig.verifier, audit = rig.audit, scope = scope, clock = { rig.clock() },
     )
+
+    @Test
+    fun surfaceFailureShowsItsFixedMessageAndOtherExceptionsOnlyTheirType() = runBlocking {
+        val failing = Rig(ScriptedPlanner(emptyList()), observer = object : Observer {
+            override suspend fun observe(): app.cip.core.model.Snapshot =
+                throw app.cip.surface.api.SurfaceFailureException("servizio di accessibilità non attivo")
+        })
+        val rt = runtime(failing)
+        rt.start(SESSION, "x")
+        val end = rt.awaitTerminal()
+        assertEquals(AgentState.ERROR, end.state)
+        assertEquals(AgentError.Surface("servizio di accessibilità non attivo"), end.error)
+
+        val other = Rig(ScriptedPlanner(emptyList()), observer = object : Observer {
+            override suspend fun observe(): app.cip.core.model.Snapshot = throw IllegalStateException("testo della pagina riservato")
+        })
+        val rt2 = runtime(other)
+        rt2.start(SESSION, "x")
+        assertEquals(AgentError.Internal("osservazione: IllegalStateException"), rt2.awaitTerminal().error)
+    }
 
     @Test
     fun aThreeStepTaskReachesDone() = runBlocking {

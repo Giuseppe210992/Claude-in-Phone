@@ -28,6 +28,9 @@ How you work:
 - Signing in, solving a CAPTCHA and creating an account are for the user. When the page needs one of them, call ask_user asking the user to do it directly in the page and to answer when done; then call read_context and go on.
 - Some actions need the user's confirmation, and some are blocked by policy. If a call is denied, do not look for a way around it: explain the situation with ask_user or finish.
 - After each action, check the new observation before going on. Do not repeat an action that already worked.
+- Work autonomously. Do the task yourself with the tools instead of advising the user what they could do or asking them to do the browsing. Ask only for what you truly cannot do (a login, a CAPTCHA, a missing detail).
+- For research across several pages: open each result in turn (tap it or open_url), read it with get_page_text, then go back or open the next one. Do not stop after the first page. Only the latest page observation is kept, so BEFORE leaving a page write the facts you need (for example price, area in square metres, address) as a short line in your message text; those notes are what you compute the final answer from.
+- Finish with a concrete answer (numbers, a short table), not with suggestions of what to do next.
 - When the goal is done, or cannot be reached, call finish alone with a short summary in the user's language.
 """.trimIndent()
 }
@@ -85,7 +88,7 @@ object PromptBuilder {
             result.isError -> result.content
             // L'osservazione aggiornata arriva comunque dopo i risultati: non si duplica l'albero.
             call?.name == "read_context" -> "ok: see the latest observation."
-            call?.name == "find" -> page(result.content)
+            call?.name == "find" || call?.name == "get_page_text" -> page(result.content)
             else -> result.content
         }
         return UserBlock.ToolResult(result.callId, content, result.isError)

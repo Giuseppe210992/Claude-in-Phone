@@ -81,14 +81,14 @@ object GetPageTextTool : Tool<GetPageTextTool.Input> {
         description = "Restituisce solo il testo della pagina o schermata corrente, senza ref: usalo per leggere articoli, risultati o descrizioni. " +
             "Per agire serve comunque read_context.",
         inputSchema = Schemas.obj(
-            mapOf("max_chars" to Schemas.integer("Numero massimo di caratteri (default 20000).", minimum = 500, maximum = 50000)),
+            mapOf("max_chars" to Schemas.integer("Numero massimo di caratteri (default 8000).", minimum = 500, maximum = 50000)),
         ),
         baseRisk = RiskLevel.READ,
         timeout = 5.seconds,
         supportedSurfaces = ALL_SURFACES,
     )
 
-    override fun decode(input: JsonObject) = Input(input.int("max_chars") ?: 20_000)
+    override fun decode(input: JsonObject) = Input(input.int("max_chars") ?: 8_000)
     override fun targetOf(input: Input, snapshot: Snapshot): ElementNode? = null
 
     override suspend fun run(input: Input, ctx: ToolContext): ToolResult {

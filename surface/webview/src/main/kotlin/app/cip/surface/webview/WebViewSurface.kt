@@ -17,7 +17,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** L'osservazione non è riuscita (pagina in navigazione, script non eseguibile): il runtime la trasforma in errore. */
-class ObserveFailedException(message: String) : RuntimeException(message)
+class ObserveFailedException(message: String) : app.cip.surface.api.SurfaceFailureException(message)
 
 /**
  * Superficie "browser interno": legge il DOM reale della WebView ed esegue azioni su ref stabili.

@@ -13,12 +13,13 @@ import app.cip.surface.api.Surface
 import app.cip.surface.api.SurfaceAction
 import app.cip.surface.api.SurfaceCapabilities
 import app.cip.surface.api.SurfaceError
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.Instant
 
 /** L'osservazione non è riuscita (servizio spento, fuori sessione, nessuna finestra): il runtime la porta in ERROR. */
-class ObserveFailedException(message: String) : RuntimeException(message)
+class ObserveFailedException(message: String) : app.cip.surface.api.SurfaceFailureException(message)
 
 /**
  * Superficie sull'albero di accessibilità: controlla Chrome e qualunque altra app, senza DOM.
@@ -52,7 +53,11 @@ class AccessibilitySurface(
         val b = ready()
         // Lo screenshot va tentato PRIMA dell'albero: è l'unico modo di sapere che la finestra è protetta.
         val shot = if (options.includeScreenshot) b.screenshot() else null
-        val window = b.window() ?: throw ObserveFailedException("nessuna finestra attiva")
+        // Subito dopo un cambio di app il sistema può non avere ancora una finestra attiva: si riprova per ~3 s.
+        var window = b.window()
+        var tries = 0
+        while (window == null && tries++ < 6) { delay(500); window = b.window() }
+        window ?: throw ObserveFailedException("nessuna finestra attiva: passa all'app da controllare e riprova")
         if (shot is ScreenResult.Secure) { secure = true; securePackage = window.packageName }
         else if (securePackage != window.packageName) { secure = false; securePackage = null }
 

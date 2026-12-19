@@ -31,3 +31,9 @@ interface Surface {
     suspend fun observe(options: ObserveOptions): Snapshot
     suspend fun act(action: SurfaceAction, snapshotId: SnapshotId): ActResult
 }
+
+/**
+ * Osservazione impossibile. Il messaggio è sempre un testo fisso della superficie (mai contenuto della pagina):
+ * il runtime può quindi mostrarlo all'utente.
+ */
+open class SurfaceFailureException(message: String) : RuntimeException(message)
