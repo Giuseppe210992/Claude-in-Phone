@@ -169,35 +169,58 @@ class OpenAiCompatLlmClient(
      * Diagnosi: una richiesta minima senza strumenti, con il racconto di dove si ferma (rete, intestazioni, corpo).
      * Mostra solo cio' che serve a capire: stato HTTP, tempi, e il testo d'errore del server (mai la chiave).
      */
+    /**
+     * Diagnosi in tre prove, ognuna con il proprio tempo: (1) elenco modelli, senza generazione: rete e chiave;
+     * (2) risposta minima da [FALLBACK_PROBE_MODEL] senza ragionamento; (3) risposta minima dal modello scelto.
+     * Mai la chiave nel risultato.
+     */
     suspend fun probe(model: String): String = withContext(Dispatchers.IO) {
-        val t0 = System.nanoTime()
-        fun ms() = (System.nanoTime() - t0) / 1_000_000
+        val lines = ArrayList<String>()
+        lines += "1) Rete e chiave (elenco modelli): " + exchange("GET", endpoint.toString().removeSuffix("/chat/completions") + "/models", null, 20_000) { text ->
+            val ids = runCatching {
+                (json.parseToJsonElement(text).jsonObject["data"] as JsonArray).mapNotNull { (it as JsonObject)["id"].str() }
+            }.getOrNull()
+            if (ids == null) null else "${ids.size} modelli; $model ${if (ids.any { it.endsWith(model) }) "presente" else "NON presente"}"
+        }
+        lines += "2) $FALLBACK_PROBE_MODEL senza ragionamento: " + generate(FALLBACK_PROBE_MODEL, effort = false)
+        lines += "3) $model" + (if (reasoningEffort) " (ragionamento low)" else "") + ": " + generate(model, effort = reasoningEffort)
+        lines.joinToString("\n")
+    }
+
+    private fun generate(model: String, effort: Boolean): String {
         val body = buildJsonObject {
             put("model", model)
             put("max_tokens", 256)
-            if (reasoningEffort) put("reasoning_effort", "low")
+            if (effort) put("reasoning_effort", "low")
             putJsonArray("messages") { add(buildJsonObject { put("role", "user"); put("content", "Rispondi solo: OK") }) }
-        }.toString().toByteArray(Charsets.UTF_8)
-        val conn = (endpoint.toURL().openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"; connectTimeout = 15_000; readTimeout = 60_000; doOutput = true
-            setRequestProperty("Authorization", "Bearer $apiKey"); setRequestProperty("Content-Type", "application/json")
-        }
-        try {
-            conn.outputStream.use { it.write(body) }
-            val status = conn.responseCode
-            val headersAt = ms()
-            val text = (if (status in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
-            val reply = runCatching {
+        }.toString()
+        return exchange("POST", endpoint.toString(), body, 45_000) { text ->
+            runCatching {
                 json.parseToJsonElement(text).jsonObject["choices"]
                     ?.let { (it as JsonArray).firstOrNull() as? JsonObject }
                     ?.get("message")?.let { (it as? JsonObject)?.get("content").str() }
             }.getOrNull()
-            val shown = (reply ?: text).replace(Regex("\\s+"), " ").take(300)
-            "HTTP $status · intestazioni dopo $headersAt ms · risposta completa dopo ${ms()} ms\n$shown"
-        } catch (e: CancellationException) {
-            throw e
+        }
+    }
+
+    /** Una richiesta con i suoi tempi: «HTTP 200 · intestazioni dopo X ms · completa dopo Y ms · <estratto>». */
+    private fun exchange(method: String, url: String, body: String?, readTimeoutMs: Int, summarize: (String) -> String?): String {
+        val t0 = System.nanoTime()
+        fun ms() = (System.nanoTime() - t0) / 1_000_000
+        val conn = (URI.create(url).toURL().openConnection() as HttpURLConnection).apply {
+            requestMethod = method; connectTimeout = 15_000; readTimeout = readTimeoutMs
+            setRequestProperty("Authorization", "Bearer $apiKey")
+            if (body != null) { doOutput = true; setRequestProperty("Content-Type", "application/json") }
+        }
+        return try {
+            body?.let { b -> conn.outputStream.use { it.write(b.toByteArray(Charsets.UTF_8)) } }
+            val status = conn.responseCode
+            val headersAt = ms()
+            val text = (if (status in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            val shown = ((if (status in 200..299) summarize(text) else null) ?: text).replace(Regex("\\s+"), " ").take(200)
+            "HTTP $status · intestazioni dopo $headersAt ms · completa dopo ${ms()} ms · $shown"
         } catch (e: Exception) {
-            "Errore dopo ${ms()} ms: ${e::class.simpleName}: ${e.message.orEmpty().take(150)}"
+            "errore dopo ${ms()} ms: ${e::class.simpleName}: ${e.message.orEmpty().take(120)}"
         } finally {
             conn.disconnect()
         }
@@ -205,6 +228,7 @@ class OpenAiCompatLlmClient(
 
     companion object {
         const val GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+        const val FALLBACK_PROBE_MODEL = "gemini-2.5-flash"
 
         /** [baseUrl] solo per i test (server locale). */
         fun gemini(apiKey: String, baseUrl: String = GEMINI_BASE_URL) =

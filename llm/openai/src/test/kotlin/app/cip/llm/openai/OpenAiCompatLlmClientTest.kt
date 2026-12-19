@@ -185,15 +185,20 @@ class OpenAiCompatLlmClientTest {
         assertNull(Json.parseToJsonElement(seen[1].body).jsonObject["reasoning_effort"])
     }
 
-    @Test fun `la diagnosi riporta stato, tempi e risposta senza la chiave`() = test {
-        replies.add(Reply(200, """{"choices":[{"message":{"role":"assistant","content":"OK"}}]}""", mapOf()))
-        val ok = client.probe("gemini-3.8-flash")
-        assertTrue(ok.startsWith("HTTP 200"), ok)
-        assertTrue(ok.endsWith("OK"), ok)
+    @Test fun `la diagnosi fa tre prove con tempi e risultati, senza la chiave`() = test {
+        replies.add(Reply(200, """{"object":"list","data":[{"id":"models/gemini-3.8-flash"},{"id":"models/gemini-2.5-flash"}]}"""))
+        replies.add(Reply(200, """{"choices":[{"message":{"role":"assistant","content":"OK"}}]}"""))
         replies.add(Reply(429, """{"error":{"message":"quota esaurita","status":"RESOURCE_EXHAUSTED"}}"""))
-        val limited = client.probe("gemini-3.8-flash")
-        assertTrue(limited.startsWith("HTTP 429") && limited.contains("RESOURCE_EXHAUSTED"), limited)
-        assertFalse(limited.contains(KEY) || ok.contains(KEY))
+        val out = client.probe("gemini-3.8-flash")
+        val lines = out.lines()
+        assertEquals(3, lines.size, out)
+        assertTrue(lines[0].startsWith("1) ") && "HTTP 200" in lines[0] && "2 modelli; gemini-3.8-flash presente" in lines[0], out)
+        assertTrue(lines[1].startsWith("2) gemini-2.5-flash") && "HTTP 200" in lines[1] && lines[1].endsWith("OK"), out)
+        assertTrue(lines[2].startsWith("3) gemini-3.8-flash (ragionamento low)") && "HTTP 429" in lines[2] && "RESOURCE_EXHAUSTED" in lines[2], out)
+        assertFalse(out.contains(KEY))
+        assertEquals(listOf("/v1beta/openai/models", "/v1beta/openai/chat/completions", "/v1beta/openai/chat/completions"), seen.map { it.path })
+        assertFalse("reasoning_effort" in seen[1].body)
+        assertTrue("reasoning_effort" in seen[2].body)
     }
 
     @Test fun `solo HTTPS tranne in locale, chiave non vuota`() {
