@@ -48,6 +48,8 @@ data class SessionSettings(
     val agent: AgentConfig = AgentConfig(),
     /** L'agente deve far approvare un piano (siti + passi) prima di agire sulla pagina. */
     val requirePlan: Boolean = true,
+    /** Siti «sempre consentiti» scelti dall'utente. */
+    val trustedHosts: Set<String> = emptySet(),
 )
 
 /** Tutto ciò che il controller non può costruire da sé perché dipende da Android o dalla rete. */
@@ -62,6 +64,8 @@ interface SessionEnvironment {
     fun surface(kind: SurfaceKind): Surface?
     fun registerSession(id: SessionId, prompt: String)
     fun saveShot(session: SessionId, name: String, image: MaskedImage): String?
+    /** L'utente ha scelto «Sempre su questo sito»: va ricordato per le sessioni future. */
+    fun trustSite(host: String) {}
 }
 
 sealed interface StartOutcome {
@@ -81,8 +85,16 @@ class ActiveSession(
     val vault: RedactionVault,
     private val runtime: AgentRuntime,
     private val redactText: (String) -> String,
+    private val onTrustSite: (String) -> Unit = {},
 ) {
-    fun confirm(callId: String, approved: Boolean) = runtime.confirm(callId, approved)
+    /**
+     * @param alwaysForSite «Sempre su questo sito»: vale solo se la conferma riguarda il sito (`prompt.siteHost`),
+     * mai per azioni protette; da questo momento e nelle prossime sessioni l'agente non chiede più per quel sito.
+     */
+    fun confirm(callId: String, approved: Boolean, alwaysForSite: String? = null) {
+        if (approved && alwaysForSite != null) onTrustSite(alwaysForSite)
+        runtime.confirm(callId, approved)
+    }
 
     /** La risposta dell'utente torna al modello: carte, IBAN e codici riconosciuti vengono sostituiti da segnaposto. */
     fun answer(callId: String, text: String) = runtime.answer(callId, redactText(text))
@@ -118,7 +130,7 @@ class SessionController(private val env: SessionEnvironment, private val scope: 
             redactor.redact(rawSurface.observe(opts)).also { last.set(it) }
         }
         val audit = AuditEnricher(env.audit, { last.get() }, env::saveShot)
-        val plan = PlanBook(required = settings.requirePlan)
+        val plan = PlanBook(required = settings.requirePlan, trusted = settings.trustedHosts)
         val registry = DefaultTools.registry(plan)
         val runtime = AgentRuntime(
             config = settings.agent,
@@ -137,7 +149,10 @@ class SessionController(private val env: SessionEnvironment, private val scope: 
             scope = scope,
         )
         env.registerSession(id, prompt)
-        val session = ActiveSession(id, prompt, runtime.ui, runtime.textDeltas, vault, runtime, redactor::redactText)
+        val session = ActiveSession(id, prompt, runtime.ui, runtime.textDeltas, vault, runtime, redactor::redactText) { host ->
+            plan.trust(host)
+            env.trustSite(host)
+        }
         _active.value = session
 
         // Kill-switch da qualunque sorgente (overlay, notifica, tasti volume, UI): ferma il runtime.

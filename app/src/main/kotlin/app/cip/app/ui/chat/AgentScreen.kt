@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -76,10 +76,25 @@ fun AgentScreen(app: CipApp, modifier: Modifier = Modifier) {
                     )
                 }
                 ui.summary?.let { Text(it) }
-                ui.error?.let { Text("Errore: $it", color = MaterialTheme.colorScheme.error) }
+                ui.error?.let { Text("Errore: ${it.describe()}", color = MaterialTheme.colorScheme.error) }
                 if (stream.isNotBlank() && running) Text(stream, style = MaterialTheme.typography.bodySmall)
+                val q = ui.pendingQuestion
+                if (q != null && active != null) {
+                    // Non è una finestra bloccante: il browser sopra resta usabile (es. per accedere o risolvere un CAPTCHA).
+                    QuestionCard(q.callId, active!!.vault.restore(q.question)) { answer -> active!!.answer(q.callId, answer) }
+                }
             }
             notice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            if (!running && prompt.startsWith("/")) {
+                val key = prompt.drop(1).trim().lowercase()
+                val matches = app.settings.shortcutList().filter { it.first.startsWith(key) }
+                if (matches.isEmpty()) {
+                    Text("Nessuna scorciatoia «/$key»: aggiungile in Impostazioni.", style = MaterialTheme.typography.bodySmall)
+                }
+                matches.take(5).forEach { (name, body) ->
+                    TextButton(onClick = { prompt = body }) { Text("/$name · ${body.take(60)}") }
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = prompt, onValueChange = { prompt = it }, enabled = !running,
@@ -110,22 +125,23 @@ fun AgentScreen(app: CipApp, modifier: Modifier = Modifier) {
     val session = active
     val pending = ui.pendingConfirmation
     if (session != null && pending != null) {
-        ConfirmSheet(pending, session.vault) { approved -> session.confirm(pending.call.id, approved) }
+        ConfirmSheet(pending, session.vault) { approved, always -> session.confirm(pending.call.id, approved, always) }
     }
-    val question = ui.pendingQuestion
-    if (session != null && question != null) {
-        var answer by remember(question.callId) { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { session.answer(question.callId, "") },
-            title = { Text("L'agente chiede") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(session.vault.restore(question.question))
-                    OutlinedTextField(value = answer, onValueChange = { answer = it })
-                }
-            },
-            confirmButton = { TextButton(onClick = { session.answer(question.callId, answer) }) { Text("Rispondi") } },
-            dismissButton = { TextButton(onClick = { session.answer(question.callId, "") }) { Text("Annulla") } },
-        )
+}
+
+/** Domanda dell'agente. «Fatto, continua» serve quando l'agente chiede di fare qualcosa nella pagina (accesso, CAPTCHA). */
+@Composable
+private fun QuestionCard(callId: String, question: String, onAnswer: (String) -> Unit) {
+    var answer by remember(callId) { mutableStateOf("") }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("L'agente chiede", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(question)
+            OutlinedTextField(value = answer, onValueChange = { answer = it }, label = { Text("Risposta") }, modifier = Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { onAnswer(answer.ifBlank { "Fatto" }) }) { Text(if (answer.isBlank()) "Fatto, continua" else "Rispondi") }
+                TextButton(onClick = { onAnswer("") }) { Text("Annulla") }
+            }
+        }
     }
 }

@@ -24,10 +24,10 @@ import app.cip.core.policy.RedactionVault
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ConfirmSheet(pending: PendingConfirmation, vault: RedactionVault, onDecision: (approved: Boolean) -> Unit) {
+fun ConfirmSheet(pending: PendingConfirmation, vault: RedactionVault, onDecision: (approved: Boolean, alwaysForSite: String?) -> Unit) {
     val prompt = pending.decision.prompt
     val isPlan = pending.call.name == "propose_plan"
-    ModalBottomSheet(onDismissRequest = { onDecision(false) }) {
+    ModalBottomSheet(onDismissRequest = { onDecision(false, null) }) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(if (isPlan) "Approvi il piano?" else "Confermi questa azione?", style = MaterialTheme.typography.titleLarge)
             if (isPlan) {
@@ -41,9 +41,19 @@ fun ConfirmSheet(pending: PendingConfirmation, vault: RedactionVault, onDecision
             if (pending.decision.reasons.isNotEmpty()) {
                 Labeled("Perché te lo chiedo", pending.decision.reasons.joinToString("\n") { "• " + vault.restore(it) })
             }
-            Row(Modifier.fillMaxWidth().padding(bottom = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { onDecision(false) }, modifier = Modifier.weight(1f)) { Text("Rifiuta") }
-                Button(onClick = { onDecision(true) }, modifier = Modifier.weight(1f)) { Text(if (isPlan) "Approva" else "Conferma") }
+            val site = prompt.siteHost
+            if (site != null) {
+                // Permesso per sito, come in Claude in Chrome: questa volta, sempre, oppure no.
+                Column(Modifier.fillMaxWidth().padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { onDecision(true, null) }, modifier = Modifier.fillMaxWidth()) { Text("Consenti questa volta") }
+                    OutlinedButton(onClick = { onDecision(true, site) }, modifier = Modifier.fillMaxWidth()) { Text("Sempre su $site") }
+                    OutlinedButton(onClick = { onDecision(false, null) }, modifier = Modifier.fillMaxWidth()) { Text("Nega") }
+                }
+            } else {
+                Row(Modifier.fillMaxWidth().padding(bottom = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(onClick = { onDecision(false, null) }, modifier = Modifier.weight(1f)) { Text("Rifiuta") }
+                    Button(onClick = { onDecision(true, null) }, modifier = Modifier.weight(1f)) { Text(if (isPlan) "Approva" else "Conferma") }
+                }
             }
         }
     }

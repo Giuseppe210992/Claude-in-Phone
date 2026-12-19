@@ -32,6 +32,12 @@ class AppSettings(context: Context) {
     var redactEmail by mutableStateOf(prefs.getBoolean("redact_email", true))
         private set
     /** Come «Chiedi prima di agire» di Claude in Chrome: l'agente propone siti e passi, l'utente approva. */
+    /** Siti su cui l'utente ha scelto «Sempre su questo sito». Uno per riga. */
+    var trustedHosts by mutableStateOf(prefs.getString("trusted", "") ?: "")
+        private set
+    /** Scorciatoie: una per riga, «nome = richiesta». Nel campo della richiesta si richiamano scrivendo «/». */
+    var shortcuts by mutableStateOf(prefs.getString("shortcuts", null) ?: DEFAULT_SHORTCUTS)
+        private set
     var requirePlan by mutableStateOf(prefs.getBoolean("require_plan", true))
         private set
 
@@ -45,6 +51,13 @@ class AppSettings(context: Context) {
     fun updateDenyHosts(v: String) { denyHosts = v; prefs.edit().putString("deny", v).apply() }
     fun updateAllowHosts(v: String) { allowHosts = v; prefs.edit().putString("allow", v).apply() }
     fun updateRedactEmail(v: Boolean) { redactEmail = v; prefs.edit().putBoolean("redact_email", v).apply() }
+    fun updateTrustedHosts(v: String) { trustedHosts = v; prefs.edit().putString("trusted", v).apply() }
+    fun addTrustedHost(host: String) {
+        val all = parseHosts(trustedHosts) + host
+        updateTrustedHosts(all.sorted().joinToString("\n"))
+    }
+    fun updateShortcuts(v: String) { shortcuts = v; prefs.edit().putString("shortcuts", v).apply() }
+    fun shortcutList(): List<Pair<String, String>> = parseShortcuts(shortcuts)
     fun updateRequirePlan(v: Boolean) { requirePlan = v; prefs.edit().putBoolean("require_plan", v).apply() }
 
     fun policy(): PolicyConfig = PolicyConfig(
@@ -53,9 +66,22 @@ class AppSettings(context: Context) {
         redactEmail = redactEmail,
     )
 
-    fun toSessionSettings() = SessionSettings(surface = surface, model = model, effort = if (provider == LlmProvider.GEMINI) Effort.LOW else Effort.MEDIUM, policy = policy(), requirePlan = requirePlan)
+    fun toSessionSettings() = SessionSettings(surface = surface, model = model, effort = if (provider == LlmProvider.GEMINI) Effort.LOW else Effort.MEDIUM, policy = policy(), requirePlan = requirePlan, trustedHosts = parseHosts(trustedHosts))
 
     companion object {
+        const val DEFAULT_SHORTCUTS = "riassumi = Riassumi in italiano il contenuto della pagina aperta in 5 punti.\n" +
+            "prezzi = Cerca il prodotto della pagina su altri siti e confronta i prezzi.\n" +
+            "traduci = Traduci in italiano il testo principale della pagina."
+
+        /** «nome = testo» per riga; righe senza «=» ignorate. Il nome non contiene spazi né «/». */
+        fun parseShortcuts(text: String): List<Pair<String, String>> = text.lines().mapNotNull { line ->
+            val i = line.indexOf('=')
+            if (i <= 0) return@mapNotNull null
+            val name = line.substring(0, i).trim().trimStart('/').replace(Regex("\\s+"), "-").lowercase()
+            val body = line.substring(i + 1).trim()
+            if (name.isEmpty() || body.isEmpty()) null else name to body
+        }
+
         /** Un host per riga o separati da virgola/spazio: "https://www.banca.it/x" diventa "www.banca.it". */
         fun parseHosts(text: String): Set<String> = text.split(Regex("[,\\s]+"))
             .map { it.trim().substringAfter("://").substringBefore('/').substringBefore(':').trim('.').lowercase() }

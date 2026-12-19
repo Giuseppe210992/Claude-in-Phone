@@ -16,6 +16,9 @@ import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
 import app.cip.app.CipApp
+import app.cip.app.MainActivity
+import app.cip.app.ui.chat.describe
+import app.cip.core.model.AgentState
 import app.cip.app.session.ActiveSession
 import app.cip.core.policy.KillSource
 import kotlinx.coroutines.CoroutineScope
@@ -54,10 +57,40 @@ class SessionService : Service() {
     }
 
     private suspend fun follow(session: ActiveSession) {
+        var last: AgentState? = null
         session.ui.collect { ui ->
-            if (ui.state.isTerminal) { stopSelf(); return@collect }
+            val changed = ui.state != last
+            last = ui.state
+            if (ui.state.isTerminal) {
+                if (changed) alert(
+                    if (ui.state == AgentState.DONE) "Compito completato" else "Sessione terminata",
+                    ui.summary ?: ui.error?.describe() ?: "Apri l'app per i dettagli.",
+                )
+                stopSelf()
+                return@collect
+            }
+            if (changed && ui.state == AgentState.AWAITING_CONFIRMATION) alert("Serve la tua conferma", "Apri l'app per approvare o rifiutare.")
+            if (changed && ui.state == AgentState.AWAITING_USER) alert("L'agente ti fa una domanda", "Apri l'app per rispondere.")
             notify(notification("Sessione in corso: ${ui.state.name.lowercase()} · passo ${ui.stepCount}"))
         }
+    }
+
+    /** Avviso che si vede anche con l'app in background: fine compito, conferma o domanda in attesa. */
+    private fun alert(title: String, text: String) {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel(ALERT_CHANNEL, "Avvisi dell'agente", NotificationManager.IMPORTANCE_HIGH))
+        val open = PendingIntent.getActivity(
+            this, 2, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = Notification.Builder(this, ALERT_CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText(text.take(200))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        runCatching { manager.notify(ALERT_ID, n) }
     }
 
     private fun startInForeground(n: Notification) {
@@ -109,6 +142,8 @@ class SessionService : Service() {
         const val ACTION_STOP = "app.cip.app.STOP"
         private const val CHANNEL = "session"
         private const val NOTIF_ID = 42
+        private const val ALERT_CHANNEL = "alerts"
+        private const val ALERT_ID = 43
 
         fun start(context: Context) {
             context.startForegroundService(Intent(context, SessionService::class.java))

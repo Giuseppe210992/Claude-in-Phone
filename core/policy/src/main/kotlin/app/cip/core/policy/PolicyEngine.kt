@@ -36,7 +36,13 @@ class PolicyEngine(private val rules: List<PolicyRule>) {
         if (denies.isNotEmpty()) return PolicyDecision.Deny(denies.flatMap { it.reasons }.distinct())
         val confirms = decisions.filterIsInstance<PolicyDecision.Confirm>()
         if (confirms.isNotEmpty()) {
-            return PolicyDecision.Confirm(confirms.flatMap { it.reasons }.distinct(), confirms.first().prompt)
+            // «Sempre su questo sito» solo se tutte le conferme riguardano il sito: un'azione protetta chiede sempre.
+            val prompt = confirms.first().prompt
+            val siteOnly = confirms.all { it.prompt.siteHost != null }
+            return PolicyDecision.Confirm(
+                confirms.flatMap { it.reasons }.distinct(),
+                if (siteOnly) prompt else prompt.copy(siteHost = null),
+            )
         }
         return PolicyDecision.Allow(decisions.flatMap { it.reasons }.distinct())
     }
@@ -44,7 +50,8 @@ class PolicyEngine(private val rules: List<PolicyRule>) {
     companion object {
         fun default(config: PolicyConfig = PolicyConfig(), plan: PlanBook? = null) = PolicyEngine(
             listOfNotNull(
-                app.cip.core.policy.rules.DomainRule(config),
+                app.cip.core.policy.rules.DomainRule(config, plan),
+                app.cip.core.policy.rules.ProhibitedActionRule(config),
                 app.cip.core.policy.rules.SensitiveFieldRule(),
                 app.cip.core.policy.rules.IrreversibleActionRule(config),
                 app.cip.core.policy.rules.RiskRule(config),

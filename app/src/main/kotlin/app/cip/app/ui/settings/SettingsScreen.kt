@@ -116,10 +116,22 @@ fun SettingsScreen(app: CipApp, onOpenConsent: () -> Unit, modifier: Modifier = 
             label = { Text("Siti consentiti (vuoto = tutti; fuori elenco chiede conferma)") }, modifier = Modifier.fillMaxWidth(), minLines = 2,
         )
 
+        OutlinedTextField(
+            value = s.trustedHosts, onValueChange = s::updateTrustedHosts,
+            label = { Text("Siti sempre consentiti (scelti con «Sempre su questo sito»; cancella una riga per revocare)") },
+            modifier = Modifier.fillMaxWidth(), minLines = 2,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Switch(checked = s.requirePlan, onCheckedChange = s::updateRequirePlan)
             Text("Chiedi di approvare il piano prima di agire (siti e passi)", Modifier.padding(top = 12.dp))
         }
+
+        Section("Scorciatoie")
+        Text("Una per riga, «nome = richiesta». Nel campo «Cosa devo fare?» scrivi / per richiamarle.", style = MaterialTheme.typography.bodySmall)
+        OutlinedTextField(
+            value = s.shortcuts, onValueChange = s::updateShortcuts, label = { Text("Scorciatoie") },
+            modifier = Modifier.fillMaxWidth(), minLines = 3,
+        )
 
         Section("Privacy")
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

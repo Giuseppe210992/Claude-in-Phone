@@ -12,6 +12,8 @@ data class PolicyConfig(
     val blockedPackages: Set<String> = DEFAULT_BLOCKED_PACKAGES,
     /** Parole intere, minuscole, che segnalano un'azione irreversibile. */
     val irreversibleWords: Set<String> = DEFAULT_IRREVERSIBLE_WORDS,
+    /** Frasi (minuscole) di azioni vietate all'agente anche con conferma: CAPTCHA, creazione di account. */
+    val prohibitedPhrases: Set<String> = DEFAULT_PROHIBITED_PHRASES,
     /** Rischio effettivo da cui in poi serve la conferma. */
     val confirmAtRisk: RiskLevel = RiskLevel.IRREVERSIBLE,
     val redactEmail: Boolean = false,
@@ -36,6 +38,14 @@ data class PolicyConfig(
             "elimina", "cancella", "rimuovi", "pubblica", "trasferisci", "bonifico", "prenota", "iscriviti", "abbonati",
             "buy", "purchase", "pay", "checkout", "order", "send", "delete", "remove", "submit", "confirm", "transfer",
             "publish", "subscribe", "book",
+            // Azioni protette: chiedono sempre conferma (download, autorizzazioni, installazioni).
+            "scarica", "download", "autorizza", "authorize", "concedi", "grant", "installa", "install", "disinstalla", "uninstall",
+        )
+
+        val DEFAULT_PROHIBITED_PHRASES: Set<String> = setOf(
+            "captcha", "recaptcha", "hcaptcha", "non sono un robot", "i'm not a robot", "i am not a robot",
+            "crea account", "crea un account", "crea il tuo account", "create account", "create an account", "create your account",
+            "sign up", "registrati", "apri un conto", "open an account",
         )
     }
 }

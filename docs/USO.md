@@ -22,9 +22,22 @@ App Android che fa da assistente agentico "stile Claude in Chrome": osserva una 
 ## 3. Usarla come "Claude in Chrome" (modalità browser interno — consigliata)
 1. Scheda **Agente**: apri una pagina con la barra indirizzi (**Vai**) nel browser interno; l'agente vede il DOM reale della pagina.
 2. Scrivi in *Cosa devo fare?* un compito, es. "cerca il prezzo di X su questo sito e dimmi il più basso", poi **Avvia**.
-3. Lo stato mostra il ciclo: osserva → pianifica → (conferma) → esegue → verifica. Se l'agente ha bisogno di te, compare *L'agente chiede* e rispondi con **Rispondi**.
-4. Azioni sensibili (acquisti, invio di form, ecc.) aprono *Confermi questa azione?* → **Conferma** o **Rifiuta**. Nulla di irreversibile parte senza il tuo ok.
-5. **STOP** ferma subito la sessione (vedi sotto).
+   Scrivendo **/** compaiono le tue *scorciatoie* (richieste salvate, es. `/riassumi`): toccane una per inserirla.
+3. **Piano da approvare**: prima di toccare o scrivere qualcosa l'agente ti mostra *Approvi il piano?* con i siti su cui
+   agirà e i passi. **Approva** e lavora da solo su quei siti; se deve andare altrove te lo chiede di nuovo.
+   Leggere la pagina non richiede il piano. Si disattiva in Impostazioni (*Chiedi di approvare il piano*).
+4. **Permessi per sito**: quando la richiesta riguarda solo il sito compaiono tre scelte: **Consenti questa volta**,
+   **Sempre su <sito>** (ricordato in Impostazioni → *Siti sempre consentiti*; cancella la riga per revocare) e **Nega**.
+5. **Azioni protette** (acquisti, pagamenti, invio di moduli, cancellazioni, download, autorizzazioni, installazioni):
+   chiedono sempre *Confermi questa azione?*, anche dentro un piano approvato e sui siti "sempre consentiti".
+   **Azioni vietate** all'agente: password, codici, carte e documenti, risolvere CAPTCHA, creare account.
+6. Se serve **accedere** a un sito, risolvere un CAPTCHA o rispondere a una domanda, compare il riquadro *L'agente chiede*
+   sotto il browser: il browser resta usabile, quindi accedi tu nella pagina e poi tocca **Fatto, continua**
+   (oppure scrivi la risposta e **Rispondi**).
+7. Mentre agisce, l'elemento toccato o compilato si illumina per un attimo di arancione nella pagina.
+8. Con l'app in background ricevi una **notifica** quando il compito è finito, quando serve una conferma o quando
+   l'agente ti fa una domanda: toccala per tornare all'app.
+9. **STOP** ferma subito la sessione (vedi sotto).
 
 Limite: il browser interno non ha i tuoi login/cookie di Chrome; accedi ai siti dentro l'app.
 

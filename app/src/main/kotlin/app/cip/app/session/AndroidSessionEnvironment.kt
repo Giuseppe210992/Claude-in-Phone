@@ -65,6 +65,8 @@ class AndroidSessionEnvironment(
 
     override fun registerSession(id: SessionId, prompt: String) = audit.registerSession(id, prompt)
 
+    override fun trustSite(host: String) = appSettings.addTrustedHost(host)
+
     override fun saveShot(session: SessionId, name: String, image: MaskedImage): String? = shots.save(session.value, name, image)
 
     private companion object {

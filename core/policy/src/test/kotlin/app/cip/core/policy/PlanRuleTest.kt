@@ -64,3 +64,48 @@ class PlanRuleTest {
         PlanBook.parseDomains("https://www.amazon.it/x, docs.example.org:443 amazon.it nonunsito"),
     )
 }
+
+class SitePermissionTest {
+    private val btn = node("e1", "button", "Cerca", flags = setOf(NodeFlag.CLICKABLE))
+    private val pay = node("e2", "button", "Paga ora", flags = setOf(NodeFlag.CLICKABLE))
+    private val captcha = node("e3", "checkbox", "Non sono un robot", flags = setOf(NodeFlag.CLICKABLE))
+    private val signup = node("e4", "link", "Crea un account", flags = setOf(NodeFlag.CLICKABLE))
+    private val tap = { ref: String -> call("tap", "snapshot_id" to "s1", "ref" to ref) }
+
+    @Test fun siteConfirmOffersAlwaysAndTrustSkipsIt() {
+        val cfg = PolicyConfig(allowHosts = setOf("example.org"))
+        val book = PlanBook(required = false)
+        val other = snap(btn, url = "https://www.altro.net/")
+        val c = assertIs<PolicyDecision.Confirm>(PolicyEngine.default(cfg, book).evaluate(request(tap("e1"), other, btn)))
+        assertEquals("altro.net", c.prompt.siteHost)
+        book.trust("altro.net")
+        assertIs<PolicyDecision.Allow>(PolicyEngine.default(cfg, book).evaluate(request(tap("e1"), other, btn)))
+    }
+
+    @Test fun protectedActionNeverOffersAlways() {
+        val cfg = PolicyConfig(allowHosts = setOf("example.org"))
+        val other = snap(pay, url = "https://altro.net/")
+        val c = assertIs<PolicyDecision.Confirm>(PolicyEngine.default(cfg, PlanBook(false)).evaluate(request(tap("e2"), other, pay)))
+        assertEquals(null, c.prompt.siteHost)
+    }
+
+    @Test fun trustedSiteCountsAsPartOfThePlan() {
+        val book = PlanBook(required = true, trusted = setOf("www.altro.net"))
+        book.approve(ApprovedPlan(listOf("amazon.it"), "1."))
+        assertIs<PolicyDecision.Allow>(PolicyEngine.default(PolicyConfig(), book).evaluate(request(tap("e1"), snap(btn, url = "https://altro.net/"), btn)))
+    }
+
+    @Test fun captchaAndAccountCreationAreDeniedEvenWithAPlan() {
+        val book = PlanBook(required = true).apply { approve(ApprovedPlan(listOf("example.org"), "1.")) }
+        val page = snap(captcha, signup)
+        val d = assertIs<PolicyDecision.Deny>(PolicyEngine.default(PolicyConfig(), book).evaluate(request(tap("e3"), page, captcha)))
+        assertTrue(d.reasons.any { "ask_user" in it })
+        assertIs<PolicyDecision.Deny>(PolicyEngine.default(PolicyConfig(), book).evaluate(request(tap("e4"), page, signup)))
+        assertIs<PolicyDecision.Allow>(PolicyEngine.default(PolicyConfig(), book).evaluate(request(tap("e1"), snap(btn), btn)))
+    }
+
+    @Test fun downloadIsProtected() {
+        val dl = node("e5", "link", "Scarica il PDF", flags = setOf(NodeFlag.CLICKABLE))
+        assertIs<PolicyDecision.Confirm>(PolicyEngine.default().evaluate(request(tap("e5"), snap(dl), dl)))
+    }
+}

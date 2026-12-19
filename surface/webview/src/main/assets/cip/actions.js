@@ -28,6 +28,21 @@ function (args) {
     if (desc && desc.set) desc.set.call(el, value); else el.value = value;
   }
 
+  // Indicatore visivo: un riquadro arancione sopra il bersaglio per poco meno di un secondo, così l'utente vede
+  // dove agisce l'agente. Non tocca lo stile della pagina e non intercetta i tocchi (pointer-events: none).
+  function highlight(rect) {
+    try {
+      var box = document.createElement('div');
+      box.setAttribute('aria-hidden', 'true');
+      box.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none;box-sizing:border-box;' +
+        'border:3px solid #ff7a00;border-radius:6px;background:rgba(255,122,0,0.15);transition:opacity .3s;' +
+        'left:' + (rect.left - 3) + 'px;top:' + (rect.top - 3) + 'px;width:' + (rect.width + 6) + 'px;height:' + (rect.height + 6) + 'px';
+      (document.body || document.documentElement).appendChild(box);
+      setTimeout(function () { box.style.opacity = '0'; }, 600);
+      setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 950);
+    } catch (e) { /* solo estetica: mai bloccare l'azione */ }
+  }
+
   function scrollTarget(ref) {
     if (ref) return find(ref);
     return document.scrollingElement || document.documentElement;
@@ -39,6 +54,7 @@ function (args) {
       if (!el) return out({ ok: false, error: 'ref_not_found', ref: args.ref });
       if (el.disabled || el.getAttribute('aria-disabled') === 'true') return out({ ok: false, error: 'elemento disabilitato' });
       el.scrollIntoView({ block: 'center', inline: 'center' });
+      highlight(el.getBoundingClientRect());
       if (typeof el.focus === 'function') el.focus({ preventScroll: true });
       el.click();
       return out({ ok: true });
@@ -47,6 +63,7 @@ function (args) {
       var dpr = state.dpr || window.devicePixelRatio || 1;
       var target = document.elementFromPoint(args.x / dpr, args.y / dpr);
       if (!target) return out({ ok: false, error: 'nessun elemento nel punto' });
+      highlight({ left: args.x / dpr - 18, top: args.y / dpr - 18, width: 36, height: 36 });
       target.click();
       return out({ ok: true });
     }
@@ -57,6 +74,7 @@ function (args) {
       var editableNative = tag === 'input' || tag === 'textarea';
       if (!editableNative && !field.isContentEditable) return out({ ok: false, error: 'il campo non è modificabile' });
       if (field.disabled || field.readOnly) return out({ ok: false, error: 'il campo è disabilitato o in sola lettura' });
+      highlight(field.getBoundingClientRect());
       if (typeof field.focus === 'function') field.focus({ preventScroll: true });
       var text = String(args.text);
       if (editableNative) {

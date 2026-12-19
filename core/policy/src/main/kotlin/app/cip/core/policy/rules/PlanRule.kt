@@ -39,11 +39,12 @@ class PlanRule(private val book: PlanBook) : PolicyRule {
             if (call.name == Tools.OPEN_URL) PageBlocklist.hostOf(call.stringArg("url"))?.let(::add)
             else PageBlocklist.hostOf(request.snapshot.url)?.let(::add)
         }
-        val outside = hosts.firstOrNull { !PageBlocklist.matches(it, plan.domains.toSet()) }
+        val allowed = plan.domains.toSet() + book.trusted
+        val outside = hosts.firstOrNull { !PageBlocklist.matches(it, allowed) }
             ?: return PolicyDecision.Allow(emptyList())
         return PolicyDecision.Confirm(
             listOf("il sito $outside non è nel piano approvato (${plan.domains.joinToString(", ")})."),
-            confirmPrompt(call, request.target, request.snapshot),
+            confirmPrompt(call, request.target, request.snapshot).copy(siteHost = outside.removePrefix("www.")),
         )
     }
 }

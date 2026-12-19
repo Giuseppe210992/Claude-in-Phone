@@ -12,6 +12,8 @@ data class ConfirmPrompt(
     val action: String,
     val target: String?,
     val domain: String?,
+    /** Se non null, la conferma riguarda solo il sito: la UI può offrire «Sempre su questo sito». Mai per azioni protette. */
+    val siteHost: String? = null,
 )
 
 /** Decisione della policy. Combinazione: Deny vince su Confirm, Confirm vince su Allow. */

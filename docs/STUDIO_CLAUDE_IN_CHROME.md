@@ -79,6 +79,12 @@ registro delle sessioni.
 6b. **Istantanea più leggera**: opzione "solo elementi interattivi", focus su un `ref`, tool "solo testo" per leggere
     (prompt più corti: utile anche per i tempi di risposta di Gemini).
 6c. **Indicatore visivo** nel WebView sull'elemento che l'agente sta per toccare.
+**Stato (19/12/2026):** i punti 1–6c sono implementati: `propose_plan` + `PlanRule` (piano obbligatorio di default),
+permesso per sito a tre scelte (`ConfirmPrompt.siteHost`, siti fidati in Impostazioni), `ProhibitedActionRule`
+(CAPTCHA, creazione account) e parole protette aggiunte (download, autorizzazioni, installazioni), domanda non
+bloccante con «Fatto, continua», notifiche di avviso, scorciatoie «/», `read_context` con `interactive_only` e `ref`,
+`get_page_text`, riquadro arancione in `actions.js`. Restano i punti 7.
+
 7. Più avanti: modalità Automatica con un secondo controllo di ogni azione da parte del modello, attività
    pianificate, più schede, registrazione di un flusso.
 
