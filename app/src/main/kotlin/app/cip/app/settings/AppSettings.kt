@@ -12,7 +12,7 @@ import app.cip.llm.api.Effort
 /** Provider del modello linguistico. Ognuno ha la propria chiave API, salvata a parte. */
 enum class LlmProvider(val label: String, val models: List<String>) {
     ANTHROPIC("Anthropic (Claude)", listOf("claude-opus-5-5", "claude-sonnet-5-5")),
-    GEMINI("Google (Gemini)", listOf("gemini-3.8-flash", "gemini-3.7-flash", "gemini-2.5-flash")),
+    GEMINI("Google (Gemini)", listOf("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.7-flash")),
 }
 
 /** Impostazioni dell'utente, salvate in locale. Modificarle vale dalla sessione successiva. */

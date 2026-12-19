@@ -186,14 +186,14 @@ class OpenAiCompatLlmClientTest {
     }
 
     @Test fun `la diagnosi fa tre prove con tempi e risultati, senza la chiave`() = test {
-        replies.add(Reply(200, """{"object":"list","data":[{"id":"models/gemini-3.8-flash"},{"id":"models/gemini-2.5-flash"}]}"""))
+        replies.add(Reply(200, """{"object":"list","data":[{"id":"models/gemini-3.8-flash"},{"id":"models/gemini-3.5-flash-lite"}]}"""))
         replies.add(Reply(200, """{"choices":[{"message":{"role":"assistant","content":"OK"}}]}"""))
         replies.add(Reply(429, """{"error":{"message":"quota esaurita","status":"RESOURCE_EXHAUSTED"}}"""))
         val out = client.probe("gemini-3.8-flash")
         val lines = out.lines()
         assertEquals(3, lines.size, out)
         assertTrue(lines[0].startsWith("1) ") && "HTTP 200" in lines[0] && "2 modelli; gemini-3.8-flash presente" in lines[0], out)
-        assertTrue(lines[1].startsWith("2) gemini-2.5-flash") && "HTTP 200" in lines[1] && lines[1].endsWith("OK"), out)
+        assertTrue(lines[1].startsWith("2) gemini-3.5-flash-lite") && "HTTP 200" in lines[1] && lines[1].endsWith("OK"), out)
         assertTrue(lines[2].startsWith("3) gemini-3.8-flash (ragionamento low)") && "HTTP 429" in lines[2] && "RESOURCE_EXHAUSTED" in lines[2], out)
         assertFalse(out.contains(KEY))
         assertEquals(listOf("/v1beta/openai/models", "/v1beta/openai/chat/completions", "/v1beta/openai/chat/completions"), seen.map { it.path })

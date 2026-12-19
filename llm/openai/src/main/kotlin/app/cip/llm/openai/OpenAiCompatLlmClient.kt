@@ -228,7 +228,7 @@ class OpenAiCompatLlmClient(
 
     companion object {
         const val GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
-        const val FALLBACK_PROBE_MODEL = "gemini-2.5-flash"
+        const val FALLBACK_PROBE_MODEL = "gemini-3.5-flash-lite"
 
         /** [baseUrl] solo per i test (server locale). */
         fun gemini(apiKey: String, baseUrl: String = GEMINI_BASE_URL) =
