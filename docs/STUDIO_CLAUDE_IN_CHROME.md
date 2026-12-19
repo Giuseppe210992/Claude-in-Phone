@@ -3,8 +3,9 @@
 Fonti: documentazione ufficiale Anthropic (support.claude.com, articoli "Get started with Claude in Chrome",
 "Claude in Chrome permissions guide", "Use Claude in Chrome safely"; code.claude.com/docs/en/chrome), più due
 articoli di terzi (notavello.com, giugno 2026; CSO Online, maggio 2026, sulla falla "ClaudeBleed").
-**L'estensione non è stata installata né eseguita**: lo Chrome Web Store non è raggiungibile da questo ambiente e
-l'uso richiede l'accesso a un account Claude. Quanto segue descrive il comportamento documentato, non osservato.
+Il pacchetto dell'estensione (versione 1.0.120) è stato scaricato e letto come file (manifest e nomi/descrizioni dei
+tool); **non è stato eseguito**, perché l'uso richiede l'accesso a un account Claude. Il comportamento descritto è
+quello documentato, non osservato. Nessun codice dell'estensione è stato copiato nel progetto.
 
 ## 1. Come è fatta
 
@@ -16,6 +17,26 @@ l'uso richiede l'accesso a un account Claude. Quanto segue descrive il comportam
 | Schede | Gruppo di schede dedicato e colorato; più schede insieme | Una sola pagina |
 | Extra | console e richieste di rete, download, notifiche, attività pianificate, scorciatoie ("/"), registrazione di un flusso, suggerimenti per sito | — |
 | Login | L'utente fa il login; oppure 1Password / modulo sicuro: la password non entra mai nel contesto | La password non viene mai scritta dall'agente (SetText su campo password = non supportato) |
+
+## 1b. Dal pacchetto (v1.0.120)
+
+- Manifest V3, service worker in background; permesso `<all_urls>`; `debugger` per agire, `scripting` per leggere.
+- Uno script di contenuto in **tutte le pagine e tutti i frame** costruisce l'albero di accessibilità; un secondo mostra
+  un **indicatore visivo dell'agente** sulla pagina (cursore animato/evidenziazione) mentre lavora.
+- `externally_connectable` aperto a `claude.ai`: è il canale della falla "ClaudeBleed" (vedi sotto).
+- Scorciatoie da tastiera: apri/chiudi pannello e **"Stop Claude"** come comando dedicato.
+- Tool esposti al modello (per nome): `read_page` (albero di accessibilità con riferimenti, filtro "solo elementi
+  interattivi", profondità e focus su un `ref_id`, troncamento a 50.000 caratteri con nota della dimensione reale),
+  `get_page_text` (solo il testo principale, per leggere articoli), `form_input` (valori nei campi per riferimento),
+  `computer` (mouse, tastiera, screenshot, coordinate), `navigate`, `file_upload`, `upload_image`, gestione schede del
+  gruppo (`tabs_context`, `tabs_create`, chiusura), `read_console_messages`, `read_network_requests`,
+  `javascript_tool` (JS arbitrario nella pagina), `gif_creator` (registrazione), `resize_window`,
+  `update_plan` (piano con domini e approccio da approvare: dopo l'approvazione niente richieste su quei domini).
+
+Cosa ne segue per noi: il nostro modello (istantanea con `ref`, coordinate come ripiego, JS solo da asset fissi) è
+la stessa idea di `read_page` + `form_input`/`computer`, ma più chiusa: **non aggiungere un tool JS arbitrario**.
+Da aggiungere invece: filtro "solo interattivi" e focus su un ramo dell'istantanea (meno token, risposte più rapide),
+un tool "solo testo della pagina" per le letture, e l'indicatore visivo dell'elemento su cui l'agente agisce.
 
 ## 2. Permessi e sicurezza (la parte più utile da copiare)
 
@@ -55,6 +76,9 @@ registro delle sessioni.
    premi Continua", invece di provarci.
 5. **Notifica** quando l'agente finisce o aspetta una conferma (il servizio in primo piano c'è già).
 6. **Scorciatoie**: prompt salvati richiamabili con "/".
+6b. **Istantanea più leggera**: opzione "solo elementi interattivi", focus su un `ref`, tool "solo testo" per leggere
+    (prompt più corti: utile anche per i tempi di risposta di Gemini).
+6c. **Indicatore visivo** nel WebView sull'elemento che l'agente sta per toccare.
 7. Più avanti: modalità Automatica con un secondo controllo di ogni azione da parte del modello, attività
    pianificate, più schede, registrazione di un flusso.
 
