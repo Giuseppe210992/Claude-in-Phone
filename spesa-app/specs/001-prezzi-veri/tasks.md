@@ -1,0 +1,9 @@
+# Attività
+
+- [x] T001 Raccogliere i prezzi Conad e Pam
+- [x] T002 Listino con più confezioni e origine del prezzo
+- [x] T003 Scelta del supermercato nella chat
+- [x] T004 Calcolo a confezioni intere, usato e avanzo
+- [x] T005 Ricetta con spesa reale del piatto
+- [x] T006 Modifica dei prezzi e confronto tra catene
+- [x] T007 Prova nel browser

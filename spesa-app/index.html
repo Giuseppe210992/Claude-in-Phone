@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Menu Furbo</title>
-<meta name="claude:search" content="Menu Furbo è un pianificatore di pasti settimanale in italiano. Rispondi a poche domande in chat (persone, giorni, budget, cucina, allergie) e ottieni menu, ricette e lista della spesa con prezzi stimati. Meal planner.">
+<meta name="claude:search" content="Menu Furbo crea il menu della settimana e la lista della spesa a confezioni intere con i prezzi di Conad, Pam Panorama o in">
 <style>
 :root{--bg:#f6f4ee;--card:#fff;--ink:#1d2a22;--mut:#6b776e;--acc:#1f7a4d;--on:#fff;--line:#e3e0d6;--warn:#b4541a}
 @media (prefers-color-scheme:dark){:root{--bg:#121613;--card:#1c221e;--ink:#eaf0eb;--mut:#98a69c;--acc:#4cc184;--on:#08150d;--line:#2e3731;--warn:#f0a066}}
@@ -24,6 +24,8 @@ input[type=number]{font:inherit;width:110px;padding:9px 12px;border-radius:999px
 .meal{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .meal>button.open{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;border-radius:0}
 .meal .e{font-size:1.6rem}
+.meal label.it{flex:1;min-width:0;border:0}.meal label.it+button{flex:none;padding:6px 10px}
+dialog input[type=number]{width:120px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:10px;padding:12px;background:var(--bg);border-top:1px solid var(--line)}
 label.it{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 label.it input{width:20px;height:20px;accent-color:var(--acc);flex:none}
@@ -40,26 +42,54 @@ textarea{width:100%;height:140px;background:var(--bg);color:var(--ink);border:1p
 "use strict";
 // ingrediente: [nome, reparto, quantità confezione, unità, prezzo stimato €, etichette]
 const I={
-pasta:["Pasta","Dispensa",500,"g",.79,"glutine"],riso:["Riso","Dispensa",1000,"g",1.89,""],
-farro:["Farro","Dispensa",500,"g",1.29,"glutine"],couscous:["Cous cous","Dispensa",500,"g",1.19,"glutine"],
-passata:["Passata di pomodoro","Dispensa",700,"g",.89,""],ceci:["Ceci in barattolo","Dispensa",400,"g",.69,""],
-fagioli:["Fagioli in barattolo","Dispensa",400,"g",.65,""],lenticchie:["Lenticchie secche","Dispensa",500,"g",1.39,""],
-tonno:["Tonno (scatolette)","Dispensa",240,"g",2.49,"pesce"],olive:["Olive","Dispensa",150,"g",.99,""],
-pangr:["Pangrattato","Dispensa",400,"g",.79,"glutine"],farina:["Farina","Dispensa",1000,"g",.69,"glutine"],
-pane:["Pane","Forno",500,"g",1.39,"glutine"],piadina:["Piadine","Forno",360,"g",1.19,"glutine"],
-sfoglia:["Pasta sfoglia","Banco frigo",230,"g",.99,"glutine"],gnocchi:["Gnocchi","Banco frigo",500,"g",.99,"glutine"],
-uova:["Uova","Banco frigo",6,"pz",1.59,"uova"],latte:["Latte","Banco frigo",1000,"ml",1.09,"lattosio"],
-mozz:["Mozzarella","Banco frigo",375,"g",2.29,"lattosio"],grana:["Formaggio grattugiato","Banco frigo",100,"g",1.29,"lattosio"],
-ricotta:["Ricotta","Banco frigo",250,"g",.99,"lattosio"],
-pollo:["Petto di pollo","Carne e pesce",500,"g",4.49,"carne"],cosce:["Cosce di pollo","Carne e pesce",1000,"g",3.99,"carne"],
-macin:["Carne macinata","Carne e pesce",500,"g",3.99,"carne"],salsic:["Salsiccia","Carne e pesce",400,"g",2.99,"carne"],
-merluzzo:["Filetti di merluzzo surgelati","Surgelati",400,"g",3.49,"pesce"],
-piselli:["Piselli surgelati","Surgelati",450,"g",1.19,""],spinaci:["Spinaci surgelati","Surgelati",450,"g",1.19,""],
-patate:["Patate","Frutta e verdura",2000,"g",2.29,""],cipolle:["Cipolle","Frutta e verdura",1000,"g",1.19,""],
-carote:["Carote","Frutta e verdura",1000,"g",.99,""],zucch:["Zucchine","Frutta e verdura",1000,"g",1.99,""],
-melanz:["Melanzane","Frutta e verdura",500,"g",1.29,""],peper:["Peperoni","Frutta e verdura",500,"g",1.49,""],
-pomod:["Pomodori","Frutta e verdura",500,"g",1.49,""],insal:["Insalata","Frutta e verdura",250,"g",.99,""],
-zucca:["Zucca","Frutta e verdura",1000,"g",1.79,""],limoni:["Limoni","Frutta e verdura",500,"g",1.29,""]};
+pasta:["Pasta","Dispensa","g","glutine"],riso:["Riso","Dispensa","g",""],
+farro:["Farro","Dispensa","g","glutine"],couscous:["Cous cous","Dispensa","g","glutine"],
+passata:["Passata di pomodoro","Dispensa","g",""],ceci:["Ceci in barattolo","Dispensa","g",""],
+fagioli:["Fagioli in barattolo","Dispensa","g",""],lenticchie:["Lenticchie secche","Dispensa","g",""],
+tonno:["Tonno (scatolette)","Dispensa","g","pesce"],olive:["Olive","Dispensa","g",""],
+pangr:["Pangrattato","Dispensa","g","glutine"],farina:["Farina","Dispensa","g","glutine"],
+pane:["Pane","Forno","g","glutine"],piadina:["Piadine","Forno","g","glutine"],
+sfoglia:["Pasta sfoglia","Banco frigo","g","glutine"],gnocchi:["Gnocchi","Banco frigo","g","glutine"],
+uova:["Uova","Banco frigo","pz","uova"],latte:["Latte","Banco frigo","ml","lattosio"],
+mozz:["Mozzarella","Banco frigo","g","lattosio"],grana:["Formaggio grattugiato","Banco frigo","g","lattosio"],
+ricotta:["Ricotta","Banco frigo","g","lattosio"],
+pollo:["Petto di pollo","Carne e pesce","g","carne"],cosce:["Cosce di pollo","Carne e pesce","g","carne"],
+macin:["Carne macinata","Carne e pesce","g","carne"],salsic:["Salsiccia","Carne e pesce","g","carne"],
+merluzzo:["Filetti di merluzzo surgelati","Surgelati","g","pesce"],
+piselli:["Piselli surgelati","Surgelati","g",""],spinaci:["Spinaci surgelati","Surgelati","g",""],
+patate:["Patate","Frutta e verdura","g",""],cipolle:["Cipolle","Frutta e verdura","g",""],
+carote:["Carote","Frutta e verdura","g",""],zucch:["Zucchine","Frutta e verdura","g",""],
+melanz:["Melanzane","Frutta e verdura","g",""],peper:["Peperoni","Frutta e verdura","g",""],
+pomod:["Pomodori","Frutta e verdura","g",""],insal:["Insalata","Frutta e verdura","g",""],
+zucca:["Zucca","Frutta e verdura","g",""],limoni:["Limoni","Frutta e verdura","g",""]};
+// Listino: {ingrediente:[[quantità confezione, prezzo €, prodotto], ...]}. Prezzi senza promozioni, letti il 25/12/2026.
+const DATE="25/12/2026";
+const SHOPS={conad:"Conad",pam:"Pam Panorama",ins:"in's"};
+const PRICES={
+conad:{pasta:[[500,.59,"Spaghetti o penne Conad"]],riso:[[1000,1.89,"Riso parboiled Conad"]],farro:[[400,1.69,"Farro perlato Conad"]],
+passata:[[500,.59,"Passata Conad"],[700,.85,"Passata Conad"]],ceci:[[360,.89,"Ceci Conad"],[1200,2.09,"Ceci Conad x3"]],
+fagioli:[[360,.89,"Borlotti Conad"],[1200,2.09,"Borlotti Conad x3"]],lenticchie:[[400,1.39,"Lenticchie Conad"]],
+tonno:[[280,3.15,"Tonno olio d'oliva Conad"]],farina:[[1000,.65,"Farina 00 Conad"]],pane:[[400,.85,"Pane bianco Conad"]],
+piadina:[[400,1.69,"Piadina a spicchi Conad"]],sfoglia:[[230,1.15,"Sfoglia Conad"]],gnocchi:[[500,.99,"Gnocchi di patate Conad"]],
+uova:[[6,1.79,"Uova medie Conad x6"],[10,2.79,"Uova medie Conad x10"]],latte:[[1000,.89,"Latte UHT Conad"]],
+mozz:[[125,1.09,"Mozzarella Conad"],[375,2.49,"3 mozzarelle Conad"]],grana:[[100,1.55,"Grattugiato Conad"]],
+ricotta:[[250,1.09,"Ricotta Conad"]],pollo:[[400,3.70,"Filetti di petto di pollo Conad"]],
+merluzzo:[[500,4.65,"Filetti di merluzzo Conad"]],piselli:[[1000,2.49,"Piselli surgelati Conad"]],spinaci:[[1000,2.49,"Spinaci surgelati Conad"]],
+insal:[[160,1.19,"Cuore di lattuga Conad"]]},
+pam:{pasta:[[500,.55,"Pasta di semola Pam"]],riso:[[1000,1.89,"Riso originario Pam"]],farro:[[400,1.59,"Farro perlato Pam"]],
+couscous:[[500,1.39,"Cous cous Pam"]],passata:[[400,.69,"Passata Pam"],[680,.85,"Passata Pam"]],
+ceci:[[400,.49,"Ceci lessati"],[1200,1.45,"Ceci x3"]],fagioli:[[400,.49,"Borlotti lessati"]],lenticchie:[[800,1.99,"Lenticchie Colfiorito"]],
+tonno:[[280,3.15,"Tonno olio d'oliva 2x140 g"]],olive:[[375,1.59,"Olive verdi snocciolate"]],
+pangr:[[250,.95,"Pan grattato Pam"],[500,1.79,"Pan grattato Pam"]],farina:[[1000,.59,"Farina 00"]],pane:[[400,.75,"Pane bauletto bianco"]],
+piadina:[[300,1.39,"Piadina classica Pam"]],sfoglia:[[230,.95,"Sfoglia Pam"]],gnocchi:[[500,.99,"Gnocchi di patate"]],
+uova:[[6,1.99,"Uova a terra x6"],[10,2.49,"Uova a terra x10"]],latte:[[1000,.79,"Latte UHT"]],mozz:[[125,.99,"Mozzarella"]],
+grana:[[50,1.19,"Grana grattugiato Pam"],[100,2.35,"Grana grattugiato Pam"]],ricotta:[[250,1.35,"Ricotta fresca"]],
+pollo:[[400,5.36,"Petto di pollo a fette"]],cosce:[[800,4.48,"Fusi di pollo"]],macin:[[350,3.81,"Macinato misto"]],
+salsic:[[600,4.99,"Salsiccia luganega"]],merluzzo:[[300,4.49,"Cuori di merluzzo"]],piselli:[[450,1.25,"Piselli surgelati Pam"]],
+spinaci:[[450,1.99,"Spinaci bio a cubetti"],[1000,2.19,"Spinaci a cubetti Pam"]],patate:[[800,.99,"Patate piccole"],[2000,2.58,"Patate Pam"]],
+cipolle:[[500,.99,"Cipolle dorate"]],carote:[[700,.99,"Carote"]],zucch:[[500,2.19,"Zucchine"]],melanz:[[740,2.21,"Melanzane (peso variabile)"]],
+peper:[[600,2.39,"Peperoni (peso variabile)"]],pomod:[[500,1.49,"Pomodoro ramato"]],insal:[[250,.99,"Insalata trocadero"]],
+zucca:[[400,2.29,"Zucca a medaglioni"]],limoni:[[500,1.69,"Limoni"]]}};
 // ricetta: [nome, emoji, minuti, cotture possibili, base, dosi per persona, passaggi]
 // cotture: f=fuochi o=forno a=friggitrice ad aria m=microonde -=senza cottura
 const R=[
@@ -96,8 +126,8 @@ const R=[
 ["Panzanella con ceci","🍞",15,"-","pane",{pane:100,pomod:140,ceci:80,olive:15},["Bagna leggermente il pane raffermo.","Taglia i pomodori.","Unisci ceci e olive, condisci."]]];
 const EQ={f:"Fuochi",o:"Forno",a:"Friggitrice ad aria",m:"Microonde"},AL={glutine:"Glutine",lattosio:"Lattosio",uova:"Uova",pesce:"Pesce"};
 const DAYS=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
-const KEY="menufurbo-v1";
-const fresh=()=>({step:0,people:3,days:[0,1,2,3,4,5,6],meals:["Pranzo","Cena"],budget:70,eq:["f","o"],avoid:[],plan:null,have:{},tab:"menu"});
+const KEY="menufurbo-v2";
+const fresh=()=>({step:0,shop:"conad",mine:{conad:{},pam:{},ins:{}},people:3,days:[0,1,2,3,4,5,6],meals:["Pranzo","Cena"],budget:70,eq:["f","o"],avoid:[],plan:null,have:{},tab:"menu"});
 let S=fresh();
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S={...S,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -106,15 +136,29 @@ const el=id=>document.getElementById(id);
 
 function allowed(){return R.map((r,i)=>i).filter(i=>{const r=R[i];
   if(r[3]!=="-"&&![...r[3]].some(c=>S.eq.includes(c)))return false;
-  return !Object.keys(r[5]).some(k=>I[k][5].split(" ").some(t=>t&&(S.avoid.includes(t)||(S.avoid.includes("vegetariano")&&(t==="carne"||t==="pesce")))))})}
+  return !Object.keys(r[5]).some(k=>I[k][3].split(" ").some(t=>t&&(S.avoid.includes(t)||(S.avoid.includes("vegetariano")&&(t==="carne"||t==="pesce")))))})}
 function need(plan){const n={};plan.forEach(i=>{for(const[k,q]of Object.entries(R[i][5]))n[k]=(n[k]||0)+q*S.people});return n}
-const packs=(k,q)=>Math.ceil(q/I[k][2]-1e-9);
-const cost=plan=>Object.entries(need(plan)).reduce((t,[k,q])=>t+packs(k,q)*I[k][4],0);
+// prezzo tuo > listino della catena > stima presa dall'altra catena
+function offers(k,shop){const m=S.mine[shop][k];if(m)return{src:"tuo",list:[[m[0],m[1],"Prezzo inserito da te"]]};
+  const own=PRICES[shop]&&PRICES[shop][k];if(own)return{src:"online",list:own};
+  return{src:"stima",list:PRICES.conad[k]&&shop!=="conad"?PRICES.conad[k]:PRICES.pam[k]}}
+// combinazione di confezioni intere più economica che copre il fabbisogno
+function buy(k,q,shop=S.shop){const o=offers(k,shop),L=o.list,need=Math.ceil(q-1e-9);
+  const best=(i,left)=>{const[size,price]=L[i];let out=null;
+    const max=Math.max(0,Math.ceil(left/size));
+    for(let n=i===L.length-1?max:0;n<=max;n++){const rest=i===L.length-1?{cost:0,got:0,packs:[]}:best(i+1,left-n*size);
+      const c=rest.cost+n*price,g=rest.got+n*size;
+      if(!out||c<out.cost-1e-9||(Math.abs(c-out.cost)<1e-9&&g>out.got))out={cost:c,got:g,packs:n?[[n,...L[i]],...rest.packs]:rest.packs}}
+    return out};
+  const b=best(0,need);return{...b,need,used:b.got?b.cost*need/b.got:0,src:o.src}}
+const basket=(plan,shop=S.shop)=>Object.entries(need(plan)).map(([k,q])=>({k,...buy(k,q,shop)}));
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const cost=plan=>sum(basket(plan),x=>x.cost);
 function penalty(plan){const c={},b={};let p=0;plan.forEach((r,j)=>{p+=(c[r]||0)*3;c[r]=(c[r]||0)+1;const base=R[r][4];b[base]=(b[base]||0)+1;
   if(j&&R[plan[j-1]][4]===base)p+=1.5});
   for(const k in b)p+=Math.max(0,b[k]-Math.ceil(plan.length/4))*1.2;
   // almeno qualche secondo di carne e pesce, se non esclusi
-  if(!S.avoid.includes("vegetariano"))for(const t of["carne","pesce"])if(!S.avoid.includes(t))p+=Math.max(0,Math.round(plan.length/7)-plan.filter(i=>Object.keys(R[i][5]).some(k=>I[k][5]===t)).length)*4;
+  if(!S.avoid.includes("vegetariano"))for(const t of["carne","pesce"])if(!S.avoid.includes(t))p+=Math.max(0,Math.round(plan.length/7)-plan.filter(i=>Object.keys(R[i][5]).some(k=>I[k][3]===t)).length)*4;
   return p}
 const score=p=>{const c=cost(p);return c*.15+penalty(p)+Math.max(0,c-S.budget)*20};
 // ricerca locale: parte da menu casuali e cambia un pasto alla volta finché migliora
@@ -128,7 +172,8 @@ function swap(j){const p=S.plan,cur=p[j];const c=allowed().filter(i=>i!==cur).ma
   if(c.length){p[j]=c[0][0];S.have={};save();render()}}
 
 const Q=[
-["Ciao! Per quante persone cucini?",()=>[1,2,3,4,5,6].map(v=>[v,v===S.people,()=>{S.people=v;next()}]),()=>S.people+(S.people>1?" persone":" persona")],
+["Ciao! Dove fai la spesa?",()=>Object.entries(SHOPS).map(([k,v])=>[v,k===S.shop,()=>{S.shop=k;next()}]),()=>SHOPS[S.shop],null,true],
+["Per quante persone cucini?",()=>[1,2,3,4,5,6].map(v=>[v,v===S.people,()=>{S.people=v;next()}]),()=>S.people+(S.people>1?" persone":" persona"),null,true],
 ["Quali giorni devo coprire?",()=>DAYS.map((d,i)=>[d.slice(0,3),S.days.includes(i),()=>toggle(S.days,i)]),()=>S.days.length+" giorni",()=>S.days.length],
 ["Quali pasti?",()=>["Pranzo","Cena"].map(m=>[m,S.meals.includes(m),()=>toggle(S.meals,m)]),()=>S.meals.join(" e "),()=>S.meals.length],
 ["Che budget hai per la spesa (in euro)?",null,()=>eur(S.budget)],
@@ -150,37 +195,60 @@ function chat(app){
     if(!q[1]){const f=add(c,"form","chips");const inp=add(f,"input");inp.type="number";inp.min=10;inp.max=999;inp.value=S.budget;inp.setAttribute("aria-label","Budget in euro");
       add(f,"button","pri","Avanti");f.onsubmit=e=>{e.preventDefault();const v=+inp.value;if(v>=10){S.budget=v;next()}}}
     else q[1]().forEach(([t,on,fn])=>c.append(chip(t,on,fn)));
-    if(q[1]&&i){const ok=!q[3]||q[3]();const b=chip(i===Q.length-1?"Crea il menu ✨":"Avanti",false,next);b.className="pri";b.disabled=!ok;add(app,"div","chips").append(b)}
+    if(q[1]&&!q[4]){const ok=!q[3]||q[3]();const b=chip(i===Q.length-1?"Crea il menu ✨":"Avanti",false,next);b.className="pri";b.disabled=!ok;add(app,"div","chips").append(b)}
     if(i){add(app,"div","chips").append(chip("← Indietro",false,()=>{S.step--;save();render()}))}}}
 function result(app){
   if(!S.plan){add(app,"div","card","Con queste scelte non ho ricette adatte. Premi Ricomincia e allarga i filtri.");return}
-  const tot=cost(S.plan),over=tot-S.budget,c=add(app,"div","card");
-  add(c,"div","mut","Spesa stimata, confezioni intere");add(c,"div","big",eur(tot));
+  const B=basket(S.plan),tot=sum(B,x=>x.cost),over=tot-S.budget,used=sum(B,x=>x.used),est=B.filter(x=>x.src==="stima"),c=add(app,"div","card");
+  add(c,"div","mut",`Alla cassa da ${SHOPS[S.shop]}, a confezioni intere`);add(c,"div","big",eur(tot));
   const bar=add(c,"div","bar");add(bar,"i").style.width=Math.min(100,tot/S.budget*100)+"%";
   add(c,"div",over>0?"warn":"",over>0?`Sfori di ${eur(over)} il budget di ${eur(S.budget)}: è il meglio che ho trovato.`:`Sotto budget di ${eur(-over)} su ${eur(S.budget)}`);
-  add(c,"div","mut",`${S.plan.length} pasti · ${eur(tot/S.plan.length/S.people)} a porzione · prezzi indicativi, non di un supermercato preciso. Olio, sale e aromi non inclusi.`);
+  add(c,"div","mut",`Questa settimana cucini ${eur(used)} di roba; ${eur(tot-used)} restano in dispensa. Olio, sale e aromi non inclusi.`);
+  if(est.length)add(c,"div","mut warn",`${eur(sum(est,x=>x.cost))} su ${eur(tot)} sono stime (${est.length} prodotti su ${B.length}): correggili nella lista con lo scontrino.`);
+  else add(c,"div","mut","Nessuna stima in questa spesa.");
   if(S.avoid.some(a=>a!=="vegetariano"))add(c,"div","mut warn","Allergie: controlla sempre le etichette dei prodotti che compri.");
+  const cmp=add(c,"div","chips");Object.entries(SHOPS).forEach(([k,v])=>{const b=basket(S.plan,k),n=b.filter(x=>x.src==="stima").length;
+    cmp.append(chip(n===b.length?`${v}: da compilare`:`${v} ${eur(sum(b,x=>x.cost))}${n?` (${n} stime)`:""}`,k===S.shop,()=>{S.shop=k;save();render()}))});
+  add(c,"div","mut",S.shop==="ins"?"in's non pubblica un listino: inserisci i prezzi dallo scontrino o dal volantino.":S.shop==="pam"?`Listino Pam a Casa (zona Spinea, VE) del ${DATE}: nel tuo negozio può cambiare.`:`Listino spesaonline.conad.it del ${DATE}, senza negozio scelto: nel tuo può cambiare.`);
   if(S.tab==="menu"){let j=0;S.days.forEach(d=>{const card=add(app,"div","card");add(card,"b","",DAYS[d]);
       S.meals.slice().sort().reverse().forEach(m=>{const k=j++,r=R[S.plan[k]],row=add(card,"div","meal");add(row,"span","e",r[1]);
-        const o=add(row,"button","open");add(o,"div","",r[0]);add(o,"div","mut",`${m} · ${r[2]} min`);o.onclick=()=>recipe(S.plan[k]);
+        const o=add(row,"button","open");add(o,"div","",r[0]);const one=Object.entries(r[5]).map(([x,q])=>buy(x,q*S.people));add(o,"div","mut",`${m} · ${r[2]} min · ingredienti per ${eur(sum(one,x=>x.used))}, da comprare ${eur(sum(one,x=>x.cost))}`);o.onclick=()=>recipe(S.plan[k]);
         const s=chip("🔄",false,()=>swap(k));s.setAttribute("aria-label","Cambia ricetta");row.append(s)})})
     const g=add(app,"div","chips");g.append(chip("Rigenera tutto il menu",false,()=>{S.plan=generate();S.have={};save();render()}))}
   else list(app);
   const nav=add(app,"nav");[["menu","📅 Menu"],["spesa","🛒 Lista spesa"]].forEach(([k,t])=>nav.append(chip(t,S.tab===k,()=>{S.tab=k;save();render()})))}
-function rows(){const by={};for(const[k,q]of Object.entries(need(S.plan))){const[n,d,size,u,p]=I[k],num=packs(k,q);
-    (by[d]=by[d]||[]).push({k,name:n,num,price:num*p,info:`${num} × ${size} ${u} (ne usi ${Math.ceil(q)} ${u})`})}return by}
+const qty=(n,u)=>u==="g"&&n>=1000?`${String(n/1000).replace(".",",")} kg`:`${n} ${u}`;
+const TAG={online:"",stima:"stima",tuo:"prezzo tuo"};
+function rows(){const by={};for(const x of basket(S.plan)){const[n,d,u]=I[x.k];
+    (by[d]=by[d]||[]).push({...x,name:n,unit:u,num:x.packs.map(p=>`${p[0]} × ${qty(p[1],u)}`).join(" + ")})}return by}
 function list(app){const by=rows();
-  const left=Object.values(by).flat().filter(x=>!S.have[x.k]).reduce((t,x)=>t+x.price,0);
+  const left=sum(Object.values(by).flat().filter(x=>!S.have[x.k]),x=>x.cost);
   add(app,"div","mut",`Spunta ciò che hai già o hai messo nel carrello. Restano ${eur(left)}.`);
   for(const d in by){const card=add(app,"div","card");add(card,"b","",d);
-    by[d].forEach(x=>{const l=add(card,"label","it"),cb=add(l,"input");cb.type="checkbox";cb.checked=!!S.have[x.k];cb.onchange=()=>{S.have[x.k]=cb.checked;save();const y=scrollY;render();scrollTo(0,y)};
-      const s=add(l,"span");add(s,"div","",x.name);add(s,"div","mut",x.info);add(l,"b","",eur(x.price))})}
+    by[d].forEach(x=>{const row=add(card,"div","meal"),l=add(row,"label","it"),cb=add(l,"input");cb.type="checkbox";cb.checked=!!S.have[x.k];cb.onchange=()=>{S.have[x.k]=cb.checked;save();redraw()};
+      const s=add(l,"span");add(s,"div","",`${x.name}: ${x.num}`);add(s,"div","mut",x.packs.map(p=>p[3]).filter((v,i,a)=>a.indexOf(v)===i).join(", "));
+      add(s,"div","mut",`usi ${qty(x.need,x.unit)}, avanzano ${qty(x.got-x.need,x.unit)}`);if(TAG[x.src])add(s,"div","mut warn",TAG[x.src]);
+      const b=chip(eur(x.cost)+" ✏️",false,()=>editPrice(x.k));b.setAttribute("aria-label",`Cambia il prezzo di ${x.name}`);row.append(b)})}
   add(app,"div","chips").append(chip("📋 Copia la lista",false,async e=>{const b=e.currentTarget;
-    const txt=Object.entries(by).map(([d,a])=>{const v=a.filter(x=>!S.have[x.k]);return v.length?d.toUpperCase()+"\n"+v.map(x=>`- ${x.name} x${x.num}`).join("\n"):""}).filter(Boolean).join("\n\n");
+    const txt=SHOPS[S.shop].toUpperCase()+"\n\n"+Object.entries(by).map(([d,a])=>{const v=a.filter(x=>!S.have[x.k]);return v.length?d.toUpperCase()+"\n"+v.map(x=>`- ${x.name}: ${x.num}`).join("\n"):""}).filter(Boolean).join("\n\n");
     try{await navigator.clipboard.writeText(txt);b.textContent="Copiata ✓"}catch(err){const t=add(app,"textarea");t.value=txt;t.select();b.textContent="Seleziona e copia qui sotto"}}))}
+function redraw(){const y=scrollY;render();scrollTo(0,y)}
+function editPrice(k){const d=el("dlg"),[name,,u]=I[k],cur=offers(k,S.shop);d.textContent="";
+  add(d,"h2","",name);add(d,"div","mut",`Prezzo di una confezione da ${SHOPS[S.shop]}, come sullo scontrino.`);
+  const f=add(d,"form");
+  const field=(label,val,step)=>{const l=add(f,"label","it");add(l,"span","",label);const i=add(l,"input");i.type="number";i.required=true;i.min=step;i.step=step;i.value=val;return i};
+  const size=field(`Quantità (${u})`,cur.list[0][0],1),price=field("Prezzo (€)",cur.list[0][1].toFixed(2),.01);
+  const c=add(f,"div","chips");add(c,"button","pri","Salva");
+  if(S.mine[S.shop][k])c.append(Object.assign(chip("Togli il mio prezzo",false,()=>{delete S.mine[S.shop][k];save();d.close();redraw()}),{type:"button"}));
+  c.append(Object.assign(chip("Annulla",false,()=>d.close()),{type:"button"}));
+  f.onsubmit=e=>{e.preventDefault();const q=+size.value,p=+price.value;if(q>0&&p>0){S.mine[S.shop][k]=[q,p];save();d.close();redraw()}};
+  d.showModal()}
 function recipe(i){const r=R[i],d=el("dlg");d.textContent="";
   add(d,"h2","",`${r[1]} ${r[0]}`);add(d,"div","mut",`${r[2]} minuti · dosi per ${S.people} · ${[...r[3]].filter(c=>S.eq.includes(c)).map(c=>EQ[c]).join(" o ")||"senza cottura"}`);
-  const u=add(d,"ul");for(const[k,q]of Object.entries(r[5]))add(u,"li","",`${I[k][0]}: ${Math.ceil(q*S.people)} ${I[k][3]}`);
+  const one=Object.entries(r[5]).map(([k,q])=>({k,...buy(k,q*S.people)})),pay=sum(one,x=>x.cost),used=sum(one,x=>x.used);
+  const box=add(d,"div","card");add(box,"div","",`Se compri tutto solo per questo piatto spendi ${eur(pay)} da ${SHOPS[S.shop]}.`);
+  add(box,"div","mut",`Ne consumi ${eur(used)}; ${eur(pay-used)} di avanzi restano per altri pasti.${one.some(x=>x.src==="stima")?" Include prezzi stimati.":""}`);
+  const u=add(d,"ul");for(const x of one){const[n,,un]=I[x.k];add(u,"li","",`${n}: usi ${qty(x.need,un)}, compri ${x.packs.map(p=>`${p[0]} × ${qty(p[1],un)}`).join(" + ")} (${eur(x.cost)}${x.src==="stima"?", stima":""})`)}
   const o=add(d,"ol");r[6].forEach(t=>add(o,"li","",t));
   d.append(chip("Chiudi",false,()=>d.close()));d.showModal()}
 render();
