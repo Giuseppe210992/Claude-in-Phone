@@ -17,7 +17,7 @@ Usare i prezzi del proprio supermercato (Conad, in's, Pam Panorama). Il costo di
 - FR-2 Ogni riga mostra confezioni, prodotto, quantità usata e avanzo.
 - FR-3 Ogni prezzo ha un'origine: online, tuo, stima.
 - FR-4 Il riepilogo dice quanto del totale è stimato.
-- FR-5 Le promozioni a scadenza non entrano nei prezzi di base.
+- FR-5 Le promozioni a scadenza non entrano nei prezzi di base: stanno nei volantini, con date, e scadono da sole.
 - FR-6 La dispensa (quantità in casa) si sottrae dalla spesa e resta anche ricominciando.
 
 ## Limiti noti

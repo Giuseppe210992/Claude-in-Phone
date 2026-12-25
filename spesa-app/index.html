@@ -130,6 +130,23 @@ const DAYS=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Do
 const KEY="menufurbo-v2";
 // quantità in casa, contate con prudenza dalle foto della dispensa: si correggono nell'app
 const HOME={pasta:2000,riso:500,farina:1000,passata:700,ceci:380,fagioli:380,tonno:240,latte:1000};
+// volantini: valgono solo tra le due date, poi spariscono da soli
+const FLYERS={
+conad:{from:"2026-12-10",to:"2026-12-31",items:{pasta:[[500,.49,"Barilla, con Carta Insieme"]],latte:[[1000,.75,"Latte Granarolo, con Carta Insieme"]],
+  tonno:[[210,1.99,"Tonno Mare Aperto 3x70 g"]],uova:[[10,2.39,"10 uova medie"]],grana:[[100,1.49,"Grattugiato Biraghi"]],
+  macin:[[300,2.98,"Macinato misto"]],pollo:[[300,3.89,"Petto a fette, 12,95 €/kg (vaschetta da circa 300 g)"]],
+  patate:[[1500,2.29,"Patata della Sila, rete"]],pomod:[[500,1.98,"Pomodoro ciliegino"]],insal:[[200,.99,"Cuore di iceberg"]]}},
+pam:{from:"2026-12-17",to:"2026-12-31",items:{riso:[[1000,1.69,"Riso Gallo per risotti"]],tonno:[[210,2.39,"Tonno Nostromo 3x70 g"],[840,7.99,"Tonno Pam 12x70 g"]],
+  grana:[[100,1.99,"Parmigiano grattugiato Pam"]],piadina:[[330,.89,"Gran Piada Roberto, con app Pam"],[600,2.39,"Piadina romagnola"]],
+  spinaci:[[1000,1.99,"Spinaci in foglia Pam"]],merluzzo:[[300,3.99,"Cuori di merluzzo Ocean 47, con app Pam"]],
+  patate:[[1250,1.89,"Patate buccia gialla, rete"]],salsic:[[600,4.49,"Salsiccia Valserena, sconto in cassa"]]}},
+ins:{from:"2026-12-16",to:"2026-12-27",items:{pasta:[[500,.79,"Pasta trafilata al bronzo"]],sfoglia:[[265,.89,"Sfoglia rettangolare"]],
+  merluzzo:[[1000,7.49,"Filetti di merluzzo surgelati"]],olive:[[340,2.29,"Olive verdi denocciolate (peso sgocciolato)"]],
+  insal:[[200,.99,"Insalata mista"]],limoni:[[750,1.69,"Limoni di Siracusa IGP"]],mozz:[[200,1.59,"Mozzarella fior di latte"]],
+  gnocchi:[[500,1.89,"Gnocchetti tricolore"]]}}};
+const dm=d=>d.slice(8)+"/"+d.slice(5,7);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const flyer=shop=>{const f=FLYERS[shop],t=today();return f&&t>=f.from&&t<=f.to?f:null};
 const fresh=()=>({step:0,shop:"conad",mine:{conad:{},pam:{},ins:{}},home:{...HOME},people:3,days:[0,1,2,3,4,5,6],meals:["Pranzo","Cena"],budget:70,eq:["f","o"],avoid:[],plan:null,have:{},tab:"menu"});
 let S=fresh();
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S={...S,...s}}catch(e){}
@@ -143,7 +160,9 @@ function allowed(){return R.map((r,i)=>i).filter(i=>{const r=R[i];
 function need(plan){const n={};plan.forEach(i=>{for(const[k,q]of Object.entries(R[i][5]))n[k]=(n[k]||0)+q*S.people});return n}
 // prezzo tuo > listino della catena > stima presa dall'altra catena
 function offers(k,shop){const m=S.mine[shop][k];if(m)return{src:"tuo",list:[[m[0],m[1],"Prezzo inserito da te"]]};
-  const own=PRICES[shop]&&PRICES[shop][k];if(own)return{src:"online",list:own};
+  const own=PRICES[shop]&&PRICES[shop][k],f=flyer(shop),v=f&&f.items[k]?f.items[k].map(x=>[...x,f.to]):[];
+  if(own)return{src:"online",list:[...own,...v]};
+  if(v.length)return{src:"volantino",list:v};
   return{src:"stima",list:PRICES.conad[k]&&shop!=="conad"?PRICES.conad[k]:PRICES.pam[k]}}
 // combinazione di confezioni intere più economica che copre il fabbisogno
 function buy(k,q,shop=S.shop){const o=offers(k,shop),L=o.list,need=Math.ceil(q-1e-9);
@@ -153,7 +172,8 @@ function buy(k,q,shop=S.shop){const o=offers(k,shop),L=o.list,need=Math.ceil(q-1
       const c=rest.cost+n*price,g=rest.got+n*size;
       if(!out||c<out.cost-1e-9||(Math.abs(c-out.cost)<1e-9&&g>out.got))out={cost:c,got:g,packs:n?[[n,...L[i]],...rest.packs]:rest.packs}}
     return out};
-  const b=best(0,need);return{...b,need,used:b.got?b.cost*need/b.got:0,src:o.src}}
+  const b=best(0,need);return{...b,need,used:b.got?b.cost*need/b.got:0,
+    until:(b.packs.find(p=>p[4])||[])[4],src:b.packs.some(p=>p[4])?"volantino":o.src}}
 // quello che è già in casa non si ricompra
 const basket=(plan,shop=S.shop)=>Object.entries(need(plan)).filter(([k,q])=>q>(S.home[k]||0)+1e-9).map(([k,q])=>({k,fromHome:S.home[k]||0,...buy(k,q-(S.home[k]||0),shop)}));
 const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
@@ -214,8 +234,10 @@ function result(app){
   if(inCasa.length)add(c,"div","mut",`Uso la dispensa per: ${inCasa.map(k=>I[k][0].toLowerCase()).join(", ")}.`);
   if(S.avoid.some(a=>a!=="vegetariano"))add(c,"div","mut warn","Allergie: controlla sempre le etichette dei prodotti che compri.");
   const cmp=add(c,"div","chips");Object.entries(SHOPS).forEach(([k,v])=>{const b=basket(S.plan,k),n=b.filter(x=>x.src==="stima").length;
-    cmp.append(chip(n===b.length?`${v}: da compilare`:`${v} ${eur(sum(b,x=>x.cost))}${n?` (${n} stime)`:""}`,k===S.shop,()=>{S.shop=k;save();render()}))});
-  add(c,"div","mut",S.shop==="ins"?"in's non pubblica un listino: inserisci i prezzi dallo scontrino o dal volantino.":S.shop==="pam"?`Listino Pam a Casa (zona Spinea, VE) del ${DATE}: nel tuo negozio può cambiare.`:`Listino spesaonline.conad.it del ${DATE}, senza negozio scelto: nel tuo può cambiare. La lattuga viene dal tuo scontrino.`);
+    cmp.append(chip(n===b.length&&b.length?`${v}: da compilare`:`${v} ${eur(sum(b,x=>x.cost))}${n?` (${n} stime)`:""}`,k===S.shop,()=>{S.shop=k;save();render()}))});
+  const fl=flyer(S.shop),nv=B.filter(x=>x.src==="volantino").length;
+  if(fl)add(c,"div","mut",`Volantino valido fino al ${dm(fl.to)}: ${nv} prodotti di questa spesa in offerta.`);
+  add(c,"div","mut",S.shop==="ins"?"in's non pubblica un listino: fuori dal volantino inserisci i prezzi dallo scontrino.":S.shop==="pam"?`Listino Pam a Casa (zona Spinea, VE) del ${DATE}: nel tuo negozio può cambiare.`:`Listino spesaonline.conad.it del ${DATE}, senza negozio scelto: nel tuo può cambiare.`);
   c.hidden=S.tab==="casa";
   if(S.tab==="menu"){let j=0;S.days.forEach(d=>{const card=add(app,"div","card");add(card,"b","",DAYS[d]);
       S.meals.slice().sort().reverse().forEach(m=>{const k=j++,r=R[S.plan[k]],row=add(card,"div","meal");add(row,"span","e",r[1]);
@@ -226,7 +248,7 @@ function result(app){
   else pantry(app);
   const nav=add(app,"nav");[["menu","📅 Menu"],["spesa","🛒 Spesa"],["casa","🏠 Dispensa"]].forEach(([k,t])=>nav.append(chip(t,S.tab===k,()=>{S.tab=k;save();render()})))}
 const qty=(n,u)=>u==="g"&&n>=1000?`${String(n/1000).replace(".",",")} kg`:`${n} ${u}`;
-const TAG={online:"",stima:"stima",tuo:"prezzo tuo"};
+const TAG={online:"",stima:"stima",tuo:"prezzo tuo",volantino:"volantino"};
 function rows(){const by={};for(const x of basket(S.plan)){const[n,d,u]=I[x.k];
     (by[d]=by[d]||[]).push({...x,name:n,unit:u,num:x.packs.map(p=>`${p[0]} × ${qty(p[1],u)}`).join(" + ")})}return by}
 function list(app){const by=rows();
@@ -235,7 +257,7 @@ function list(app){const by=rows();
   for(const d in by){const card=add(app,"div","card");add(card,"b","",d);
     by[d].forEach(x=>{const row=add(card,"div","meal"),l=add(row,"label","it"),cb=add(l,"input");cb.type="checkbox";cb.checked=!!S.have[x.k];cb.onchange=()=>{S.have[x.k]=cb.checked;save();redraw()};
       const s=add(l,"span");add(s,"div","",`${x.name}: ${x.num}`);add(s,"div","mut",x.packs.map(p=>p[3]).filter((v,i,a)=>a.indexOf(v)===i).join(", "));
-      add(s,"div","mut",`te ne servono ${qty(x.need,x.unit)}${x.fromHome?` oltre a ${qty(x.fromHome,x.unit)} in casa`:""}, avanzano ${qty(x.got-x.need,x.unit)}`);if(TAG[x.src])add(s,"div","mut warn",TAG[x.src]);
+      add(s,"div","mut",`te ne servono ${qty(x.need,x.unit)}${x.fromHome?` oltre a ${qty(x.fromHome,x.unit)} in casa`:""}, avanzano ${qty(x.got-x.need,x.unit)}`);if(TAG[x.src])add(s,"div",x.src==="stima"?"mut warn":"mut",x.src==="volantino"?`volantino fino al ${dm(x.until)}`:TAG[x.src]);
       const b=chip(eur(x.cost)+" ✏️",false,()=>editPrice(x.k));b.setAttribute("aria-label",`Cambia il prezzo di ${x.name}`);row.append(b)})}
   add(app,"div","chips").append(chip("📋 Copia la lista",false,async e=>{const b=e.currentTarget;
     const txt=SHOPS[S.shop].toUpperCase()+"\n\n"+Object.entries(by).map(([d,a])=>{const v=a.filter(x=>!S.have[x.k]);return v.length?d.toUpperCase()+"\n"+v.map(x=>`- ${x.name}: ${x.num}`).join("\n"):""}).filter(Boolean).join("\n\n");
