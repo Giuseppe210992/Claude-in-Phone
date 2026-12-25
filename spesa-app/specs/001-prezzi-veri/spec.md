@@ -20,6 +20,7 @@ Usare i prezzi del proprio supermercato (Conad, in's, Pam Panorama). Il costo di
 - FR-5 Le promozioni a scadenza non entrano nei prezzi di base.
 
 ## Limiti noti
+- Gli scontrini non riportano il peso: un prezzo entra nel listino solo se la quantità è certa.
 - Conad: prezzi del sito senza negozio scelto; molti freschi senza prezzo (stima con prezzo Pam).
 - Pam: prezzi di Pam a Casa, zona 30038 (Spinea, VE).
 - in's: pubblica solo i volantini, nessun listino: tutto è stima finché l'utente non inserisce i prezzi.

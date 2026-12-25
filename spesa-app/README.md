@@ -4,6 +4,7 @@ Menu della settimana e lista della spesa a **confezioni intere**, con i prezzi d
 
 ## Prezzi (letti il 25/12/2026, senza promozioni)
 - **Conad**: spesaonline.conad.it senza negozio scelto. Dove il sito non mostra il prezzo (soprattutto freschi) si usa quello di Pam, segnato "stima".
+- **Scontrini**: dove c'è anche il peso, il prezzo dello scontrino Conad sostituisce quello del sito (per ora la lattuga).
 - **Pam**: Pam a Casa, zona 30038 (Spinea, VE).
 - **in's**: pubblica solo i volantini. Tutto è stima finché non si inseriscono i prezzi dallo scontrino.
 

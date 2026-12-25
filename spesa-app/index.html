@@ -75,7 +75,7 @@ uova:[[6,1.79,"Uova medie Conad x6"],[10,2.79,"Uova medie Conad x10"]],latte:[[1
 mozz:[[125,1.09,"Mozzarella Conad"],[375,2.49,"3 mozzarelle Conad"]],grana:[[100,1.55,"Grattugiato Conad"]],
 ricotta:[[250,1.09,"Ricotta Conad"]],pollo:[[400,3.70,"Filetti di petto di pollo Conad"]],
 merluzzo:[[500,4.65,"Filetti di merluzzo Conad"]],piselli:[[1000,2.49,"Piselli surgelati Conad"]],spinaci:[[1000,2.49,"Spinaci surgelati Conad"]],
-insal:[[160,1.19,"Cuore di lattuga Conad"]]},
+insal:[[90,.99,"Lattughino Conad, dal tuo scontrino del 07/10/2026"]]},
 pam:{pasta:[[500,.55,"Pasta di semola Pam"]],riso:[[1000,1.89,"Riso originario Pam"]],farro:[[400,1.59,"Farro perlato Pam"]],
 couscous:[[500,1.39,"Cous cous Pam"]],passata:[[400,.69,"Passata Pam"],[680,.85,"Passata Pam"]],
 ceci:[[400,.49,"Ceci lessati"],[1200,1.45,"Ceci x3"]],fagioli:[[400,.49,"Borlotti lessati"]],lenticchie:[[800,1.99,"Lenticchie Colfiorito"]],
@@ -209,7 +209,7 @@ function result(app){
   if(S.avoid.some(a=>a!=="vegetariano"))add(c,"div","mut warn","Allergie: controlla sempre le etichette dei prodotti che compri.");
   const cmp=add(c,"div","chips");Object.entries(SHOPS).forEach(([k,v])=>{const b=basket(S.plan,k),n=b.filter(x=>x.src==="stima").length;
     cmp.append(chip(n===b.length?`${v}: da compilare`:`${v} ${eur(sum(b,x=>x.cost))}${n?` (${n} stime)`:""}`,k===S.shop,()=>{S.shop=k;save();render()}))});
-  add(c,"div","mut",S.shop==="ins"?"in's non pubblica un listino: inserisci i prezzi dallo scontrino o dal volantino.":S.shop==="pam"?`Listino Pam a Casa (zona Spinea, VE) del ${DATE}: nel tuo negozio può cambiare.`:`Listino spesaonline.conad.it del ${DATE}, senza negozio scelto: nel tuo può cambiare.`);
+  add(c,"div","mut",S.shop==="ins"?"in's non pubblica un listino: inserisci i prezzi dallo scontrino o dal volantino.":S.shop==="pam"?`Listino Pam a Casa (zona Spinea, VE) del ${DATE}: nel tuo negozio può cambiare.`:`Listino spesaonline.conad.it del ${DATE}, senza negozio scelto: nel tuo può cambiare. La lattuga viene dal tuo scontrino.`);
   if(S.tab==="menu"){let j=0;S.days.forEach(d=>{const card=add(app,"div","card");add(card,"b","",DAYS[d]);
       S.meals.slice().sort().reverse().forEach(m=>{const k=j++,r=R[S.plan[k]],row=add(card,"div","meal");add(row,"span","e",r[1]);
         const o=add(row,"button","open");add(o,"div","",r[0]);const one=Object.entries(r[5]).map(([x,q])=>buy(x,q*S.people));add(o,"div","mut",`${m} · ${r[2]} min · ingredienti per ${eur(sum(one,x=>x.used))}, da comprare ${eur(sum(one,x=>x.cost))}`);o.onclick=()=>recipe(S.plan[k]);
