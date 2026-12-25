@@ -18,6 +18,7 @@ Usare i prezzi del proprio supermercato (Conad, in's, Pam Panorama). Il costo di
 - FR-3 Ogni prezzo ha un'origine: online, tuo, stima.
 - FR-4 Il riepilogo dice quanto del totale è stimato.
 - FR-5 Le promozioni a scadenza non entrano nei prezzi di base.
+- FR-6 La dispensa (quantità in casa) si sottrae dalla spesa e resta anche ricominciando.
 
 ## Limiti noti
 - Gli scontrini non riportano il peso: un prezzo entra nel listino solo se la quantità è certa.

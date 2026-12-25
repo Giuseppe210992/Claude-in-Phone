@@ -10,6 +10,9 @@ Menu della settimana e lista della spesa a **confezioni intere**, con i prezzi d
 
 I prezzi nel proprio negozio possono essere diversi: ogni riga si corregge dalla lista della spesa.
 
+## Dispensa
+La scheda 🏠 tiene le quantità in casa: non finiscono nella spesa e il menu cerca di usarle. Si aggiornano a mano.
+
 ## Altri limiti
 32 ricette, nessuna intelligenza artificiale. Le esclusioni per allergie si basano sugli ingredienti generici e non sostituiscono la lettura delle etichette.
 

@@ -25,7 +25,8 @@ input[type=number]{font:inherit;width:110px;padding:9px 12px;border-radius:999px
 .meal>button.open{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;border-radius:0}
 .meal .e{font-size:1.6rem}
 .meal label.it{flex:1;min-width:0;border:0}.meal label.it+button{flex:none;padding:6px 10px}
-dialog input[type=number]{width:120px}
+dialog input[type=number],.card input[type=number]{width:96px}
+nav button{padding:9px 12px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:10px;padding:12px;background:var(--bg);border-top:1px solid var(--line)}
 label.it{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 label.it input{width:20px;height:20px;accent-color:var(--acc);flex:none}
@@ -127,7 +128,9 @@ const R=[
 const EQ={f:"Fuochi",o:"Forno",a:"Friggitrice ad aria",m:"Microonde"},AL={glutine:"Glutine",lattosio:"Lattosio",uova:"Uova",pesce:"Pesce"};
 const DAYS=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
 const KEY="menufurbo-v2";
-const fresh=()=>({step:0,shop:"conad",mine:{conad:{},pam:{},ins:{}},people:3,days:[0,1,2,3,4,5,6],meals:["Pranzo","Cena"],budget:70,eq:["f","o"],avoid:[],plan:null,have:{},tab:"menu"});
+// quantità in casa, contate con prudenza dalle foto della dispensa: si correggono nell'app
+const HOME={pasta:2000,riso:500,farina:1000,passata:700,ceci:380,fagioli:380,tonno:240,latte:1000};
+const fresh=()=>({step:0,shop:"conad",mine:{conad:{},pam:{},ins:{}},home:{...HOME},people:3,days:[0,1,2,3,4,5,6],meals:["Pranzo","Cena"],budget:70,eq:["f","o"],avoid:[],plan:null,have:{},tab:"menu"});
 let S=fresh();
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S={...S,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -151,7 +154,8 @@ function buy(k,q,shop=S.shop){const o=offers(k,shop),L=o.list,need=Math.ceil(q-1
       if(!out||c<out.cost-1e-9||(Math.abs(c-out.cost)<1e-9&&g>out.got))out={cost:c,got:g,packs:n?[[n,...L[i]],...rest.packs]:rest.packs}}
     return out};
   const b=best(0,need);return{...b,need,used:b.got?b.cost*need/b.got:0,src:o.src}}
-const basket=(plan,shop=S.shop)=>Object.entries(need(plan)).map(([k,q])=>({k,...buy(k,q,shop)}));
+// quello che è già in casa non si ricompra
+const basket=(plan,shop=S.shop)=>Object.entries(need(plan)).filter(([k,q])=>q>(S.home[k]||0)+1e-9).map(([k,q])=>({k,fromHome:S.home[k]||0,...buy(k,q-(S.home[k]||0),shop)}));
 const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
 const cost=plan=>sum(basket(plan),x=>x.cost);
 function penalty(plan){const c={},b={};let p=0;plan.forEach((r,j)=>{p+=(c[r]||0)*3;c[r]=(c[r]||0)+1;const base=R[r][4];b[base]=(b[base]||0)+1;
@@ -186,7 +190,7 @@ function add(parent,tag,cls,text){const e=document.createElement(tag);if(cls)e.c
 
 function render(){const app=el("app");app.textContent="";
   const h=add(app,"h1");add(h,"span","","🧺 Menu Furbo");
-  if(S.step)h.append(chip("Ricomincia",false,()=>{S=fresh();save();render()}));
+  if(S.step)h.append(chip("Ricomincia",false,()=>{S={...fresh(),mine:S.mine,home:S.home,shop:S.shop};save();render()}));
   S.step<Q.length?chat(app):result(app);
   scrollTo(0,S.step<Q.length?document.body.scrollHeight:0)}
 function chat(app){
@@ -206,17 +210,21 @@ function result(app){
   add(c,"div","mut",`Questa settimana cucini ${eur(used)} di roba; ${eur(tot-used)} restano in dispensa. Olio, sale e aromi non inclusi.`);
   if(est.length)add(c,"div","mut warn",`${eur(sum(est,x=>x.cost))} su ${eur(tot)} sono stime (${est.length} prodotti su ${B.length}): correggili nella lista con lo scontrino.`);
   else add(c,"div","mut","Nessuna stima in questa spesa.");
+  const inCasa=Object.keys(need(S.plan)).filter(k=>S.home[k]>0);
+  if(inCasa.length)add(c,"div","mut",`Uso la dispensa per: ${inCasa.map(k=>I[k][0].toLowerCase()).join(", ")}.`);
   if(S.avoid.some(a=>a!=="vegetariano"))add(c,"div","mut warn","Allergie: controlla sempre le etichette dei prodotti che compri.");
   const cmp=add(c,"div","chips");Object.entries(SHOPS).forEach(([k,v])=>{const b=basket(S.plan,k),n=b.filter(x=>x.src==="stima").length;
     cmp.append(chip(n===b.length?`${v}: da compilare`:`${v} ${eur(sum(b,x=>x.cost))}${n?` (${n} stime)`:""}`,k===S.shop,()=>{S.shop=k;save();render()}))});
   add(c,"div","mut",S.shop==="ins"?"in's non pubblica un listino: inserisci i prezzi dallo scontrino o dal volantino.":S.shop==="pam"?`Listino Pam a Casa (zona Spinea, VE) del ${DATE}: nel tuo negozio può cambiare.`:`Listino spesaonline.conad.it del ${DATE}, senza negozio scelto: nel tuo può cambiare. La lattuga viene dal tuo scontrino.`);
+  c.hidden=S.tab==="casa";
   if(S.tab==="menu"){let j=0;S.days.forEach(d=>{const card=add(app,"div","card");add(card,"b","",DAYS[d]);
       S.meals.slice().sort().reverse().forEach(m=>{const k=j++,r=R[S.plan[k]],row=add(card,"div","meal");add(row,"span","e",r[1]);
         const o=add(row,"button","open");add(o,"div","",r[0]);const one=Object.entries(r[5]).map(([x,q])=>buy(x,q*S.people));add(o,"div","mut",`${m} · ${r[2]} min · ingredienti per ${eur(sum(one,x=>x.used))}, da comprare ${eur(sum(one,x=>x.cost))}`);o.onclick=()=>recipe(S.plan[k]);
         const s=chip("🔄",false,()=>swap(k));s.setAttribute("aria-label","Cambia ricetta");row.append(s)})})
     const g=add(app,"div","chips");g.append(chip("Rigenera tutto il menu",false,()=>{S.plan=generate();S.have={};save();render()}))}
-  else list(app);
-  const nav=add(app,"nav");[["menu","📅 Menu"],["spesa","🛒 Lista spesa"]].forEach(([k,t])=>nav.append(chip(t,S.tab===k,()=>{S.tab=k;save();render()})))}
+  else if(S.tab==="spesa")list(app);
+  else pantry(app);
+  const nav=add(app,"nav");[["menu","📅 Menu"],["spesa","🛒 Spesa"],["casa","🏠 Dispensa"]].forEach(([k,t])=>nav.append(chip(t,S.tab===k,()=>{S.tab=k;save();render()})))}
 const qty=(n,u)=>u==="g"&&n>=1000?`${String(n/1000).replace(".",",")} kg`:`${n} ${u}`;
 const TAG={online:"",stima:"stima",tuo:"prezzo tuo"};
 function rows(){const by={};for(const x of basket(S.plan)){const[n,d,u]=I[x.k];
@@ -227,11 +235,18 @@ function list(app){const by=rows();
   for(const d in by){const card=add(app,"div","card");add(card,"b","",d);
     by[d].forEach(x=>{const row=add(card,"div","meal"),l=add(row,"label","it"),cb=add(l,"input");cb.type="checkbox";cb.checked=!!S.have[x.k];cb.onchange=()=>{S.have[x.k]=cb.checked;save();redraw()};
       const s=add(l,"span");add(s,"div","",`${x.name}: ${x.num}`);add(s,"div","mut",x.packs.map(p=>p[3]).filter((v,i,a)=>a.indexOf(v)===i).join(", "));
-      add(s,"div","mut",`usi ${qty(x.need,x.unit)}, avanzano ${qty(x.got-x.need,x.unit)}`);if(TAG[x.src])add(s,"div","mut warn",TAG[x.src]);
+      add(s,"div","mut",`te ne servono ${qty(x.need,x.unit)}${x.fromHome?` oltre a ${qty(x.fromHome,x.unit)} in casa`:""}, avanzano ${qty(x.got-x.need,x.unit)}`);if(TAG[x.src])add(s,"div","mut warn",TAG[x.src]);
       const b=chip(eur(x.cost)+" ✏️",false,()=>editPrice(x.k));b.setAttribute("aria-label",`Cambia il prezzo di ${x.name}`);row.append(b)})}
   add(app,"div","chips").append(chip("📋 Copia la lista",false,async e=>{const b=e.currentTarget;
     const txt=SHOPS[S.shop].toUpperCase()+"\n\n"+Object.entries(by).map(([d,a])=>{const v=a.filter(x=>!S.have[x.k]);return v.length?d.toUpperCase()+"\n"+v.map(x=>`- ${x.name}: ${x.num}`).join("\n"):""}).filter(Boolean).join("\n\n");
     try{await navigator.clipboard.writeText(txt);b.textContent="Copiata ✓"}catch(err){const t=add(app,"textarea");t.value=txt;t.select();b.textContent="Seleziona e copia qui sotto"}}))}
+function pantry(app){
+  add(app,"div","mut","Quanto hai in casa. Non finisce nella spesa e il menu cerca di usarlo. Dopo le modifiche premi \"Rigenera tutto il menu\"; dopo aver cucinato, aggiorna le quantità.");
+  const card=add(app,"div","card");
+  Object.entries(I).sort((a,b)=>(S.home[b[0]]>0)-(S.home[a[0]]>0)).forEach(([k,[name,,u]])=>{const l=add(card,"label","it");add(l,"span","",`${name} (${u})`);
+    const i=add(l,"input");i.type="number";i.min=0;i.inputMode="numeric";i.placeholder="0";i.value=S.home[k]||"";
+    i.onchange=()=>{const v=+i.value;if(v>0)S.home[k]=v;else delete S.home[k];save()}});
+  add(app,"div","chips").append(chip("Svuota la dispensa",false,()=>{if(confirm("Azzerare tutte le quantità in casa?")){S.home={};save();redraw()}}))}
 function redraw(){const y=scrollY;render();scrollTo(0,y)}
 function editPrice(k){const d=el("dlg"),[name,,u]=I[k],cur=offers(k,S.shop);d.textContent="";
   add(d,"h2","",name);add(d,"div","mut",`Prezzo di una confezione da ${SHOPS[S.shop]}, come sullo scontrino.`);
