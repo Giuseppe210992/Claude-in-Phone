@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu Furbo</title>
+<meta name="claude:search" content="Menu Furbo è un pianificatore di pasti settimanale in italiano. Rispondi a poche domande in chat (persone, giorni, budget, cucina, allergie) e ottieni menu, ricette e lista della spesa con prezzi stimati. Meal planner.">
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1d2a22;--mut:#6b776e;--acc:#1f7a4d;--on:#fff;--line:#e3e0d6;--warn:#b4541a}
+@media (prefers-color-scheme:dark){:root{--bg:#121613;--card:#1c221e;--ink:#eaf0eb;--mut:#98a69c;--acc:#4cc184;--on:#08150d;--line:#2e3731;--warn:#f0a066}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:12px 14px 96px}
+h1{font-size:1.2rem;margin:4px 0 12px;display:flex;justify-content:space-between;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px}
+button.pri,button.sel{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+input[type=number]{font:inherit;width:110px;padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.msg{max-width:85%;padding:10px 14px;border-radius:18px;margin:8px 0;background:var(--card);border:1px solid var(--line)}
+.me{margin-left:auto;background:var(--acc);color:var(--on);border:0;width:fit-content}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.big{font-size:1.9rem;font-weight:700}.mut{color:var(--mut);font-size:.85rem}.warn{color:var(--warn)}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--acc)}
+.meal{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.meal>button.open{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;border-radius:0}
+.meal .e{font-size:1.6rem}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:10px;padding:12px;background:var(--bg);border-top:1px solid var(--line)}
+label.it{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+label.it input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+label.it span{flex:1}label.it input:checked+span{text-decoration:line-through;color:var(--mut)}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);width:min(520px,94vw);max-height:85vh;padding:18px}
+dialog::backdrop{background:#0008}
+textarea{width:100%;height:140px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+// ingrediente: [nome, reparto, quantità confezione, unità, prezzo stimato €, etichette]
+const I={
+pasta:["Pasta","Dispensa",500,"g",.79,"glutine"],riso:["Riso","Dispensa",1000,"g",1.89,""],
+farro:["Farro","Dispensa",500,"g",1.29,"glutine"],couscous:["Cous cous","Dispensa",500,"g",1.19,"glutine"],
+passata:["Passata di pomodoro","Dispensa",700,"g",.89,""],ceci:["Ceci in barattolo","Dispensa",400,"g",.69,""],
+fagioli:["Fagioli in barattolo","Dispensa",400,"g",.65,""],lenticchie:["Lenticchie secche","Dispensa",500,"g",1.39,""],
+tonno:["Tonno (scatolette)","Dispensa",240,"g",2.49,"pesce"],olive:["Olive","Dispensa",150,"g",.99,""],
+pangr:["Pangrattato","Dispensa",400,"g",.79,"glutine"],farina:["Farina","Dispensa",1000,"g",.69,"glutine"],
+pane:["Pane","Forno",500,"g",1.39,"glutine"],piadina:["Piadine","Forno",360,"g",1.19,"glutine"],
+sfoglia:["Pasta sfoglia","Banco frigo",230,"g",.99,"glutine"],gnocchi:["Gnocchi","Banco frigo",500,"g",.99,"glutine"],
+uova:["Uova","Banco frigo",6,"pz",1.59,"uova"],latte:["Latte","Banco frigo",1000,"ml",1.09,"lattosio"],
+mozz:["Mozzarella","Banco frigo",375,"g",2.29,"lattosio"],grana:["Formaggio grattugiato","Banco frigo",100,"g",1.29,"lattosio"],
+ricotta:["Ricotta","Banco frigo",250,"g",.99,"lattosio"],
+pollo:["Petto di pollo","Carne e pesce",500,"g",4.49,"carne"],cosce:["Cosce di pollo","Carne e pesce",1000,"g",3.99,"carne"],
+macin:["Carne macinata","Carne e pesce",500,"g",3.99,"carne"],salsic:["Salsiccia","Carne e pesce",400,"g",2.99,"carne"],
+merluzzo:["Filetti di merluzzo surgelati","Surgelati",400,"g",3.49,"pesce"],
+piselli:["Piselli surgelati","Surgelati",450,"g",1.19,""],spinaci:["Spinaci surgelati","Surgelati",450,"g",1.19,""],
+patate:["Patate","Frutta e verdura",2000,"g",2.29,""],cipolle:["Cipolle","Frutta e verdura",1000,"g",1.19,""],
+carote:["Carote","Frutta e verdura",1000,"g",.99,""],zucch:["Zucchine","Frutta e verdura",1000,"g",1.99,""],
+melanz:["Melanzane","Frutta e verdura",500,"g",1.29,""],peper:["Peperoni","Frutta e verdura",500,"g",1.49,""],
+pomod:["Pomodori","Frutta e verdura",500,"g",1.49,""],insal:["Insalata","Frutta e verdura",250,"g",.99,""],
+zucca:["Zucca","Frutta e verdura",1000,"g",1.79,""],limoni:["Limoni","Frutta e verdura",500,"g",1.29,""]};
+// ricetta: [nome, emoji, minuti, cotture possibili, base, dosi per persona, passaggi]
+// cotture: f=fuochi o=forno a=friggitrice ad aria m=microonde -=senza cottura
+const R=[
+["Pasta al pomodoro","🍝",20,"f","pasta",{pasta:90,passata:120,cipolle:25,grana:10},["Soffriggi la cipolla tritata con un filo d'olio.","Unisci la passata e cuoci 12 minuti.","Lessa la pasta, scolala e condiscila con sugo e formaggio."]],
+["Pasta e ceci","🥣",30,"f","pasta",{pasta:60,ceci:100,passata:40,carote:30,cipolle:25},["Soffriggi carota e cipolla.","Aggiungi ceci, passata e acqua: cuoci 10 minuti.","Butta la pasta nella pentola e porta a cottura."]],
+["Pasta e fagioli","🫘",30,"f","pasta",{pasta:60,fagioli:110,passata:40,cipolle:25,carote:25},["Soffriggi cipolla e carota.","Aggiungi fagioli, passata e acqua.","Cuoci la pasta direttamente nella zuppa."]],
+["Pasta con zucchine","🥒",25,"f","pasta",{pasta:90,zucch:150,grana:10,cipolle:20},["Rosola cipolla e zucchine a rondelle.","Lessa la pasta.","Salta tutto con acqua di cottura e formaggio."]],
+["Pasta tonno e olive","🐟",20,"f","pasta",{pasta:90,tonno:40,passata:100,olive:15},["Scalda passata e olive.","Aggiungi il tonno sgocciolato.","Condisci la pasta lessata."]],
+["Pasta alla salsiccia","🌭",30,"f","pasta",{pasta:90,salsic:70,passata:100,cipolle:25},["Rosola cipolla e salsiccia sbriciolata.","Unisci la passata e cuoci 15 minuti.","Condisci la pasta."]],
+["Pasta alla zucca","🎃",35,"f","pasta",{pasta:90,zucca:150,cipolle:25,grana:10},["Cuoci la zucca a cubetti con la cipolla e poca acqua.","Schiacciala in crema.","Manteca con la pasta e il formaggio."]],
+["Risotto ai piselli","🍚",30,"f","riso",{riso:85,piselli:90,cipolle:25,grana:12},["Soffriggi la cipolla e tosta il riso.","Aggiungi piselli e acqua calda poco a poco.","Manteca con il formaggio."]],
+["Risotto alla zucca","🎃",35,"f","riso",{riso:85,zucca:160,cipolle:25,grana:12},["Soffriggi cipolla e zucca a dadini.","Tosta il riso e bagna poco a poco.","Manteca con il formaggio."]],
+["Riso, tonno e pomodori","🥗",25,"f","riso",{riso:85,tonno:45,pomod:100,olive:15},["Lessa il riso e raffreddalo.","Taglia i pomodori.","Mescola tutto con olio e olive."]],
+["Insalata di farro e ceci","🥗",35,"f","farro",{farro:70,ceci:90,pomod:100,zucch:60},["Lessa il farro.","Salta le zucchine a dadini.","Unisci ceci e pomodori e condisci."]],
+["Cous cous di verdure","🫑",20,"fm","couscous",{couscous:75,zucch:80,peper:70,carote:40,ceci:60},["Copri il cous cous con pari volume di acqua bollente, 5 minuti.","Cuoci le verdure a dadini.","Unisci con i ceci e un filo d'olio."]],
+["Zuppa di lenticchie","🥘",45,"f","legumi",{lenticchie:70,carote:40,cipolle:30,passata:60,pane:60},["Soffriggi carota e cipolla.","Aggiungi lenticchie, passata e acqua: 35 minuti.","Servi con pane tostato."]],
+["Gnocchi alla sorrentina","🧀",25,"fo","gnocchi",{gnocchi:180,passata:120,mozz:45,grana:8},["Lessa gli gnocchi e condiscili col sugo.","Metti in teglia con la mozzarella.","Gratina 10 minuti."]],
+["Tortilla di patate","🥔",35,"fa","patate",{patate:180,uova:1.3,cipolle:40},["Cuoci patate e cipolla a fettine finché morbide.","Mescolale con le uova sbattute.","Cuoci in padella (o stampo in friggitrice, 180° per 15 minuti)."]],
+["Frittata di spinaci","🍳",20,"fa","uova",{uova:1.7,spinaci:90,grana:10,pane:60},["Scongela e strizza gli spinaci.","Mescola con uova e formaggio.","Cuoci e servi con pane."]],
+["Uova al sugo","🍅",20,"f","uova",{uova:2,passata:130,cipolle:30,pane:80},["Fai il sugo con cipolla e passata.","Rompi le uova nel sugo, coperchio 6 minuti.","Servi con pane."]],
+["Patate ripiene al microonde","🥔",20,"ma","patate",{patate:300,ricotta:60,spinaci:60},["Bucherella le patate e cuocile al microonde 10 minuti.","Svuotale e mescola la polpa con ricotta e spinaci.","Riempi e scalda 3 minuti."]],
+["Pollo e patate","🍗",50,"oa","carne",{cosce:250,patate:220,cipolle:30},["Condisci pollo e patate con olio e aromi.","Forno 200° per 45 minuti (friggitrice: 190° per 35).","Gira a metà cottura."]],
+["Cotolette leggere e insalata","🍗",30,"oa","carne",{pollo:130,pangr:25,uova:.4,insal:50},["Passa il pollo in uovo e pangrattato.","Cuoci in forno o friggitrice a 190° per 15-20 minuti.","Servi con insalata."]],
+["Pollo al limone","🍋",25,"f","carne",{pollo:130,limoni:50,farina:10,pane:60,insal:40},["Infarina le fettine e rosolale.","Sfuma con succo di limone.","Servi con pane e insalata."]],
+["Polpette al sugo","🧆",40,"f","carne",{macin:110,pangr:20,uova:.3,passata:120,pane:60},["Impasta carne, pangrattato e uovo.","Forma le polpette e rosolale.","Cuoci nel sugo 20 minuti."]],
+["Salsiccia e peperoni","🫑",30,"fo","carne",{salsic:110,peper:150,cipolle:40,pane:80},["Rosola la salsiccia.","Aggiungi peperoni e cipolla a strisce.","Cuoci 20 minuti e servi con pane."]],
+["Burger e patatine","🍔",30,"oaf","carne",{macin:120,patate:200,insal:30},["Taglia le patate a bastoncini e cuocile a 200°.","Forma i burger e cuocili 10 minuti.","Servi con insalata."]],
+["Merluzzo gratinato","🐠",25,"oa","pesce",{merluzzo:150,pangr:20,pomod:80,pane:50},["Metti il merluzzo in teglia con i pomodori.","Copri con pangrattato e olio.","Cuoci a 190° per 18 minuti."]],
+["Merluzzo e patate al sugo","🐟",35,"f","pesce",{merluzzo:140,patate:180,passata:90,olive:15},["Cuoci le patate a cubetti nel sugo 15 minuti.","Adagia il merluzzo e le olive.","Copri e cuoci 10 minuti."]],
+["Piadina mozzarella e pomodoro","🫓",12,"fm","pane",{piadina:120,mozz:60,pomod:80,insal:30},["Farcisci la piadina.","Scalda in padella o al microonde.","Servi calda."]],
+["Torta salata ricotta e spinaci","🥧",40,"oa","sfoglia",{sfoglia:70,ricotta:80,spinaci:90,uova:.4,grana:8},["Mescola ricotta, spinaci, uovo e formaggio.","Stendi la sfoglia e farcisci.","Cuoci a 190° per 25-30 minuti."]],
+["Parmigiana veloce","🍆",45,"oa","verdure",{melanz:200,passata:120,mozz:60,grana:10,pane:60},["Griglia le melanzane a fette.","Alterna con sugo e mozzarella.","Cuoci a 190° per 20 minuti."]],
+["Vellutata di carote e patate","🥕",35,"fm","verdure",{carote:150,patate:120,cipolle:30,pane:70,grana:8},["Cuoci le verdure a pezzi in acqua salata.","Frulla.","Servi con crostini e formaggio."]],
+["Panzanella con ceci","🍞",15,"-","pane",{pane:100,pomod:140,ceci:80,olive:15},["Bagna leggermente il pane raffermo.","Taglia i pomodori.","Unisci ceci e olive, condisci."]]];
+const EQ={f:"Fuochi",o:"Forno",a:"Friggitrice ad aria",m:"Microonde"},AL={glutine:"Glutine",lattosio:"Lattosio",uova:"Uova",pesce:"Pesce"};
+const DAYS=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
+const KEY="menufurbo-v1";
+const fresh=()=>({step:0,people:3,days:[0,1,2,3,4,5,6],meals:["Pranzo","Cena"],budget:70,eq:["f","o"],avoid:[],plan:null,have:{},tab:"menu"});
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const eur=n=>"€ "+n.toFixed(2).replace(".",",");
+const el=id=>document.getElementById(id);
+
+function allowed(){return R.map((r,i)=>i).filter(i=>{const r=R[i];
+  if(r[3]!=="-"&&![...r[3]].some(c=>S.eq.includes(c)))return false;
+  return !Object.keys(r[5]).some(k=>I[k][5].split(" ").some(t=>t&&(S.avoid.includes(t)||(S.avoid.includes("vegetariano")&&(t==="carne"||t==="pesce")))))})}
+function need(plan){const n={};plan.forEach(i=>{for(const[k,q]of Object.entries(R[i][5]))n[k]=(n[k]||0)+q*S.people});return n}
+const packs=(k,q)=>Math.ceil(q/I[k][2]-1e-9);
+const cost=plan=>Object.entries(need(plan)).reduce((t,[k,q])=>t+packs(k,q)*I[k][4],0);
+function penalty(plan){const c={},b={};let p=0;plan.forEach((r,j)=>{p+=(c[r]||0)*3;c[r]=(c[r]||0)+1;const base=R[r][4];b[base]=(b[base]||0)+1;
+  if(j&&R[plan[j-1]][4]===base)p+=1.5});
+  for(const k in b)p+=Math.max(0,b[k]-Math.ceil(plan.length/4))*1.2;
+  // almeno qualche secondo di carne e pesce, se non esclusi
+  if(!S.avoid.includes("vegetariano"))for(const t of["carne","pesce"])if(!S.avoid.includes(t))p+=Math.max(0,Math.round(plan.length/7)-plan.filter(i=>Object.keys(R[i][5]).some(k=>I[k][5]===t)).length)*4;
+  return p}
+const score=p=>{const c=cost(p);return c*.15+penalty(p)+Math.max(0,c-S.budget)*20};
+// ricerca locale: parte da menu casuali e cambia un pasto alla volta finché migliora
+function generate(){const pool=allowed(),n=S.days.length*S.meals.length;if(!pool.length||!n)return null;
+  let best=null,bs=1e9;const rnd=()=>pool[Math.random()*pool.length|0];
+  for(let t=0;t<6;t++){const p=Array.from({length:n},rnd);let s=score(p);
+    for(let k=0;k<1500;k++){const j=Math.random()*n|0,old=p[j];p[j]=rnd();const x=score(p);if(x<=s)s=x;else p[j]=old}
+    if(s<bs){bs=s;best=p.slice()}}
+  return best}
+function swap(j){const p=S.plan,cur=p[j];const c=allowed().filter(i=>i!==cur).map(i=>{const q=p.slice();q[j]=i;return[i,score(q)+Math.random()*4]}).sort((a,b)=>a[1]-b[1]);
+  if(c.length){p[j]=c[0][0];S.have={};save();render()}}
+
+const Q=[
+["Ciao! Per quante persone cucini?",()=>[1,2,3,4,5,6].map(v=>[v,v===S.people,()=>{S.people=v;next()}]),()=>S.people+(S.people>1?" persone":" persona")],
+["Quali giorni devo coprire?",()=>DAYS.map((d,i)=>[d.slice(0,3),S.days.includes(i),()=>toggle(S.days,i)]),()=>S.days.length+" giorni",()=>S.days.length],
+["Quali pasti?",()=>["Pranzo","Cena"].map(m=>[m,S.meals.includes(m),()=>toggle(S.meals,m)]),()=>S.meals.join(" e "),()=>S.meals.length],
+["Che budget hai per la spesa (in euro)?",null,()=>eur(S.budget)],
+["Con cosa cucini?",()=>Object.entries(EQ).map(([k,v])=>[v,S.eq.includes(k),()=>toggle(S.eq,k)]),()=>S.eq.map(k=>EQ[k]).join(", ")||"Solo piatti freddi"],
+["Allergie o cose da evitare?",()=>[...Object.entries(AL),["vegetariano","Vegetariano"]].map(([k,v])=>[v,S.avoid.includes(k),()=>toggle(S.avoid,k)]),()=>S.avoid.length?"Senza: "+S.avoid.map(k=>AL[k]||"carne e pesce (vegetariano)").join(", "):"Nessuna"]];
+function toggle(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);a.sort();save();render()}
+function next(){S.step++;if(S.step>=Q.length){S.plan=generate();S.have={};S.tab="menu"}save();render()}
+function chip(t,on,fn){const b=document.createElement("button");b.textContent=t;if(on)b.className="sel";b.setAttribute("aria-pressed",!!on);b.onclick=fn;return b}
+function add(parent,tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;parent.append(e);return e}
+
+function render(){const app=el("app");app.textContent="";
+  const h=add(app,"h1");add(h,"span","","🧺 Menu Furbo");
+  if(S.step)h.append(chip("Ricomincia",false,()=>{S=fresh();save();render()}));
+  S.step<Q.length?chat(app):result(app);
+  scrollTo(0,S.step<Q.length?document.body.scrollHeight:0)}
+function chat(app){
+  for(let i=0;i<=S.step;i++){const q=Q[i];add(app,"div","msg",q[0]);if(i<S.step){add(app,"div","msg me",q[2]());continue}
+    const c=add(app,"div","chips");
+    if(!q[1]){const f=add(c,"form","chips");const inp=add(f,"input");inp.type="number";inp.min=10;inp.max=999;inp.value=S.budget;inp.setAttribute("aria-label","Budget in euro");
+      add(f,"button","pri","Avanti");f.onsubmit=e=>{e.preventDefault();const v=+inp.value;if(v>=10){S.budget=v;next()}}}
+    else q[1]().forEach(([t,on,fn])=>c.append(chip(t,on,fn)));
+    if(q[1]&&i){const ok=!q[3]||q[3]();const b=chip(i===Q.length-1?"Crea il menu ✨":"Avanti",false,next);b.className="pri";b.disabled=!ok;add(app,"div","chips").append(b)}
+    if(i){add(app,"div","chips").append(chip("← Indietro",false,()=>{S.step--;save();render()}))}}}
+function result(app){
+  if(!S.plan){add(app,"div","card","Con queste scelte non ho ricette adatte. Premi Ricomincia e allarga i filtri.");return}
+  const tot=cost(S.plan),over=tot-S.budget,c=add(app,"div","card");
+  add(c,"div","mut","Spesa stimata, confezioni intere");add(c,"div","big",eur(tot));
+  const bar=add(c,"div","bar");add(bar,"i").style.width=Math.min(100,tot/S.budget*100)+"%";
+  add(c,"div",over>0?"warn":"",over>0?`Sfori di ${eur(over)} il budget di ${eur(S.budget)}: è il meglio che ho trovato.`:`Sotto budget di ${eur(-over)} su ${eur(S.budget)}`);
+  add(c,"div","mut",`${S.plan.length} pasti · ${eur(tot/S.plan.length/S.people)} a porzione · prezzi indicativi, non di un supermercato preciso. Olio, sale e aromi non inclusi.`);
+  if(S.avoid.some(a=>a!=="vegetariano"))add(c,"div","mut warn","Allergie: controlla sempre le etichette dei prodotti che compri.");
+  if(S.tab==="menu"){let j=0;S.days.forEach(d=>{const card=add(app,"div","card");add(card,"b","",DAYS[d]);
+      S.meals.slice().sort().reverse().forEach(m=>{const k=j++,r=R[S.plan[k]],row=add(card,"div","meal");add(row,"span","e",r[1]);
+        const o=add(row,"button","open");add(o,"div","",r[0]);add(o,"div","mut",`${m} · ${r[2]} min`);o.onclick=()=>recipe(S.plan[k]);
+        const s=chip("🔄",false,()=>swap(k));s.setAttribute("aria-label","Cambia ricetta");row.append(s)})})
+    const g=add(app,"div","chips");g.append(chip("Rigenera tutto il menu",false,()=>{S.plan=generate();S.have={};save();render()}))}
+  else list(app);
+  const nav=add(app,"nav");[["menu","📅 Menu"],["spesa","🛒 Lista spesa"]].forEach(([k,t])=>nav.append(chip(t,S.tab===k,()=>{S.tab=k;save();render()})))}
+function rows(){const by={};for(const[k,q]of Object.entries(need(S.plan))){const[n,d,size,u,p]=I[k],num=packs(k,q);
+    (by[d]=by[d]||[]).push({k,name:n,num,price:num*p,info:`${num} × ${size} ${u} (ne usi ${Math.ceil(q)} ${u})`})}return by}
+function list(app){const by=rows();
+  const left=Object.values(by).flat().filter(x=>!S.have[x.k]).reduce((t,x)=>t+x.price,0);
+  add(app,"div","mut",`Spunta ciò che hai già o hai messo nel carrello. Restano ${eur(left)}.`);
+  for(const d in by){const card=add(app,"div","card");add(card,"b","",d);
+    by[d].forEach(x=>{const l=add(card,"label","it"),cb=add(l,"input");cb.type="checkbox";cb.checked=!!S.have[x.k];cb.onchange=()=>{S.have[x.k]=cb.checked;save();const y=scrollY;render();scrollTo(0,y)};
+      const s=add(l,"span");add(s,"div","",x.name);add(s,"div","mut",x.info);add(l,"b","",eur(x.price))})}
+  add(app,"div","chips").append(chip("📋 Copia la lista",false,async e=>{const b=e.currentTarget;
+    const txt=Object.entries(by).map(([d,a])=>{const v=a.filter(x=>!S.have[x.k]);return v.length?d.toUpperCase()+"\n"+v.map(x=>`- ${x.name} x${x.num}`).join("\n"):""}).filter(Boolean).join("\n\n");
+    try{await navigator.clipboard.writeText(txt);b.textContent="Copiata ✓"}catch(err){const t=add(app,"textarea");t.value=txt;t.select();b.textContent="Seleziona e copia qui sotto"}}))}
+function recipe(i){const r=R[i],d=el("dlg");d.textContent="";
+  add(d,"h2","",`${r[1]} ${r[0]}`);add(d,"div","mut",`${r[2]} minuti · dosi per ${S.people} · ${[...r[3]].filter(c=>S.eq.includes(c)).map(c=>EQ[c]).join(" o ")||"senza cottura"}`);
+  const u=add(d,"ul");for(const[k,q]of Object.entries(r[5]))add(u,"li","",`${I[k][0]}: ${Math.ceil(q*S.people)} ${I[k][3]}`);
+  const o=add(d,"ol");r[6].forEach(t=>add(o,"li","",t));
+  d.append(chip("Chiudi",false,()=>d.close()));d.showModal()}
+render();
+</script>
+</body>
+</html>
