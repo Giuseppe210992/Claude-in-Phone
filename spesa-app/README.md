@@ -32,3 +32,8 @@ Specifiche (Spec Kit): `specs/001-prezzi-veri/`.
 - Firma: con il segreto `KEYSTORE_B64` (password e alias `menufurbo`) gli aggiornamenti si installano sopra. Senza, la firma cambia a ogni build e per aggiornare bisogna disinstallare.
 - Prezzi e volantini: l'app scarica `data/prezzi.json` da questo ramo. Dopo aver cambiato i dati in `index.html`: `node tools/esporta-prezzi.js`, alzando `DATE`.
 - La lettura da foto c'è solo nella versione dentro Claude.
+
+## Più negozi e porzioni
+
+- Con più negozi, ogni prodotto va dove costa meno con un prezzo vero; le stime non decidono. Si può fissare il negozio di un prodotto.
+- Pasta: 80 g a persona consigliati (porzione standard CREA), modificabili in totale; nelle zuppe la metà.
