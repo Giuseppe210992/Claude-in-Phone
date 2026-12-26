@@ -7,6 +7,7 @@
 - [x] T005 Ricetta con spesa reale del piatto
 - [x] T006 Modifica dei prezzi e confronto tra catene
 - [x] T007 Prova nel browser
+- [x] T012 Qualsiasi prodotto in dispensa, con tipo; codici già confermati ricordati
 - [x] T011 APK: codice a barre, prezzi da internet, build su GitHub Actions
 - [x] T010 Spesa settimanale, scadenze, dispensa vuota e da foto
 - [x] T009 Volantini Conad City, Pam e in's con scadenza

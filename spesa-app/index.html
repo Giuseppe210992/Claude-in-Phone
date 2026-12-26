@@ -26,6 +26,7 @@ input[type=number]{font:inherit;width:110px;padding:9px 12px;border-radius:999px
 .meal .e{font-size:1.6rem}
 .meal label.it{flex:1;min-width:0;border:0}.meal label.it+button{flex:none;padding:6px 10px}
 dialog input[type=number],.card input[type=number]{width:96px}
+dialog input[type=text],dialog select{max-width:60%;min-width:0}
 nav button{padding:9px 12px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:10px;padding:12px;background:var(--bg);border-top:1px solid var(--line)}
 label.it{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
@@ -154,7 +155,7 @@ const dm=d=>d.slice(8)+"/"+d.slice(5,7);
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const ZONES=["Abruzzo","Basilicata","Calabria","Campania","Emilia-Romagna","Friuli-Venezia Giulia","Lazio","Liguria","Lombardia","Marche","Molise","Piemonte","Puglia","Sardegna","Sicilia","Toscana","Trentino-Alto Adige","Umbria","Valle d'Aosta","Veneto"];
 const flyer=shop=>{const f=FLYERS[shop],t=today();return f&&f.zones.includes(S.zone)&&t>=f.from&&t<=f.to?f:null};
-const fresh=()=>({step:0,shop:"conad",zone:"Lazio",mine:{conad:{},pam:{},ins:{}},home:{},v:3,shopDay:5,freezer:true,people:3,days:[0,1,2,3,4,5,6],meals:["Pranzo","Cena"],budget:70,eq:["f","o"],avoid:[],plan:null,have:{},tab:"menu"});
+const fresh=()=>({step:0,shop:"conad",zone:"Lazio",mine:{conad:{},pam:{},ins:{}},home:{},extra:[],codes:{},v:3,shopDay:5,freezer:true,people:3,days:[0,1,2,3,4,5,6],meals:["Pranzo","Cena"],budget:70,eq:["f","o"],avoid:[],plan:null,have:{},tab:"menu"});
 let S=fresh();
 let replan=false;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){if(s.v!==3){replan=!!s.plan;s.step=s.plan?99:0;s.v=3}S={...S,...s}}}catch(e){}
@@ -234,7 +235,7 @@ const Q=[
 ["Con cosa cucini?",()=>Object.entries(EQ).map(([k,v])=>[v,S.eq.includes(k),()=>toggle(S.eq,k)]),()=>S.eq.map(k=>EQ[k]).join(", ")||"Solo piatti freddi"],
 ["Allergie o cose da evitare?",()=>[...Object.entries(AL),["vegetariano","Vegetariano"]].map(([k,v])=>[v,S.avoid.includes(k),()=>toggle(S.avoid,k)]),()=>S.avoid.length?"Senza: "+S.avoid.map(k=>AL[k]||"carne e pesce (vegetariano)").join(", "):"Nessuna"],
 ["Hai il congelatore?",()=>[["Sì",S.freezer,()=>{S.freezer=true;next()}],["No",!S.freezer,()=>{S.freezer=false;next()}]],()=>S.freezer?"Sì":"No",null,true],
-["Cosa hai già in casa? Scrivi le quantità; lascia vuoto quello che non hai.","casa",()=>{const n=Object.keys(S.home).length;return n?`${n} prodotti in casa`:"Niente in casa"}]];
+["Cosa hai già in casa? Scrivi le quantità; lascia vuoto quello che non hai.","casa",()=>{const n=Object.keys(S.home).length+S.extra.length;return n?`${n} prodotti in casa`:"Niente in casa"}]];
 function toggle(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);a.sort();save();render()}
 function next(){S.step++;if(S.step>=Q.length){S.plan=generate();S.have={};S.tab="menu"}save();render()}
 function chip(t,on,fn){const b=document.createElement("button");b.textContent=t;if(on)b.className="sel";b.setAttribute("aria-pressed",!!on);b.onclick=fn;return b}
@@ -242,7 +243,7 @@ function add(parent,tag,cls,text){const e=document.createElement(tag);if(cls)e.c
 
 function render(){const app=el("app");app.textContent="";
   const h=add(app,"h1");add(h,"span","","🧺 Menu Furbo");
-  if(S.step)h.append(chip("Ricomincia",false,()=>{S={...fresh(),mine:S.mine,home:S.home,shop:S.shop,zone:S.zone,shopDay:S.shopDay,freezer:S.freezer};save();render()}));
+  if(S.step)h.append(chip("Ricomincia",false,()=>{S={...fresh(),mine:S.mine,home:S.home,shop:S.shop,zone:S.zone,shopDay:S.shopDay,freezer:S.freezer,extra:S.extra,codes:S.codes};save();render()}));
   S.step<Q.length?chat(app):result(app);
   scrollTo(0,S.step<Q.length?document.body.scrollHeight:0)}
 function chat(app){
@@ -307,7 +308,7 @@ function list(app){const by=rows();
 function pantry(app){
   add(app,"div","mut","Quanto hai in casa. Non finisce nella spesa e il menu cerca di usarlo. Dopo le modifiche premi \"Rigenera tutto il menu\"; dopo aver cucinato, aggiorna le quantità.");
   pantryCard(app);
-  add(app,"div","chips").append(chip("Svuota la dispensa",false,()=>{if(confirm("Azzerare tutte le quantità in casa?")){S.home={};save();redraw()}}))}
+  add(app,"div","chips").append(chip("Svuota la dispensa",false,()=>{if(confirm("Azzerare tutte le quantità in casa?")){S.home={};S.extra=[];save();redraw()}}))}
 // foto -> dispensa: la legge Claude, sull'account di chi usa l'app; si conferma prima di salvare
 const sampler=window.claude?window.claude.use("sample").catch(()=>null):Promise.resolve(null);
 function photoBox(box){if(window.Android)scanButton(box);sampler.then(async sample=>{if(!sample)return;const lim=await sample.limits().catch(()=>null);if(!lim||!lim.images)return;
@@ -330,18 +331,33 @@ function guess(p){const nome=(p.product_name_it||p.product_name||"").toLowerCase
   return hit(nome)||[...(p.categories_tags||[])].reverse().map(c=>hit(c.replace(/^..:/,"").replace(/-/g," "))).find(Boolean)||""}
 function scanButton(box){const b=chip("▮▯ Codice a barre",false,()=>window.Android.scan());b.className="pri";box.append(b)}
 window.onBarcode=async code=>{if(!code)return;let p=null,offline=false;
-  try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name_it,product_name,brands,product_quantity,categories_tags`);
+  if(!Object.hasOwn(S.codes,code))try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name_it,product_name,brands,product_quantity,categories_tags`);
     const j=await r.json();if(j&&j.status===1)p=j.product}catch(e){offline=true}
-  confirmCode(p,offline)};
-function confirmCode(p,offline){const d=el("dlg");if(d.open)d.close();d.textContent="";
-  add(d,"h2","",p?String(p.product_name_it||p.product_name||"Prodotto senza nome"):"Prodotto non trovato");
+  confirmCode(p,offline,code)};
+// qualsiasi prodotto entra in dispensa: se le ricette non lo usano resta in "Altro in casa"
+const CATS=[["Condimenti e spezie",/\bsale\b|\bsalts?\b|\bolio\b|\boils?\b|aceto|vinegar|spezie|spices|pepe|origano|dado|brodo|sugo|pesto|sauces?|maionese|ketchup|condiment/],
+["Colazione e dolci",/biscott|biscuit|cereal|fette biscottate|marmellata|confettura|miele|cioccolat|chocolate|zucchero|sugar|caff|coffee|\bt[eè]\b|\bteas?\b|cacao|merend|snack|sweet/],
+["Bevande",/acqua|water|succo|juice|bibita|beverage|drink|vino|wine|birra|beer|bevanda/],
+["Latticini e freschi",/yogurt|burro|butter|panna|cream|formaggi|cheese|dairies|salum|prosciutto/],
+["Scatolame e secchi",/conserv|canned|legum|crackers?|grissini|lievito|yeast|amido|semola/]];
+function category(p){const t=((p&&(p.product_name_it||p.product_name))||p&&p.name||"")+" "+((p&&p.categories_tags)||[]).join(" ").replace(/-/g," ");
+  return(CATS.find(([,r])=>r.test(t.toLowerCase()))||["Altro"])[0]}
+function addExtra(name,cat){const x=S.extra.find(e=>e.name.toLowerCase()===name.toLowerCase());x?x.n++:S.extra.push({name,cat,n:1})}
+function confirmCode(p,offline,code){const d=el("dlg");if(d.open)d.close();d.textContent="";
+  const known=Object.hasOwn(S.codes,code)?S.codes[code]:null; // già confermato una volta: me lo ricordo
+  const name=String(known?known.name:p&&(p.product_name_it||p.product_name)||"");
+  add(d,"h2","",name||"Prodotto non trovato");
   if(p&&p.brands)add(d,"div","mut",String(p.brands));
-  if(!p)add(d,"div","mut",offline?"Serve internet per riconoscerlo. Puoi sceglierlo qui sotto.":"Non è nell'archivio Open Food Facts. Sceglilo qui sotto.");
-  const f=add(d,"form"),l=add(f,"label","it");add(l,"span","","Che cos'è");const sel=add(l,"select");sel.required=true;
-  add(sel,"option","","Scegli…").value="";Object.entries(I).forEach(([k,v])=>add(sel,"option","",`${v[0]} (${v[2]})`).value=k);sel.value=p?guess(p):"";
-  const l2=add(f,"label","it");add(l2,"span","","Quantità");const q=add(l2,"input");q.type="number";q.required=true;q.min=1;q.value=p&&+p.product_quantity>0?Math.round(+p.product_quantity):"";
+  if(!p&&!known)add(d,"div","mut",offline?"Serve internet per riconoscerlo. Scrivi tu cos'è.":"Non è nell'archivio Open Food Facts. Scrivi tu cos'è: la prossima volta me lo ricordo.");
+  const f=add(d,"form"),ln=add(f,"label","it");add(ln,"span","","Nome");const nm=add(ln,"input");nm.type="text";nm.required=true;nm.value=name;
+  const l=add(f,"label","it");add(l,"span","","Nelle ricette vale come");const sel=add(l,"select");
+  add(sel,"option","","Nessuna: altro in casa").value="";Object.entries(I).forEach(([k,v])=>add(sel,"option","",`${v[0]} (${v[2]})`).value=k);sel.value=known?known.k:p?guess(p):"";
+  const l2=add(f,"label","it");add(l2,"span","","Quantità");const q=add(l2,"input");q.type="number";q.min=1;q.value=known&&known.q||(p&&+p.product_quantity>0?Math.round(+p.product_quantity):"");
+  const kind=add(d,"div","mut");const show=()=>{q.required=!!sel.value;l2.hidden=!sel.value;kind.textContent=sel.value?"":`Tipo: ${known&&known.cat||category(p||{name:nm.value})}`};sel.onchange=show;nm.oninput=show;show();
   const c=add(f,"div","chips");add(c,"button","pri","Aggiungi");c.append(Object.assign(chip("Annulla",false,()=>d.close()),{type:"button"}));
-  f.onsubmit=e=>{e.preventDefault();const k=sel.value,v=+q.value;if(Object.hasOwn(I,k)&&v>0){S.home[k]=(S.home[k]||0)+v;save();d.close();redraw()}};
+  f.onsubmit=e=>{e.preventDefault();const k=sel.value,v=+q.value,n=nm.value.trim();if(!n)return;const cat=known&&known.cat||category(p||{name:n});
+    if(Object.hasOwn(I,k)){if(!(v>0))return;S.home[k]=(S.home[k]||0)+v}else addExtra(n,cat);
+    if(code)S.codes[code]={name:n,k:Object.hasOwn(I,k)?k:"",q:v>0?v:0,cat};save();d.close();redraw()};
   d.showModal()}
 const URL_PREZZI="https://raw.githubusercontent.com/giuseppe210992/claude-in-phone/claude/bold-cray-wt7mi8/spesa-app/data/prezzi.json";
 const giorno=t=>String(t).split("/").reverse().join("");
@@ -356,13 +372,16 @@ function confirmPhoto(r){const d=el("dlg");d.textContent="";add(d,"h2","","Ho vi
   if(!found.length)add(d,"div","mut","Niente che le ricette usino. Prova una foto più vicina.");
   const rowsIn=found.map(x=>{const l=add(d,"label","it");add(l,"span","",`${I[x.k][0]} (${I[x.k][2]})`);const i=add(l,"input");i.type="number";i.min=0;i.value=Math.round(+x.q);return[x.k,i]});
   const other=(Array.isArray(r&&r.altro)?r.altro:[]).map(String);
-  if(other.length)add(d,"div","mut",`Visto ma non usato dalle ricette: ${other.join(", ")}.`);
+  if(other.length)add(d,"div","mut",`Visto ma non usato dalle ricette (va in "Altro in casa"): ${other.join(", ")}.`);
   if(found.length)add(d,"div","mut","Correggi i numeri sbagliati (0 = non ce l'ho). Sostituiscono quelli già scritti per queste voci.");
   const c=add(d,"div","chips");
-  if(found.length){const ok=chip("Metti in dispensa",false,()=>{rowsIn.forEach(([k,i])=>{const v=+i.value;if(v>0)S.home[k]=v;else delete S.home[k]});save();d.close();redraw()});ok.className="pri";c.append(ok)}
+  if(found.length||other.length){const ok=chip("Metti in dispensa",false,()=>{other.forEach(n=>{if(!S.extra.some(e=>e.name.toLowerCase()===n.toLowerCase()))addExtra(n,category({name:n}))});rowsIn.forEach(([k,i])=>{const v=+i.value;if(v>0)S.home[k]=v;else delete S.home[k]});save();d.close();redraw()});ok.className="pri";c.append(ok)}
   c.append(chip("Annulla",false,()=>d.close()));d.showModal()}
 function pantryCard(app){
   const box=add(app,"div","chips");box.style.width="100%";photoBox(box);
+  if(S.extra.length){const x=add(app,"div","card");x.style.width="100%";add(x,"b","","Altro in casa");
+    S.extra.slice().sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name)).forEach(e=>{const row=add(x,"div","meal"),t=add(row,"div","it");t.style.flex="1";add(t,"div","",e.n>1?`${e.name} × ${e.n}`:e.name);add(t,"div","mut",e.cat);
+      const del=chip("✕",false,()=>{S.extra.splice(S.extra.indexOf(e),1);save();redraw()});del.setAttribute("aria-label",`Togli ${e.name}`);row.append(del)})}
   const card=add(app,"div","card");card.style.width="100%";
   Object.entries(I).sort((a,b)=>(S.home[b[0]]>0)-(S.home[a[0]]>0)).forEach(([k,[name,,u]])=>{const l=add(card,"label","it");add(l,"span","",`${name} (${u})`);
     const i=add(l,"input");i.type="number";i.min=0;i.inputMode="numeric";i.placeholder="0";i.value=S.home[k]||"";
