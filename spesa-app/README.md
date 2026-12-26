@@ -36,7 +36,7 @@ Specifiche (Spec Kit): `specs/001-prezzi-veri/`.
 ## Più negozi e porzioni
 
 - Con più negozi, ogni prodotto va dove costa meno con un prezzo vero; le stime non decidono. Si può fissare il negozio di un prodotto.
-- Porzioni: pasta 80 g a persona consigliati; chi ne mangia di più vede salire anche riso, gnocchi, pasta fresca, condimenti e (con l’interruttore) secondi e contorni. Ogni voce si corregge da «Porzioni».
+- Porzioni: pasta 80 g a persona consigliati; riso 80 g a persona; chi mangia più pasta vede salire gnocchi, pasta fresca, condimenti e (con l’interruttore) secondi e contorni. Ogni voce si corregge da «Porzioni».
 
 ## Ricettario
 

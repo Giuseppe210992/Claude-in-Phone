@@ -425,14 +425,14 @@ function allowed(){return R.map((r,i)=>i).filter(i=>{const r=R[i];
   return !Object.keys(r[5]).some(k=>I[k][3].split(" ").some(t=>t&&(S.avoid.includes(t)||(S.avoid.includes("vegetariano")&&(t==="carne"||t==="pesce")))))})}
 // quantità per la tavola: la pasta segue i grammi scelti, il resto le persone
 const advised=()=>80*S.people;
-// porzioni: chi mangia più pasta mangia in proporzione anche il resto; ogni voce si può correggere
+// porzioni: chi mangia più pasta vede salire pasta fresca, gnocchi e condimenti; riso e cereali crescono in cottura e restano a 80 g a testa
 const PRIMI=["pasta","fettuccine","lasagne","ripiena","tortelloni","gnocchi","riso","orzo","farro","couscous","polenta"];
 const BASI=["pasta","riso","orzo","farro","couscous","gnocchi","polenta"];
 const ratio=(g=S.pasta)=>(g||advised())/advised();
 const abbondante=()=>S.abb??ratio()>=1.5;
 // totale a tavola per le voci correggibili; la pasta fresca si finisce a confezioni intere
 function porzione(k,g=S.pasta){const f=ratio(g),n=S.people,pieno=(x,pacco)=>f>1?Math.ceil(x/pacco-1e-9)*pacco:Math.round(x);
-  if(k==="riso")return Math.round(f>=1.5?(g||advised())*19/16:85*n*f);
+  if(k==="riso")return 80*n;
   if(k==="gnocchi")return pieno(200*n*f,500);
   if(k==="ripiena")return pieno(125*n*f,250);
   return pieno(100*n*f,250)}
@@ -440,7 +440,7 @@ const VOCI={riso:["Riso (risotti)",85],gnocchi:["Gnocchi",200],ripiena:["Tortell
 function amt(k,q,r){const n=S.people,f=ratio();
   if(k==="pasta")return q*n*f;
   const voce=k==="tortelloni"?"ripiena":k;
-  if(PRIMI.includes(k)){if(!VOCI[voce])return q*n*f;return (S.dosi[voce]||porzione(voce))*q/VOCI[voce][1]}
+  if(PRIMI.includes(k)){if(!VOCI[voce])return q*n*(k==="lasagne"?f:1);return (S.dosi[voce]||porzione(voce))*q/VOCI[voce][1]}
   // nei primi il condimento cresce con la pasta (un po' meno); il resto segue l'interruttore "abbondanti"
   return q*n*(BASI.includes(r[4])?(1+f)/2:abbondante()?1.4:1)}
 // la settimana parte dal giorno della spesa
@@ -532,7 +532,7 @@ function pastaForm(box,done){const f=add(box,"form","porz");
   altri.forEach(a=>a[1].addEventListener("input",()=>a[2]=true));
   const l=add(f,"label","it");add(l,"span","","Abbondanti anche carne, pesce, pane e contorni");const c=add(l,"input");c.type="checkbox";c.checked=abbondante();let mano=false;c.onchange=()=>mano=true;
   pasta.oninput=()=>{const g=+pasta.value||advised();altri.forEach(([k,i,toccato])=>{if(!toccato&&!S.dosi[k])i.value=porzione(k,g)});if(!mano&&S.abb==null)c.checked=ratio(g)>=1.5};
-  add(f,"div","mut",`Grammi crudi in tutto, a pasto, per ${S.people}. Consigliato per la pasta: ${advised()} g (porzione CREA di 80 g a testa). Scrivendo la pasta, il resto si adegua: correggi quello che non torna.`);
+  add(f,"div","mut",`Grammi crudi in tutto, a pasto, per ${S.people}. Consigliato per la pasta: ${advised()} g (porzione CREA di 80 g a testa). Scrivendo la pasta si adeguano gnocchi e pasta fresca; il riso resta a 80 g a testa. Correggi quello che non torna.`);
   add(f,"button","pri",done===next?"Avanti":"Salva le porzioni");
   f.onsubmit=e=>{e.preventDefault();const v=+pasta.value;if(!(v>=20))return;S.pasta=v===advised()?null:v;
     altri.forEach(([k,i,toccato])=>{if(!toccato)return;const x=+i.value;if(x>=20&&x!==porzione(k))S.dosi[k]=x;else delete S.dosi[k]});
