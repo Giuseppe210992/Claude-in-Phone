@@ -425,7 +425,9 @@ function allowed(){return R.map((r,i)=>i).filter(i=>{const r=R[i];
   return !Object.keys(r[5]).some(k=>I[k][3].split(" ").some(t=>t&&(S.avoid.includes(t)||(S.avoid.includes("vegetariano")&&(t==="carne"||t==="pesce")))))})}
 // quantità per la tavola: la pasta segue i grammi scelti, il resto le persone
 const advised=()=>80*S.people;
-const amt=(k,q)=>k==="pasta"?q*(S.pasta||advised())/80:q*S.people;
+// chi mangia più (o meno) pasta mangia in proporzione anche ripiena, fresca, gnocchi, riso e cereali
+const PRIMI=["pasta","fettuccine","lasagne","ripiena","tortelloni","gnocchi","riso","orzo","farro","couscous","polenta"];
+const amt=(k,q)=>q*S.people*(PRIMI.includes(k)?(S.pasta||advised())/advised():1);
 // la settimana parte dal giorno della spesa
 const off=d=>(d-S.shopDay+7)%7;
 const order=()=>S.days.slice().sort((a,b)=>off(a)-off(b));
@@ -510,7 +512,7 @@ const Q=[
 const shopNames=()=>S.shops.map(k=>SHOPS[k]).join(" + ");
 function pastaForm(box,done){const f=add(box,"form","chips"),i=add(f,"input");i.type="number";i.min=20;i.max=2000;i.value=S.pasta||advised();i.setAttribute("aria-label","Grammi di pasta in tutto");
   add(f,"button","pri",done===next?"Avanti":"Cambia");
-  add(f,"div","mut",`Consigliato per ${S.people}: ${advised()} g (80 g a persona, porzione CREA). Nelle zuppe ne uso la metà.`);
+  add(f,"div","mut",`Consigliato per ${S.people}: ${advised()} g (80 g a persona, porzione CREA). Nelle zuppe ne uso la metà. Tortelloni, gnocchi, pasta fresca, riso e cereali aumentano o calano nella stessa proporzione.`);
   f.onsubmit=e=>{e.preventDefault();const v=+i.value;if(v>=20){S.pasta=v===advised()?null:v;done()}}}
 function toggle(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);a.sort();save();render()}
 function next(){S.step++;if(S.step>=Q.length){S.plan=generate();S.have={};S.tab="menu"}save();render()}
@@ -694,7 +696,7 @@ function recipe(i){const r=R[i],d=el("dlg");d.textContent="";
   const one=Object.entries(r[5]).map(([k,q])=>({k,...pick(k,amt(k,q))})),pay=sum(one,x=>x.cost),used=sum(one,x=>x.used);
   const box=add(d,"div","card");add(box,"div","",`Se compri tutto solo per questo piatto spendi ${eur(pay)} da ${shopNames()}.`);
   add(box,"div","mut",`Ne consumi ${eur(used)}; ${eur(pay-used)} di avanzi restano per altri pasti.${one.some(x=>x.src==="stima")?" Include prezzi stimati.":""}`);
-  if(r[5].pasta){add(d,"div","mut","Grammi di pasta in tutto a pasto (vale per tutte le ricette di pasta):");pastaForm(d,()=>{save();d.close();redraw();recipe(i)})}
+  if(Object.keys(r[5]).some(k=>PRIMI.includes(k))){add(d,"div","mut","Grammi di pasta secca in tutto a pasto (regola anche gli altri primi):");pastaForm(d,()=>{save();d.close();redraw();recipe(i)})}
   const u=add(d,"ul");for(const x of one){const[n,,un]=I[x.k];add(u,"li","",`${n}: usi ${qty(x.need,un)}, compri ${x.packs.map(p=>`${p[0]} × ${qty(p[1],un)}`).join(" + ")} (${eur(x.cost)}${x.src==="stima"?", stima":""})`)}
   const o=add(d,"ol");r[6].forEach(t=>add(o,"li","",t));
   d.append(chip("Chiudi",false,()=>d.close()));d.showModal()}
