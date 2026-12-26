@@ -67,9 +67,30 @@ patate:["Patate","Frutta e verdura","g",""],cipolle:["Cipolle","Frutta e verdura
 carote:["Carote","Frutta e verdura","g",""],zucch:["Zucchine","Frutta e verdura","g",""],
 melanz:["Melanzane","Frutta e verdura","g",""],peper:["Peperoni","Frutta e verdura","g",""],
 pomod:["Pomodori","Frutta e verdura","g",""],insal:["Insalata","Frutta e verdura","g",""],
-zucca:["Zucca","Frutta e verdura","g",""],limoni:["Limoni","Frutta e verdura","g",""]};
+zucca:["Zucca","Frutta e verdura","g",""],limoni:["Limoni","Frutta e verdura","g",""],
+funghi:["Funghi champignon","Frutta e verdura","g",""],finocchi:["Finocchi","Frutta e verdura","g",""],
+cetrioli:["Cetrioli","Frutta e verdura","g",""],erbette:["Erbette","Frutta e verdura","g",""],
+broccoli:["Broccoli surgelati","Surgelati","g",""],cavolfiore:["Cavolfiore surgelato","Surgelati","g",""],
+fagiolini:["Fagiolini surgelati","Surgelati","g",""],minestrone:["Minestrone surgelato","Surgelati","g",""],
+vongole:["Vongole surgelate","Surgelati","g","pesce mare"],
+pancetta:["Pancetta a cubetti","Banco frigo","g","carne"],cotto:["Prosciutto cotto","Banco frigo","g","carne"],
+crudo:["Prosciutto crudo","Banco frigo","g","carne"],speck:["Speck","Banco frigo","g","carne"],
+bresaola:["Bresaola","Banco frigo","g","carne"],wurstel:["Würstel","Banco frigo","g","carne"],
+ripiena:["Tortellini di carne","Banco frigo","g","glutine uova lattosio carne"],
+tortelloni:["Tortelloni ricotta e spinaci","Banco frigo","g","glutine uova lattosio"],
+fettuccine:["Fettuccine all'uovo","Banco frigo","g","glutine uova"],lasagne:["Sfoglie per lasagne","Banco frigo","g","glutine uova"],
+burro:["Burro","Banco frigo","g","lattosio"],panna:["Panna da cucina","Banco frigo","ml","lattosio"],
+besciamella:["Besciamella","Banco frigo","ml","lattosio glutine"],scamorza:["Scamorza","Banco frigo","g","lattosio"],
+stracchino:["Stracchino","Banco frigo","g","lattosio"],feta:["Feta","Banco frigo","g","lattosio"],
+yogurt:["Yogurt greco bianco","Banco frigo","g","lattosio"],
+orzo:["Orzo perlato","Dispensa","g","glutine"],polenta:["Farina per polenta istantanea","Dispensa","g",""],
+pesto:["Pesto alla genovese","Dispensa","g","lattosio noci"],sgombro:["Sgombro sott'olio","Dispensa","g","pesce"],
+lonza:["Lonza di maiale","Carne e pesce","g","carne"],
+gamberi:["Code di gamberi","Carne e pesce","g","pesce mare"],calamari:["Calamari","Carne e pesce","g","pesce mare"],
+cozze:["Cozze","Carne e pesce","g","pesce mare"],spada:["Pesce spada","Carne e pesce","g","pesce"]};
+// Letti il 25 e il 26/12/2026.
 // Listino: {ingrediente:[[quantità confezione, prezzo €, prodotto], ...]}. Prezzi senza promozioni, letti il 25/12/2026.
-let DATE="25/12/2026";
+let DATE="26/12/2026";
 const SHOPS={conad:"Conad",pam:"Pam Panorama",ins:"in's"};
 const PRICES={
 conad:{pasta:[[500,.59,"Spaghetti o penne Conad"]],riso:[[1000,1.89,"Riso parboiled Conad"]],farro:[[400,1.69,"Farro perlato Conad"]],
@@ -81,7 +102,13 @@ uova:[[6,1.79,"Uova medie Conad x6"],[10,2.79,"Uova medie Conad x10"]],latte:[[1
 mozz:[[125,1.09,"Mozzarella Conad"],[375,2.49,"3 mozzarelle Conad"]],grana:[[100,1.55,"Grattugiato Conad"]],
 ricotta:[[250,1.09,"Ricotta Conad"]],pollo:[[400,3.70,"Filetti di petto di pollo Conad"]],
 merluzzo:[[500,4.65,"Filetti di merluzzo Conad"]],piselli:[[1000,2.49,"Piselli surgelati Conad"]],spinaci:[[1000,2.49,"Spinaci surgelati Conad"]],
-insal:[[90,.99,"Lattughino Conad"]]},
+insal:[[90,.99,"Lattughino Conad"]],
+pancetta:[[200,2.19,"Pancetta a cubetti Conad"]],cotto:[[80,1.39,"Cotto Freschi&Soffici Conad"],[120,1.69,"Cotto alta qualità Conad"],[400,4.99,"Cotto Conad 400 g"]],
+panna:[[200,.95,"Panna per cucinare Conad"],[375,1.99,"Panna Conad x3"]],scamorza:[[250,2.49,"Scamorza Conad"]],feta:[[200,2.99,"Feta DOP Conad"]],
+ripiena:[[250,1.59,"Tortellini con carne Conad"]],fettuccine:[[250,.95,"Tagliatelle all'uovo Conad"]],orzo:[[400,1.29,"Orzo perlato Conad"]],
+lonza:[[200,2.50,"Fettine di lonza Conad"]],minestrone:[[1000,2.49,"Minestrone 15 verdure Conad"]],fagiolini:[[600,1.79,"Fagiolini finissimi Conad"]],
+erbette:[[1000,2.69,"Biete erbette surgelate Conad"]],wurstel:[[100,.69,"Würstel puro suino Conad"],[250,1.49,"Würstel puro suino Conad"]],
+bresaola:[[60,2.69,"Bresaola Conad"],[90,3.69,"Bresaola Conad"]]},
 pam:{pasta:[[500,.55,"Pasta di semola Pam"]],riso:[[1000,1.89,"Riso originario Pam"]],farro:[[400,1.59,"Farro perlato Pam"]],
 couscous:[[500,1.39,"Cous cous Pam"]],passata:[[400,.69,"Passata Pam"],[680,.85,"Passata Pam"]],
 ceci:[[400,.49,"Ceci lessati"],[1200,1.45,"Ceci x3"]],fagioli:[[400,.49,"Borlotti lessati"]],lenticchie:[[800,1.99,"Lenticchie Colfiorito"]],
@@ -95,7 +122,21 @@ salsic:[[600,4.99,"Salsiccia luganega"]],merluzzo:[[300,4.49,"Cuori di merluzzo"
 spinaci:[[450,1.99,"Spinaci bio a cubetti"],[1000,2.19,"Spinaci a cubetti Pam"]],patate:[[800,.99,"Patate piccole"],[2000,2.58,"Patate Pam"]],
 cipolle:[[500,.99,"Cipolle dorate"]],carote:[[700,.99,"Carote"]],zucch:[[500,2.19,"Zucchine"]],melanz:[[740,2.21,"Melanzane (peso variabile)"]],
 peper:[[600,2.39,"Peperoni (peso variabile)"]],pomod:[[500,1.49,"Pomodoro ramato"]],insal:[[250,.99,"Insalata trocadero"]],
-zucca:[[400,2.29,"Zucca a medaglioni"]],limoni:[[500,1.69,"Limoni"]]}};
+zucca:[[400,2.29,"Zucca a medaglioni"]],limoni:[[500,1.69,"Limoni"]],
+funghi:[[500,1.99,"Funghi prataioli"]],finocchi:[[500,1.69,"Finocchi"]],cetrioli:[[350,1.29,"Cetrioli"]],erbette:[[200,.49,"Erbette"]],
+broccoli:[[450,1.99,"Broccoli a rosette"]],cavolfiore:[[450,1.99,"Cavolfiore a rosette"]],fagiolini:[[450,1.99,"Fagiolini"],[1000,2.99,"Fagiolini fini"]],
+minestrone:[[1000,2.09,"Minestrone di verdure"]],vongole:[[250,2.25,"Vongole surgelate"]],
+pancetta:[[200,1.49,"Cubetti di pancetta"]],cotto:[[120,1.79,"Prosciutto cotto alta qualità"],[180,2.00,"Prosciutto cotto Ecopack"]],
+crudo:[[100,1.95,"Prosciutto crudo Pam"]],speck:[[100,2.31,"Speck Alto Adige IGP"]],bresaola:[[80,3.29,"Bresaola"]],
+wurstel:[[100,.39,"Würstel pollo e tacchino"],[250,.79,"Würstel pollo e tacchino"]],
+ripiena:[[250,1.29,"Cappelletti di carne"]],tortelloni:[[250,1.29,"Tortelloni ricotta e spinaci"],[500,1.99,"Tortelloni ricotta e spinaci"]],
+fettuccine:[[250,.95,"Fettuccine all'uovo Pam"]],lasagne:[[250,.99,"Lasagne all'uovo Pam"]],
+burro:[[125,1.09,"Burro Pam (offerta fino al 30/12, poi 1,29)"],[250,1.95,"Burro Pam"]],panna:[[200,1.42,"Panna da cucina"]],
+besciamella:[[200,.79,"Besciamella"],[500,1.59,"Besciamella"]],scamorza:[[250,2.29,"Scamorza"]],stracchino:[[100,.99,"Stracchino cremoso"]],
+feta:[[200,2.49,"Feta DOP"]],yogurt:[[150,.89,"Yogurt greco bianco"],[500,2.49,"Yogurt greco 0%"]],polenta:[[500,.95,"Farina per polenta istantanea"]],
+pesto:[[190,1.19,"Pesto alla genovese Pam"]],sgombro:[[250,4.89,"Filetti di sgombro sott'olio"]],
+lonza:[[280,3.47,"Lonza a fette"]],gamberi:[[250,4.47,"Code di mazzancolle (decongelate)"]],calamari:[[300,5.97,"Calamari"]],
+cozze:[[1000,4.50,"Cozze"]],spada:[[500,6.99,"Trancio di spada"]]}};
 // ricetta: [nome, emoji, minuti, cotture possibili, base, dosi per persona, passaggi]
 // cotture: f=fuochi o=forno a=friggitrice ad aria m=microonde -=senza cottura
 const R=[
@@ -130,7 +171,212 @@ const R=[
 ["Parmigiana veloce","🍆",45,"oa","verdure",{melanz:200,passata:120,mozz:60,grana:10,pane:60},["Griglia le melanzane a fette.","Alterna con sugo e mozzarella.","Cuoci a 190° per 20 minuti."]],
 ["Vellutata di carote e patate","🥕",35,"fm","verdure",{carote:150,patate:120,cipolle:30,pane:70,grana:8},["Cuoci le verdure a pezzi in acqua salata.","Frulla.","Servi con crostini e formaggio."]],
 ["Panzanella con ceci","🍞",15,"-","pane",{pane:100,pomod:140,ceci:80,olive:15},["Bagna leggermente il pane raffermo.","Taglia i pomodori.","Unisci ceci e olive, condisci."]]];
-const EQ={f:"Fuochi",o:"Forno",a:"Friggitrice ad aria",m:"Microonde"},AL={glutine:"Glutine",lattosio:"Lattosio",uova:"Uova",pesce:"Pesce"};
+// altre ricette, una per riga: nome|emoji|minuti|cotture|base|ingrediente:dose per persona|passaggi
+R.push(...`
+Spaghetti aglio, olio e pane croccante|🍝|15|f|pasta|pasta:80,pangr:15|Rosola l'aglio nell'olio con peperoncino.;Tosta il pangrattato a parte.;Condisci la pasta e copri col pane.
+Penne all'arrabbiata|🌶️|25|f|pasta|pasta:80,passata:130,grana:8|Scalda olio, aglio e peperoncino.;Unisci la passata e cuoci 12 minuti.;Condisci le penne.
+Pasta alla norma|🍆|40|f|pasta|pasta:80,melanz:150,passata:120,ricotta:40|Friggi o cuoci in forno le melanzane a dadi.;Fai il sugo.;Condisci e completa con ricotta.
+Pasta al forno rossa|🍝|50|o|pasta|pasta:80,passata:140,mozz:60,grana:12|Lessa la pasta a metà cottura.;Mescola con sugo e mozzarella.;Forno 200° per 20 minuti.
+Carbonara|🥓|25|f|pasta|pasta:80,pancetta:40,uova:1,grana:15|Rosola la pancetta.;Sbatti le uova col formaggio e pepe.;Unisci alla pasta fuori dal fuoco.
+Amatriciana|🥓|30|f|pasta|pasta:80,pancetta:45,passata:120,grana:12|Rosola la pancetta.;Aggiungi passata e cuoci 15 minuti.;Condisci e spolvera.
+Pasta alla gricia|🧀|20|f|pasta|pasta:80,pancetta:50,grana:18|Rosola la pancetta.;Manteca la pasta con acqua di cottura e formaggio.
+Pasta panna, prosciutto e piselli|🍝|25|f|pasta|pasta:80,cotto:40,piselli:60,panna:50,grana:8|Cuoci i piselli.;Aggiungi prosciutto e panna.;Condisci la pasta.
+Pasta speck e zucchine|🥒|25|f|pasta|pasta:80,speck:35,zucch:130,grana:10|Rosola speck e zucchine.;Salta la pasta nel condimento.
+Pasta ai funghi|🍄|30|f|pasta|pasta:80,funghi:130,grana:10|Cuoci i funghi con aglio e prezzemolo.;Manteca la pasta.
+Pasta funghi e salsiccia|🍄|30|f|pasta|pasta:80,funghi:90,salsic:60,panna:30|Rosola la salsiccia.;Aggiungi funghi e panna.;Condisci.
+Pasta e broccoli|🥦|25|f|pasta|pasta:80,broccoli:150,grana:10|Lessa i broccoli con la pasta.;Ripassa tutto con aglio e olio.
+Pasta, broccoli e salsiccia|🥦|30|f|pasta|pasta:80,broccoli:120,salsic:60|Rosola la salsiccia.;Unisci broccoli lessati.;Salta la pasta.
+Pasta al cavolfiore gratinata|🥬|45|o|pasta|pasta:80,cavolfiore:150,besciamella:80,grana:12|Lessa cavolfiore e pasta.;Unisci besciamella.;Gratina 20 minuti.
+Pasta al pesto|🌿|15|f|pasta|pasta:80,pesto:40,grana:8|Lessa la pasta.;Condisci col pesto allungato con acqua di cottura.
+Pasta pesto, patate e fagiolini|🌿|30|f|pasta|pasta:80,pesto:35,patate:80,fagiolini:60|Cuoci patate e fagiolini nell'acqua della pasta.;Scola tutto e condisci col pesto.
+Pasta fredda con mozzarella e pomodori|🥗|20|f|pasta|pasta:80,mozz:60,pomod:120,olive:15|Lessa e raffredda la pasta.;Unisci pomodori, mozzarella e olive.
+Pasta fredda tonno e verdure|🥗|25|f|pasta|pasta:80,tonno:40,pomod:80,cetrioli:60,olive:10|Lessa e raffredda la pasta.;Condisci con tonno e verdure.
+Pasta ricotta e spinaci|🥬|20|f|pasta|pasta:80,ricotta:60,spinaci:80,grana:8|Cuoci gli spinaci.;Mescola con ricotta.;Condisci la pasta.
+Pasta alla crema di peperoni|🫑|35|f|pasta|pasta:80,peper:130,cipolle:25,grana:10|Cuoci peperoni e cipolla.;Frulla.;Condisci la pasta.
+Pasta con le vongole|🐚|30|f|pasta|pasta:80,vongole:60,pomod:50|Scalda aglio e olio.;Aggiungi vongole e pomodori.;Salta la pasta.
+Pasta con le cozze|🦪|40|f|pasta|pasta:80,cozze:250,passata:60|Pulisci e apri le cozze in pentola.;Unisci passata.;Salta la pasta col sugo.
+Pasta gamberi e zucchine|🦐|30|f|pasta|pasta:80,gamberi:60,zucch:120|Salta le zucchine.;Aggiungi i gamberi 3 minuti.;Condisci.
+Pasta ai calamari|🦑|40|f|pasta|pasta:80,calamari:90,passata:100|Rosola i calamari ad anelli.;Unisci passata e cuoci 15 minuti.;Condisci.
+Pasta allo scoglio semplice|🦐|40|f|pasta|pasta:80,cozze:120,gamberi:40,calamari:50,passata:50|Apri le cozze.;Cuoci calamari e gamberi con passata.;Salta la pasta.
+Pasta al ragù|🍖|60|f|pasta|pasta:80,macin:70,passata:130,carote:20,cipolle:20,grana:10|Soffriggi carota e cipolla.;Rosola la carne e aggiungi la passata.;Cuoci 40 minuti e condisci.
+Pasta alla boscaiola|🍄|35|f|pasta|pasta:80,funghi:80,pancetta:30,passata:90,piselli:30|Rosola pancetta e funghi.;Unisci passata e piselli.;Condisci.
+Pasta e patate con scamorza|🥔|35|f|pasta|pasta:40,patate:150,scamorza:35,cipolle:20|Soffriggi cipolla e patate a dadini.;Aggiungi acqua e pasta.;Manteca con scamorza.
+Pasta e lenticchie|🥣|45|f|pasta|pasta:40,lenticchie:45,carote:30,cipolle:25,passata:40|Cuoci le lenticchie con le verdure.;Aggiungi la pasta e porta a cottura.
+Pasta e piselli|🥣|25|f|pasta|pasta:40,piselli:120,cipolle:25,pancetta:15|Soffriggi cipolla e pancetta.;Aggiungi piselli e acqua.;Cuoci dentro la pasta.
+Pasta e cavolfiore in pentola|🥣|35|f|pasta|pasta:60,cavolfiore:160,cipolle:20,grana:10|Cuoci il cavolfiore finché tenero.;Aggiungi la pasta e acqua.;Manteca col formaggio.
+Minestrone con pasta|🥕|35|f|pasta|pasta:35,minestrone:200,grana:10|Cuoci il minestrone.;Aggiungi la pasta.;Servi con formaggio.
+Tortellini in brodo di verdure|🥟|25|f|pasta|ripiena:110,carote:40,cipolle:30,grana:8|Fai il brodo con le verdure.;Cuoci i tortellini nel brodo.
+Tortellini panna e prosciutto|🥟|15|f|pasta|ripiena:125,panna:50,cotto:30|Scalda panna e prosciutto.;Lessa i tortellini e saltali.
+Tortelloni burro e formaggio|🥟|15|f|pasta|tortelloni:125,burro:12,grana:12|Lessa i tortelloni.;Condisci con burro fuso e formaggio.
+Tortelloni al pomodoro|🥟|25|f|pasta|tortelloni:125,passata:110,grana:8|Cuoci il sugo.;Lessa i tortelloni e condisci.
+Fettuccine al ragù|🍝|60|f|pasta|fettuccine:100,macin:70,passata:130,cipolle:20,grana:10|Prepara il ragù con cipolla, carne e passata.;Lessa le fettuccine e condisci.
+Fettuccine ai funghi|🍄|25|f|pasta|fettuccine:100,funghi:130,panna:30,grana:8|Cuoci i funghi.;Unisci panna.;Condisci le fettuccine.
+Fettuccine speck e panna|🍝|20|f|pasta|fettuccine:100,speck:35,panna:50|Rosola lo speck.;Aggiungi panna.;Condisci.
+Lasagne al ragù|🍝|90|o|pasta|lasagne:70,macin:70,passata:130,besciamella:100,grana:15|Prepara il ragù.;Alterna sfoglie, ragù e besciamella.;Forno 180° per 30 minuti.
+Lasagne ricotta e spinaci|🥬|55|o|pasta|lasagne:70,ricotta:80,spinaci:120,besciamella:100,grana:12|Mescola ricotta e spinaci.;Componi gli strati.;Forno 180° per 30 minuti.
+Lasagne al pesto|🌿|45|o|pasta|lasagne:70,pesto:35,besciamella:150,grana:12|Mescola besciamella e pesto.;Fai gli strati.;Forno 180° per 25 minuti.
+Lasagne di zucchine e cotto|🥒|55|o|pasta|lasagne:70,zucch:150,cotto:40,besciamella:110,mozz:40|Rosola le zucchine.;Componi a strati con prosciutto.;Forno 180° per 30 minuti.
+Risotto alla milanese senza midollo|🍚|30|f|riso|riso:85,cipolle:25,burro:15,grana:15|Tosta il riso con cipolla.;Cuoci con brodo e zafferano.;Manteca con burro e formaggio.
+Risotto ai funghi|🍄|35|f|riso|riso:85,funghi:130,cipolle:20,grana:12|Cuoci i funghi.;Tosta il riso e bagna poco a poco.;Manteca.
+Risotto salsiccia e zafferano|🌭|35|f|riso|riso:85,salsic:60,cipolle:25,grana:10|Rosola la salsiccia.;Tosta il riso e cuoci col brodo.
+Risotto alle zucchine|🥒|30|f|riso|riso:85,zucch:140,cipolle:20,grana:12|Soffriggi cipolla e zucchine.;Cuoci il riso poco a poco.;Manteca.
+Risotto speck e scamorza|🧀|30|f|riso|riso:85,speck:30,scamorza:35,cipolle:20|Tosta il riso.;Cuoci col brodo.;Manteca con speck e scamorza.
+Risotto stracchino ed erbette|🥬|30|f|riso|riso:85,stracchino:40,erbette:80,cipolle:20|Cuoci riso ed erbette.;Manteca con stracchino.
+Risotto ai gamberi|🦐|35|f|riso|riso:85,gamberi:70,cipolle:20,passata:30|Tosta il riso.;Cuoci col brodo.;Unisci i gamberi negli ultimi 4 minuti.
+Risotto alle cozze|🦪|40|f|riso|riso:85,cozze:250,passata:40|Apri le cozze e filtra l'acqua.;Cuoci il riso con quell'acqua.;Unisci le cozze.
+Risotto ai finocchi|🌿|30|f|riso|riso:85,finocchi:140,cipolle:20,grana:12|Cuoci i finocchi a fettine.;Aggiungi riso e brodo.;Manteca.
+Riso alla parmigiana al forno|🍚|40|o|riso|riso:80,passata:100,mozz:60,grana:12|Lessa il riso.;Condisci e metti in teglia.;Gratina 15 minuti.
+Insalata di riso classica|🥗|30|f|riso|riso:80,tonno:30,wurstel:30,olive:15,pomod:60,uova:.5|Lessa riso e uova.;Raffredda.;Mescola con il resto.
+Riso in insalata con gamberi|🦐|30|f|riso|riso:80,gamberi:60,zucch:70,pomod:70|Lessa il riso.;Salta gamberi e zucchine.;Unisci i pomodori.
+Riso con piselli e frittatina|🍳|25|f|riso|riso:75,piselli:80,uova:1,cipolle:15|Lessa il riso.;Fai una frittatina a striscioline.;Salta tutto con i piselli.
+Riso e lenticchie speziate|🍛|45|f|riso|riso:60,lenticchie:50,cipolle:40,passata:40|Cuoci le lenticchie con cipolla e spezie.;Servi sul riso.
+Riso, pollo e curry|🍛|30|f|riso|riso:80,pollo:110,yogurt:40,cipolle:30|Rosola pollo e cipolla.;Unisci curry e yogurt a fuoco basso.;Servi col riso.
+Riso al latte salato|🥛|30|f|riso|riso:75,latte:200,grana:15,burro:8|Cuoci il riso in latte e acqua.;Manteca con burro e formaggio.
+Insalata di orzo e verdure|🥗|35|f|orzo|orzo:75,zucch:80,pomod:80,feta:40,olive:10|Lessa l'orzo.;Salta le zucchine.;Unisci feta e pomodori.
+Orzotto ai funghi|🍄|40|f|orzo|orzo:75,funghi:120,cipolle:20,grana:12|Tosta l'orzo con cipolla.;Cuoci col brodo e funghi.;Manteca.
+Zuppa di orzo e fagioli|🥣|45|f|orzo|orzo:45,fagioli:100,carote:30,cipolle:25,passata:30|Soffriggi le verdure.;Aggiungi orzo, fagioli e acqua.
+Minestra di orzo e verdure|🥕|45|f|orzo|orzo:45,minestrone:180,grana:10|Cuoci orzo e minestrone insieme.;Servi con formaggio.
+Farro con verdure grigliate|🍆|45|fo|farro|farro:75,melanz:90,peper:80,zucch:70,feta:30|Lessa il farro.;Griglia le verdure.;Unisci con la feta.
+Farro tonno e fagiolini|🥗|35|f|farro|farro:70,tonno:45,fagiolini:90,olive:10|Lessa farro e fagiolini.;Condisci con tonno e olive.
+Zuppa di farro e ceci|🥣|45|f|farro|farro:45,ceci:90,carote:30,cipolle:25,passata:30|Soffriggi le verdure.;Cuoci farro e ceci in acqua.
+Farrotto alla zucca|🎃|45|f|farro|farro:75,zucca:140,cipolle:20,grana:12|Cuoci zucca e cipolla.;Aggiungi farro e brodo.;Manteca.
+Insalata di farro caprese|🍅|30|f|farro|farro:70,mozz:70,pomod:120|Lessa e raffredda il farro.;Unisci pomodori e mozzarella.
+Cous cous di pollo|🍗|25|f|couscous|couscous:70,pollo:100,carote:40,zucch:80|Rosola pollo e verdure.;Idrata il cous cous.;Mescola.
+Cous cous tonno e pomodorini|🐟|10|fm-|couscous|couscous:75,tonno:45,pomod:100,olive:15|Idrata il cous cous con acqua calda.;Sgrana e condisci.
+Cous cous alle polpettine|🧆|40|f|couscous|couscous:70,macin:90,passata:100,uova:.3,pangr:10|Fai polpettine e cuocile nel sugo.;Servi sul cous cous.
+Cous cous con gamberi e zucchine|🦐|25|f|couscous|couscous:70,gamberi:60,zucch:120|Salta zucchine e gamberi.;Unisci al cous cous idratato.
+Cous cous greco|🥒|15|fm|couscous|couscous:75,cetrioli:80,pomod:80,feta:40,olive:15|Idrata il cous cous.;Unisci verdure a dadini e feta.
+Gnocchi al pesto|🌿|15|f|gnocchi|gnocchi:200,pesto:40,grana:8|Lessa gli gnocchi.;Condisci col pesto.
+Gnocchi burro e salvia|🧈|12|f|gnocchi|gnocchi:200,burro:15,grana:15|Fondi il burro con la salvia.;Salta gli gnocchi.
+Gnocchi speck e panna|🥓|15|f|gnocchi|gnocchi:200,speck:30,panna:50|Rosola lo speck.;Aggiungi panna e gnocchi.
+Gnocchi al ragù|🍖|50|f|gnocchi|gnocchi:200,macin:70,passata:120,cipolle:20,grana:8|Prepara il ragù.;Lessa gli gnocchi e condisci.
+Gnocchi ai quattro formaggi|🧀|15|f|gnocchi|gnocchi:200,stracchino:30,scamorza:25,grana:12,latte:40|Sciogli i formaggi nel latte.;Condisci gli gnocchi.
+Gnocchi zucca e salsiccia|🎃|35|f|gnocchi|gnocchi:180,zucca:120,salsic:50,cipolle:20|Cuoci zucca e salsiccia.;Unisci gli gnocchi lessati.
+Gnocchi gamberi e pomodorini|🦐|25|f|gnocchi|gnocchi:200,gamberi:60,pomod:100|Salta pomodori e gamberi.;Aggiungi gli gnocchi.
+Polenta al ragù di salsiccia|🌽|30|f|polenta|polenta:80,salsic:80,passata:130,cipolle:25|Cuoci il sugo di salsiccia.;Prepara la polenta istantanea.;Servi insieme.
+Polenta e funghi|🌽|30|f|polenta|polenta:80,funghi:150,grana:12|Cuoci i funghi in umido.;Prepara la polenta.;Completa col formaggio.
+Polenta concia|🧀|20|f|polenta|polenta:85,scamorza:50,burro:12,grana:10|Cuoci la polenta.;Manteca con burro e formaggi.
+Polenta pasticciata al forno|🌽|45|o|polenta|polenta:70,passata:120,macin:60,mozz:50,grana:10|Cuoci polenta e sugo.;Alterna in teglia.;Forno 190° per 20 minuti.
+Polenta con spezzatino di lonza|🍲|50|f|polenta|polenta:80,lonza:120,passata:80,carote:40,cipolle:30|Rosola la carne a bocconi.;Stufa con verdure e passata.;Servi sulla polenta.
+Polenta e merluzzo in umido|🐟|35|f|polenta|polenta:75,merluzzo:140,passata:100,olive:15,cipolle:20|Fai il sugo con cipolla e olive.;Cuoci il merluzzo.;Servi sulla polenta.
+Frittata di zucchine|🍳|20|fa|uova|uova:1.7,zucch:130,grana:10,pane:60|Rosola le zucchine.;Aggiungi uova e formaggio.;Cuoci e servi con pane.
+Frittata di cipolle|🧅|30|fa|uova|uova:1.7,cipolle:100,grana:10,pane:60|Stufa le cipolle.;Versa le uova.;Cuoci da entrambi i lati.
+Frittata di patate e cotto|🥔|35|fa|uova|uova:1.5,patate:130,cotto:30,cipolle:20|Cuoci le patate a fettine.;Unisci uova e prosciutto.
+Frittata di pasta|🍝|30|f|uova|pasta:50,uova:1,mozz:30,grana:10,passata:40|Lessa la pasta e condisci.;Aggiungi le uova.;Cuoci in padella.
+Frittata di verdure al forno|🫑|35|oa|uova|uova:1.7,peper:60,zucch:60,cipolle:30,pane:60|Taglia le verdure.;Unisci alle uova.;Cuoci a 180° per 20 minuti.
+Frittata di funghi|🍄|25|f|uova|uova:1.7,funghi:100,grana:10,pane:60|Cuoci i funghi.;Versa le uova.
+Frittata al prosciutto crudo|🍳|15|f|uova|uova:2,crudo:25,pane:80,insal:40|Fai la frittata.;Servi con crudo, pane e insalata.
+Uova strapazzate e pane|🍳|10|f|uova|uova:2,burro:10,pane:90,pomod:80|Cuoci le uova nel burro mescolando.;Servi con pane e pomodori.
+Uova in purgatorio con mozzarella|🍅|20|f|uova|uova:2,passata:120,mozz:40,pane:70|Scalda il sugo.;Rompi le uova e aggiungi mozzarella.;Copri 6 minuti.
+Uova e piselli|🍳|20|f|uova|uova:2,piselli:120,cipolle:25,pane:70|Stufa i piselli.;Rompi sopra le uova.
+Uova e spinaci al forno|🥬|25|oa|uova|uova:2,spinaci:150,grana:12,pane:60|Metti gli spinaci in teglia.;Aggiungi le uova.;Forno 190° per 12 minuti.
+Uova sode in insalata di patate|🥔|30|f|uova|uova:1.5,patate:220,fagiolini:100,olive:10|Lessa uova, patate e fagiolini.;Taglia e condisci.
+Omelette prosciutto e scamorza|🧀|15|f|uova|uova:2,cotto:30,scamorza:30,pane:60,insal:40|Cuoci le uova sbattute.;Farcisci e richiudi.
+Shakshuka di peperoni|🫑|30|f|uova|uova:2,peper:120,passata:100,cipolle:30,pane:70|Stufa peperoni e cipolla.;Aggiungi passata.;Cuoci dentro le uova.
+Cotoletta di pollo e patate al forno|🍗|45|oa|carne|pollo:130,pangr:25,uova:.4,patate:200|Impana il pollo.;Cuoci con le patate a 200°.
+Scaloppine ai funghi|🍄|25|f|carne|lonza:130,funghi:100,farina:8,pane:60|Infarina le fettine.;Rosolale.;Aggiungi i funghi.
+Scaloppine al limone di lonza|🍋|20|f|carne|lonza:130,limoni:50,farina:8,burro:10,insal:50,pane:60|Infarina e rosola.;Sfuma col limone.
+Lonza al latte|🥛|50|f|carne|lonza:140,latte:100,cipolle:20,patate:180|Rosola la lonza.;Copri di latte e stufa.;Servi con patate.
+Arista al forno con patate|🍖|60|o|carne|lonza:150,patate:220,carote:60|Condisci carne e verdure.;Forno 190° per 45 minuti.
+Spezzatino di lonza e piselli|🍲|45|f|carne|lonza:130,piselli:100,passata:80,cipolle:30,pane:60|Rosola la carne.;Aggiungi piselli e passata.;Stufa 30 minuti.
+Involtini di lonza al sugo|🍖|40|f|carne|lonza:120,cotto:30,scamorza:25,passata:100,pane:60|Farcisci le fettine e arrotola.;Rosola.;Cuoci nel sugo.
+Saltimbocca di pollo|🍗|20|f|carne|pollo:120,crudo:25,burro:10,insal:50,pane:60|Fissa il crudo sul pollo.;Cuoci nel burro.
+Straccetti di pollo ed erbette|🍗|20|f|carne|pollo:140,erbette:100,pomod:80,pane:60|Taglia il pollo a strisce.;Saltalo.;Unisci le verdure.
+Pollo ai peperoni|🫑|35|f|carne|pollo:130,peper:150,cipolle:30,pane:70|Rosola il pollo.;Aggiungi peperoni e cipolla.
+Pollo alla cacciatora|🍗|55|f|carne|cosce:250,passata:100,olive:15,carote:30,cipolle:30,pane:60|Rosola il pollo.;Aggiungi verdure e passata.;Cuoci 40 minuti.
+Cosce di pollo croccanti e verdure|🍗|50|oa|carne|cosce:250,zucch:100,peper:80,carote:60|Condisci tutto con spezie.;Forno 200° per 45 minuti.
+Pollo allo yogurt al forno|🍗|40|oa|carne|pollo:140,yogurt:50,pomod:100,cetrioli:80,pane:60|Marina il pollo nello yogurt.;Cuoci a 200°.;Servi con insalata.
+Spiedini di pollo e verdure|🍢|30|oa|carne|pollo:130,zucch:80,peper:80,cipolle:30,pane:50|Infilza a cubetti.;Cuoci a 200° per 20 minuti.
+Insalata di pollo|🥗|25|f|carne|pollo:120,insal:60,pomod:80,carote:40,yogurt:30,pane:60|Lessa o griglia il pollo.;Sfilaccia.;Condisci con yogurt.
+Polpette al forno e insalata|🧆|40|oa|carne|macin:110,uova:.3,pangr:20,grana:8,insal:60,pane:50|Impasta.;Forma le polpette.;Forno 190° per 20 minuti.
+Polpette in bianco al limone|🍋|30|f|carne|macin:110,uova:.3,pangr:20,limoni:30,farina:8,pane:60|Forma le polpette.;Rosola e sfuma col limone.
+Polpettone con patate|🍖|70|o|carne|macin:110,uova:.4,pangr:20,grana:10,patate:200|Impasta e forma il polpettone.;Forno 180° per 50 minuti con le patate.
+Hamburger al piatto con verdure|🍔|20|f|carne|macin:130,pomod:100,insal:50,pane:80|Forma gli hamburger.;Cuoci e servi con verdure.
+Peperoni ripieni di carne|🫑|60|o|carne|peper:200,macin:80,riso:25,passata:60,grana:10|Svuota i peperoni.;Farcisci con carne e riso lessato.;Forno 180° per 40 minuti.
+Zucchine ripiene|🥒|50|oa|carne|zucch:220,macin:80,uova:.3,pangr:15,grana:10,passata:60|Svuota le zucchine.;Riempi e cuoci a 190° per 30 minuti.
+Salsiccia e lenticchie|🌭|45|f|carne|salsic:100,lenticchie:60,carote:30,cipolle:30,passata:40|Cuoci le lenticchie.;Rosola la salsiccia e unisci.
+Salsiccia e patate al forno|🌭|45|oa|carne|salsic:120,patate:220,cipolle:30|Metti tutto in teglia.;Forno 200° per 40 minuti.
+Salsiccia e broccoli in padella|🥦|25|f|carne|salsic:110,broccoli:200,pane:70|Rosola la salsiccia.;Aggiungi i broccoli.
+Salsiccia e fagioli all'uccelletto|🫘|35|f|carne|salsic:100,fagioli:120,passata:80,pane:60|Rosola la salsiccia.;Aggiungi fagioli, passata e salvia.
+Wurstel, patate e cipolle|🌭|30|fa|carne|wurstel:100,patate:220,cipolle:60|Cuoci patate e cipolle.;Aggiungi i wurstel a rondelle.
+Wurstel in sfoglia|🥐|30|oa|sfoglia|wurstel:80,sfoglia:70,uova:.2,insal:60|Arrotola i wurstel nella sfoglia.;Spennella e cuoci a 190°.
+Bresaola, insalata e grana|🥩|10|-|carne|bresaola:60,insal:60,grana:15,limoni:20,pane:90|Stendi la bresaola.;Condisci con limone e formaggio.
+Prosciutto crudo, mozzarella e pomodori|🍅|10|-|formaggio|crudo:50,mozz:100,pomod:150,pane:90|Affetta.;Componi il piatto.
+Insalata greca con pane|🥒|15|-|insalata|feta:70,cetrioli:100,pomod:150,olive:20,cipolle:20,pane:80|Taglia le verdure.;Aggiungi feta e origano.
+Insalata di ceci, tonno e cipolla|🥗|10|-|legumi|ceci:120,tonno:50,cipolle:25,pomod:100,pane:70|Sgocciola e mescola.;Condisci.
+Insalata di fagioli e cipolla|🫘|10|-|legumi|fagioli:140,tonno:50,cipolle:30,pane:70|Unisci fagioli, tonno e cipolla.
+Insalata di finocchi, olive e sgombro|🐟|10|-|pesce|sgombro:70,finocchi:180,olive:20,pane:80|Affetta sottile i finocchi.;Aggiungi sgombro e olive.
+Insalatona con uova e tonno|🥗|20|f|insalata|insal:80,uova:1,tonno:40,pomod:100,carote:40,pane:70|Rassoda le uova.;Componi l'insalata.
+Caprese con pane|🍅|10|-|formaggio|mozz:125,pomod:180,pane:90,olive:10|Affetta e alterna.;Condisci.
+Insalata di patate e wurstel|🥔|30|f|patate|patate:250,wurstel:80,cetrioli:50,yogurt:40|Lessa le patate.;Unisci wurstel e cetrioli.;Condisci con yogurt.
+Vellutata di zucca|🎃|35|fm|verdure|zucca:200,patate:80,cipolle:25,pane:70,grana:8|Cuoci a pezzi.;Frulla.;Servi con crostini.
+Vellutata di cavolfiore|🥬|30|fm|verdure|cavolfiore:200,patate:80,cipolle:25,pane:70,grana:10|Cuoci e frulla.;Servi con crostini.
+Vellutata di broccoli|🥦|30|fm|verdure|broccoli:200,patate:80,latte:50,pane:70|Cuoci e frulla col latte.
+Vellutata di zucchine e stracchino|🥒|25|fm|verdure|zucch:220,patate:60,stracchino:40,pane:70|Cuoci.;Frulla con lo stracchino.
+Vellutata di finocchi|🌿|30|fm|verdure|finocchi:200,patate:90,latte:50,grana:8,pane:70|Cuoci e frulla.
+Zuppa di cipolle gratinata|🧅|50|o|verdure|cipolle:200,farina:8,burro:10,pane:80,scamorza:40|Stufa le cipolle.;Aggiungi farina e acqua.;Gratina col pane.
+Zuppa di ceci|🥣|30|f|legumi|ceci:140,carote:30,cipolle:30,passata:40,pane:70|Soffriggi.;Aggiungi ceci e acqua.;Frulla una parte.
+Zuppa di fagioli e erbette|🥣|30|f|legumi|fagioli:130,erbette:100,cipolle:25,passata:40,pane:70|Soffriggi la cipolla.;Cuoci fagioli ed erbette.
+Zuppa di lenticchie e zucca|🥘|45|f|legumi|lenticchie:60,zucca:120,cipolle:30,pane:60|Cuoci tutto in acqua.;Servi con pane.
+Minestrone con crostini|🥕|30|f|verdure|minestrone:300,pane:80,grana:12|Cuoci il minestrone.;Servi con crostini.
+Ceci e spinaci in umido|🥬|25|f|legumi|ceci:140,spinaci:150,passata:60,pane:70|Ripassa gli spinaci.;Aggiungi ceci e passata.
+Lenticchie in umido e uovo|🍳|45|f|legumi|lenticchie:65,passata:80,carote:30,uova:1,pane:60|Cuoci le lenticchie.;Aggiungi l'uovo al tegamino.
+Burger di ceci|🧆|30|fa|legumi|ceci:130,pangr:20,uova:.3,insal:50,pane:80,pomod:60|Schiaccia i ceci.;Impasta e forma.;Cuoci e farcisci.
+Polpette di lenticchie al sugo|🧆|55|f|legumi|lenticchie:60,pangr:25,uova:.3,grana:10,passata:120,pane:50|Lessa e schiaccia le lenticchie.;Forma le polpette.;Cuoci nel sugo.
+Farinata di verdure e fagioli|🫘|30|oa|legumi|fagioli:100,farina:30,uova:.5,zucch:100,insal:50|Frulla fagioli, farina e uova.;Unisci zucchine.;Cuoci in teglia a 200°.
+Melanzane ripiene|🍆|55|oa|verdure|melanz:250,pangr:30,uova:.4,grana:15,passata:60,pane:40|Svuota le melanzane.;Farcisci con la polpa e il resto.;Forno 190°.
+Parmigiana di zucchine|🥒|45|oa|verdure|zucch:250,passata:100,mozz:60,grana:12,pane:60|Griglia le zucchine.;Alterna con sugo e mozzarella.;Forno 190°.
+Finocchi gratinati e prosciutto|🌿|35|oa|verdure|finocchi:220,besciamella:80,cotto:60,grana:10,pane:60|Lessa i finocchi.;Copri con besciamella.;Gratina.
+Cavolfiore gratinato|🥬|35|oa|verdure|cavolfiore:250,besciamella:100,scamorza:35,pane:60|Lessa il cavolfiore.;Copri e gratina.
+Gateau di patate|🥔|60|o|patate|patate:250,uova:.4,cotto:30,mozz:40,grana:10,pangr:10|Schiaccia le patate lesse.;Unisci tutto.;Forno 190° per 30 minuti.
+Patate e funghi trifolati con uovo|🍄|35|f|patate|patate:200,funghi:120,uova:1.2|Rosola le patate.;Aggiungi funghi.;Completa con l'uovo.
+Patate al forno con salsa allo yogurt e tonno|🥔|45|oa|patate|patate:300,yogurt:60,tonno:50,insal:40|Cuoci le patate.;Condisci con yogurt e tonno.
+Crocchette di patate|🥔|50|oa|patate|patate:250,uova:.5,grana:15,pangr:25,insal:60|Schiaccia le patate.;Forma le crocchette e impana.;Cuoci a 200°.
+Merluzzo alla pizzaiola|🐟|25|f|pesce|merluzzo:150,passata:100,olive:15,pane:70|Scalda il sugo con origano.;Cuoci il pesce.
+Merluzzo al limone e fagiolini|🍋|25|fm|pesce|merluzzo:150,limoni:30,fagiolini:150,pane:60|Cuoci i fagiolini.;Cuoci il pesce col limone.
+Bocconcini di merluzzo impanati|🐠|30|oa|pesce|merluzzo:150,pangr:25,uova:.3,patate:180|Impana il pesce.;Cuoci con le patate a 200°.
+Merluzzo con peperoni|🫑|30|f|pesce|merluzzo:140,peper:150,cipolle:30,pane:60|Stufa i peperoni.;Adagia il pesce.
+Polpette di merluzzo|🧆|35|oa|pesce|merluzzo:120,patate:100,pangr:20,uova:.3,insal:60|Lessa pesce e patate.;Impasta.;Cuoci a 200°.
+Zuppetta di merluzzo|🍲|30|f|pesce|merluzzo:140,passata:80,patate:120,cipolle:25,pane:50|Cuoci le patate nel sugo.;Aggiungi il pesce.
+Pesce spada alla siciliana|🐟|25|f|pesce|spada:130,pomod:100,olive:20,pane:80|Scotta il pesce.;Aggiungi pomodori e olive.
+Spada impanato e insalata|🐟|20|oa|pesce|spada:130,pangr:20,insal:60,pomod:60,pane:60|Impana.;Cuoci a 200° per 12 minuti.
+Calamari e piselli|🦑|40|f|pesce|calamari:140,piselli:120,passata:60,pane:60|Rosola i calamari.;Aggiungi piselli e passata.;Stufa 30 minuti.
+Calamari ripieni|🦑|50|fo|pesce|calamari:160,pangr:30,uova:.3,passata:100,grana:8,pane:40|Riempi i calamari.;Cuoci nel sugo.
+Calamari gratinati|🦑|30|oa|pesce|calamari:160,pangr:25,insal:60,pane:60|Condisci col pangrattato.;Cuoci a 190°.
+Guazzetto di gamberi|🦐|20|f|pesce|gamberi:110,pomod:120,pane:100|Scalda aglio e pomodori.;Aggiungi i gamberi.
+Gamberi e zucchine con riso|🦐|25|f|pesce|gamberi:80,zucch:150,riso:60|Lessa il riso.;Salta gamberi e zucchine.
+Impepata di cozze con crostoni|🦪|25|f|pesce|cozze:450,pane:100,limoni:20|Pulisci le cozze.;Aprile con pepe in pentola.;Servi col pane.
+Zuppa di cozze al pomodoro|🦪|30|f|pesce|cozze:400,passata:100,pane:90|Fai un sugo leggero.;Aggiungi le cozze e copri.
+Insalata di mare tiepida|🦐|30|f|pesce|gamberi:60,calamari:80,finocchi:80,limoni:30,pane:70|Lessa il pesce.;Condisci con limone e finocchi.
+Sgombro, patate e fagiolini|🐟|30|f|pesce|sgombro:80,patate:180,fagiolini:100,olive:10|Lessa le verdure.;Unisci lo sgombro.
+Piadina crudo e stracchino|🫓|10|fm|pane|piadina:120,crudo:40,stracchino:50,insal:30|Scalda la piadina.;Farcisci.
+Piadina cotto e scamorza|🫓|10|fm|pane|piadina:120,cotto:50,scamorza:40,pomod:70|Farcisci.;Scalda finché fila.
+Piadina pollo e yogurt|🫓|20|f|pane|piadina:120,pollo:90,yogurt:30,insal:30,pomod:60|Cuoci il pollo a strisce.;Farcisci.
+Piadina salsiccia e peperoni|🫓|25|f|pane|piadina:120,salsic:70,peper:90|Cuoci salsiccia e peperoni.;Farcisci.
+Piadina tonno e verdure|🫓|10|fm-|pane|piadina:120,tonno:50,pomod:80,insal:30,olive:10|Farcisci a freddo o scalda.
+Toast al forno cotto e mozzarella|🥪|15|oa|pane|pane:130,cotto:50,mozz:60,insal:50|Farcisci il pane.;Tosta.
+Bruschette pomodoro e mozzarella|🍞|15|oa|pane|pane:130,pomod:120,mozz:70|Tosta il pane.;Copri e passa in forno.
+Crostoni funghi e stracchino|🍞|20|oaf|pane|pane:130,funghi:120,stracchino:60,insal:50|Cuoci i funghi.;Spalma e tosta.
+Panini con frittata e zucchine|🥪|20|f|pane|pane:130,uova:1.2,zucch:80,grana:8|Fai la frittata di zucchine.;Farcisci il pane.
+Panino con hamburger di lonza|🥪|20|f|pane|pane:130,lonza:100,insal:30,pomod:60,scamorza:25|Scotta le fettine.;Farcisci.
+Pizza di pane in padella|🍕|20|fo|pane|pane:130,passata:70,mozz:80,olive:10|Metti sugo e mozzarella sulle fette.;Cuoci coperto.
+Pappa al pomodoro|🍅|30|f|pane|pane:110,passata:180,grana:10,cipolle:25|Soffriggi la cipolla.;Aggiungi passata, acqua e pane raffermo.;Cuoci mescolando.
+Frittelle di pane e verdure|🧆|30|fa|pane|pane:80,uova:.8,latte:50,zucch:100,grana:12,insal:50|Ammolla il pane.;Impasta col resto.;Cuoci a cucchiaiate.
+Torta salata zucchine e scamorza|🥧|40|oa|sfoglia|sfoglia:70,zucch:130,scamorza:40,uova:.5,insal:40|Rosola le zucchine.;Farcisci la sfoglia.;Forno 190°.
+Torta salata patate e cotto|🥧|45|oa|sfoglia|sfoglia:70,patate:120,cotto:40,scamorza:30,uova:.4|Lessa le patate a fette.;Componi.;Forno 190°.
+Torta salata ai funghi|🍄|40|oa|sfoglia|sfoglia:70,funghi:110,ricotta:60,uova:.4,grana:10|Cuoci i funghi.;Unisci ricotta e uovo.;Forno 190°.
+Torta salata broccoli e salsiccia|🥦|45|oa|sfoglia|sfoglia:70,broccoli:120,salsic:60,uova:.4|Cuoci salsiccia e broccoli.;Farcisci.;Forno 190°.
+Torta salata peperoni e feta|🫑|40|oa|sfoglia|sfoglia:70,peper:130,feta:40,uova:.5,insal:40|Stufa i peperoni.;Farcisci.;Forno 190°.
+Strudel salato di verdure|🥐|45|oa|sfoglia|sfoglia:70,erbette:100,ricotta:60,grana:10,uova:.3|Cuoci le erbette.;Arrotola con ricotta.;Forno 190°.
+Rustico pomodoro e mozzarella|🥐|30|oa|sfoglia|sfoglia:70,passata:60,mozz:60,insal:60|Farcisci la sfoglia.;Forno 200° per 20 minuti.
+Zuppa di verdure e uovo|🥚|30|f|verdure|minestrone:250,uova:1,pane:70,grana:10|Cuoci il minestrone.;Rompi dentro l'uovo.
+Erbette, ricotta e uova|🥬|20|f|verdure|erbette:200,ricotta:70,uova:1,pane:80|Ripassa le erbette.;Servi con ricotta e uovo.
+Scamorza alla piastra e verdure grigliate|🧀|25|foa|formaggio|scamorza:90,melanz:120,zucch:100,pane:80|Griglia le verdure.;Scotta la scamorza.
+Feta al forno con pomodori|🍅|25|oa|formaggio|feta:80,pomod:180,olive:15,pane:90|Metti feta e pomodori in teglia.;Cuoci a 200°.
+Sformato di spinaci|🥬|45|oa|verdure|spinaci:180,besciamella:70,uova:.7,grana:15,pane:60|Mescola tutto.;Forno 180° per 30 minuti.
+Broccoli, patate e uova al forno|🥦|35|oa|verdure|broccoli:150,patate:150,uova:1.2,grana:10|Lessa le verdure.;Aggiungi le uova.;Gratina.
+`.trim().split("\n").map(l=>{const[n,e,m,c,b,ing,st]=l.split("|");return[n,e,+m,c,b,Object.fromEntries(ing.split(",").map(x=>{const[k,q]=x.split(":");return[k,+q]})),st.split(";")]}));
+const EQ={f:"Fuochi",o:"Forno",a:"Friggitrice ad aria",m:"Microonde"},AL={glutine:"Glutine",lattosio:"Lattosio",uova:"Uova",pesce:"Pesce",mare:"Crostacei e molluschi",noci:"Frutta a guscio (pesto)"};
 const DAYS=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
 const KEY="menufurbo-v2";
 // conservazione, valori indicativi (vale sempre l'etichetta):
@@ -140,7 +386,13 @@ merluzzo:[1,0,0,1],piselli:[1,0,0,1],spinaci:[1,0,0,1],
 pane:[3,3,400,1],piadina:[0,3,330,1],sfoglia:[0,2,230,0],gnocchi:[0,2,500,0],
 latte:[0,3,1000,0],mozz:[0,1,125,0],ricotta:[0,3,250,0],grana:[0,7,100,0],
 passata:[0,4,500,0],ceci:[0,3,360,0],fagioli:[0,3,360,0],tonno:[0,2,70,0],olive:[0,10,340,0],
-insal:[4,2,200,0],pomod:[6,0,0,0],zucch:[6,0,0,0],peper:[7,0,0,0],melanz:[7,0,0,0],zucca:[6,3,400,0]};
+insal:[4,2,200,0],pomod:[6,0,0,0],zucch:[6,0,0,0],peper:[7,0,0,0],melanz:[7,0,0,0],zucca:[6,3,400,0],
+funghi:[3,2,500,0],finocchi:[7,0,0,0],cetrioli:[6,0,0,0],erbette:[3,2,200,0],
+broccoli:[1,0,0,1],cavolfiore:[1,0,0,1],fagiolini:[1,0,0,1],minestrone:[1,0,0,1],vongole:[1,0,0,1],
+pancetta:[0,3,200,1],cotto:[0,3,120,0],crudo:[0,3,100,0],speck:[0,4,100,0],bresaola:[0,2,80,0],wurstel:[0,3,100,1],
+ripiena:[0,2,250,1],tortelloni:[0,2,250,1],fettuccine:[0,2,250,1],lasagne:[0,2,250,0],
+panna:[0,3,200,0],besciamella:[0,3,200,0],scamorza:[0,5,250,0],stracchino:[0,3,100,0],feta:[0,5,200,0],yogurt:[0,3,150,0],
+pesto:[0,5,190,0],sgombro:[0,2,250,0],lonza:[2,1,280,1],gamberi:[1,1,250,0],calamari:[1,0,0,1],cozze:[1,0,0,0],spada:[1,0,0,1]};
 // volantini: valgono solo tra le due date, poi spariscono da soli
 const FLYERS={
 conad:{zones:["Lazio"],from:"2026-12-10",to:"2026-12-31",items:{pasta:[[500,.49,"Barilla, con Carta Insieme"]],latte:[[1000,.75,"Latte Granarolo, con Carta Insieme"]],
@@ -159,7 +411,7 @@ const dm=d=>d.slice(8)+"/"+d.slice(5,7);
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const ZONES=["Abruzzo","Basilicata","Calabria","Campania","Emilia-Romagna","Friuli-Venezia Giulia","Lazio","Liguria","Lombardia","Marche","Molise","Piemonte","Puglia","Sardegna","Sicilia","Toscana","Trentino-Alto Adige","Umbria","Valle d'Aosta","Veneto"];
 const flyer=shop=>{const f=FLYERS[shop],t=today();return f&&f.zones.includes(S.zone)&&t>=f.from&&t<=f.to?f:null};
-const fresh=()=>({step:0,shops:[],pasta:null,prefer:{},prev:null,zone:"Lazio",mine:{conad:{},pam:{},ins:{}},home:{},extra:[],codes:{},v:4,shopDay:5,freezer:true,people:3,days:[0,1,2,3,4,5,6],meals:["Pranzo","Cena"],budget:70,eq:["f","o"],avoid:[],plan:null,have:{},tab:"menu"});
+const fresh=()=>({step:0,shops:[],pasta:null,prefer:{},hist:[],zone:"Lazio",mine:{conad:{},pam:{},ins:{}},home:{},extra:[],codes:{},v:4,shopDay:5,freezer:true,people:3,days:[0,1,2,3,4,5,6],meals:["Pranzo","Cena"],budget:70,eq:["f","o"],avoid:[],plan:null,have:{},tab:"menu"});
 let S=fresh();
 let replan=false;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){if(!s.shops&&s.shop)s.shops=[s.shop];
@@ -225,19 +477,21 @@ function penalty(plan){const c={},b={};let p=0;plan.forEach((r,j)=>{p+=(c[r]||0)
   for(const k in b)p+=Math.max(0,b[k]-Math.ceil(plan.length/4))*1.2;
   // almeno qualche secondo di carne e pesce, se non esclusi
   if(!S.avoid.includes("vegetariano"))for(const t of["carne","pesce"])if(!S.avoid.includes(t))p+=Math.max(0,Math.round(plan.length/7)-plan.filter(i=>Object.keys(R[i][5]).some(k=>I[k][3]===t)).length)*4;
-  if(S.prev)p+=plan.filter(r=>S.prev.includes(r)).length*.8;
   const T=track(plan);for(const k in T){const t=T[k],size=(KEEP[k]||[])[2];p+=t.late.length*200;
     if(size)p+=(t.waste+t.left)/size*3}
   return p}
 const score=p=>{const c=cost(p);return c*.15+penalty(p)+Math.max(0,c-S.budget)*20};
 // ricerca locale: parte da menu casuali e cambia un pasto alla volta finché migliora
-function generate(){memo.clear();const pool=allowed(),n=S.days.length*S.meals.length;if(!pool.length||!n)return null;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function rosa(){const all=allowed(),n=S.days.length*S.meals.length,old=new Set(S.hist.flat().concat(S.plan||[]));
+  const nuove=all.filter(i=>!old.has(i)),base=nuove.length>=n*2?nuove:all;return shuffle(base.slice()).slice(0,Math.max(70,n*5))}
+function generate(){memo.clear();const pool=rosa(),n=S.days.length*S.meals.length;if(!pool.length||!n)return null;
   let best=null,bs=1e9;const rnd=()=>pool[Math.random()*pool.length|0];
   for(let t=0;t<6;t++){const p=Array.from({length:n},rnd);let s=score(p);
     for(let k=0;k<1500;k++){const j=Math.random()*n|0,old=p[j];p[j]=rnd();const x=score(p);if(x<=s)s=x;else p[j]=old}
     if(s<bs){bs=s;best=p.slice()}}
   return best}
-function swap(j){const p=S.plan,cur=p[j];const c=allowed().filter(i=>i!==cur).map(i=>{const q=p.slice();q[j]=i;return[i,score(q)+Math.random()*4]}).sort((a,b)=>a[1]-b[1]);
+function swap(j){const p=S.plan,cur=p[j];const c=shuffle(allowed().filter(i=>!p.includes(i)&&!S.hist.flat().includes(i))).slice(0,80).map(i=>{const q=p.slice();q[j]=i;return[i,score(q)+Math.random()*4]}).sort((a,b)=>a[1]-b[1]);
   if(c.length){p[j]=c[0][0];S.have={};save();render()}}
 
 const Q=[
@@ -265,7 +519,7 @@ function add(parent,tag,cls,text){const e=document.createElement(tag);if(cls)e.c
 
 function render(){memo.clear();const app=el("app");app.textContent="";
   const h=add(app,"h1");add(h,"span","","🧺 Menu Furbo");
-  if(S.step)h.append(chip("Ricomincia",false,()=>{S={...fresh(),mine:S.mine,home:S.home,shops:S.shops,pasta:S.pasta,prefer:S.prefer,prev:S.plan||S.prev,zone:S.zone,shopDay:S.shopDay,freezer:S.freezer,extra:S.extra,codes:S.codes};save();render()}));
+  if(S.step)h.append(chip("Ricomincia",false,()=>{S={...fresh(),mine:S.mine,home:S.home,shops:S.shops,pasta:S.pasta,prefer:S.prefer,hist:S.plan?[S.plan,...S.hist].slice(0,4):S.hist,zone:S.zone,shopDay:S.shopDay,freezer:S.freezer,extra:S.extra,codes:S.codes};save();render()}));
   S.step<Q.length?chat(app):result(app);
   scrollTo(0,S.step<Q.length?document.body.scrollHeight:0)}
 function chat(app){
@@ -315,8 +569,8 @@ function result(app){
         const late=Object.keys(T).filter(x=>T[x].late.includes(k));
         if(late.length)add(o,"div","mut warn",`⚠️ ${late.map(x=>I[x][0].toLowerCase()).join(", ")}: non regge fino a questo giorno. Cambia ricetta o compralo più tardi.`);
         const s=chip("🔄",false,()=>swap(k));s.setAttribute("aria-label","Cambia ricetta");row.append(s)})})
-    const g=add(app,"div","chips");g.append(chip("Nuovo menu (ricette diverse)",false,()=>{S.prev=S.plan;S.plan=generate();S.have={};save();render()}));
-    add(app,"div","mut",`Scelgo tra ${allowed().length} ricette adatte a voi (su ${R.length}): spendo poco, evito ripetizioni e la stessa base due volte di fila, metto un po' di carne e pesce, non lascio scadere nulla${S.prev?", e cambio rispetto al menu di prima":""}. Il menu resta finché non ne chiedi uno nuovo.`)}
+    const g=add(app,"div","chips");g.append(chip("Nuovo menu (ricette diverse)",false,()=>{const nuovo=generate();S.hist=[S.plan,...S.hist].slice(0,4);S.plan=nuovo;S.have={};save();render()}));
+    add(app,"div","mut",`Scelgo tra ${allowed().length} ricette adatte a voi (su ${R.length}): spendo poco, evito ripetizioni e la stessa base due volte di fila, metto un po' di carne e pesce, non lascio scadere nulla e non ripesco quelle degli ultimi 4 menu. Il menu resta finché non ne chiedi uno nuovo.`)}
   else if(S.tab==="spesa")list(app);
   else pantry(app);
   const nav=add(app,"nav");[["menu","📅 Menu"],["spesa","🛒 Spesa"],["casa","🏠 Dispensa"]].forEach(([k,t])=>nav.append(chip(t,S.tab===k,()=>{S.tab=k;save();render()})))}
@@ -354,9 +608,14 @@ Rispondi solo con JSON: {"trovati":[{"k":"chiave","q":numero}],"altro":["nome"]}
     catch(e){msg.textContent=e.code==="not_granted"?"Serve il tuo permesso per leggere le foto.":e.code==="rate_limited"?"Troppe richieste: riprova più tardi.":"Non sono riuscito a leggere le foto. Riprova o scrivi a mano."}
     b.disabled=false;inp.value=""}})}
 // ---- solo nell'APK: codice a barre e prezzi scaricati da internet
-const RULES=[["gnocchi",/gnocchi/],["passata",/passata|polpa di pomodoro|tomato purees|strained tomato/],["ceci",/ceci|chickpea/],["fagioli",/fagiol|borlotti|cannellini|beans/],["lenticchie",/lenticch|lentil/],["tonno",/tonno|tuna/],["olive",/\bolive\b|\bolives\b/],["pangr",/pangrattato|pan grattato|breadcrumb/],["farina",/farina|flour/],["piadina",/piadin/],["sfoglia",/sfoglia|puff pastr/],["couscous",/cous ?cous|couscous/],["farro",/\bfarro\b|spelt/],["riso",/\briso\b|\brice(s)?\b/],["pasta",/spaghetti|penne|fusilli|rigatoni|linguine|tagliatelle|pasta|pastas/],["pane",/\bpane\b|bread/],["latte",/\blatte\b|\bmilks?\b/],["mozz",/mozzarella/],["ricotta",/ricotta/],["grana",/grana|parmigiano|parmesan|grattugiato/],["uova",/\buova\b|\beggs?\b/],["salsic",/salsicci|sausage/],["macin",/macinat|minced|ground meat/],["cosce",/cosce|fusi di pollo|chicken legs/],["pollo",/pollo|chicken/],["merluzzo",/merluzzo|\bcod\b|hake/],["piselli",/pisell|\bpeas\b/],["spinaci",/spinac|spinach/],["patate",/patat|potato/],["cipolle",/cipoll|onion/],["carote",/carot/],["zucch",/zucchin|courgette/],["melanz",/melanzan|aubergine|eggplant/],["peper",/peperon|bell pepper/],["pomod",/pomodor|tomato/],["insal",/insalata|lattug|lettuce|salad/],["zucca",/\bzucca\b|pumpkin/],["limoni",/limon|lemon/]];
+const RULES=[["ripiena",/tortellini|cappelletti/],["tortelloni",/tortelloni|ravioli/],["lasagne",/lasagn/],["fettuccine",/fettuccine|tagliatelle|tagliolini|pappardelle/],
+["pesto",/pesto/],["cotto",/prosciutto cotto/],["crudo",/prosciutto crudo|prosciutto di (parma|san daniele)/],["speck",/speck/],["bresaola",/bresaola/],["pancetta",/pancetta/],["wurstel",/w[uü]rstel|wudy/],
+["besciamella",/besciamella/],["panna",/\bpanna\b/],["burro",/\bburro\b|\bbutter\b/],["scamorza",/scamorza|provola/],["stracchino",/stracchino|crescenza/],["feta",/\bfeta\b/],["yogurt",/yogurt greco|greek yogurt/],
+["orzo",/\borzo\b/],["polenta",/polenta/],["sgombro",/sgombro|mackerel/],["lonza",/lonza|arista/],["gamberi",/gamber|mazzancoll|shrimp|prawn/],["calamari",/calamar|totan|squid/],["cozze",/cozze|mussel/],["vongole",/vongole|clam/],["spada",/pesce spada|swordfish/],
+["minestrone",/minestrone/],["broccoli",/broccol/],["cavolfiore",/cavolfiore|cauliflower/],["fagiolini",/fagiolini|green beans/],["funghi",/funghi|champignon|mushroom/],["finocchi",/finocchi/],["cetrioli",/cetriol|cucumber/],["erbette",/erbette|bietol/],
+["gnocchi",/gnocchi/],["passata",/passata|polpa di pomodoro|tomato purees|strained tomato/],["ceci",/ceci|chickpea/],["fagioli",/fagiol|borlotti|cannellini|beans/],["lenticchie",/lenticch|lentil/],["tonno",/tonno|tuna/],["olive",/\bolive\b|\bolives\b/],["pangr",/pangrattato|pan grattato|breadcrumb/],["farina",/farina|flour/],["piadina",/piadin/],["sfoglia",/sfoglia|puff pastr/],["couscous",/cous ?cous|couscous/],["farro",/\bfarro\b|spelt/],["riso",/\briso\b|\brice(s)?\b/],["pasta",/spaghetti|penne|fusilli|rigatoni|linguine|tagliatelle|pasta|pastas/],["pane",/\bpane\b|bread/],["latte",/\blatte\b|\bmilks?\b/],["mozz",/mozzarella/],["ricotta",/ricotta/],["grana",/grana|parmigiano|parmesan|grattugiato/],["uova",/\buova\b|\beggs?\b/],["salsic",/salsicci|sausage/],["macin",/macinat|minced|ground meat/],["cosce",/cosce|fusi di pollo|chicken legs/],["pollo",/pollo|chicken/],["merluzzo",/merluzzo|\bcod\b|hake/],["piselli",/pisell|\bpeas\b/],["spinaci",/spinac|spinach/],["patate",/patat|potato/],["cipolle",/cipoll|onion/],["carote",/carot/],["zucch",/zucchin|courgette/],["melanz",/melanzan|aubergine|eggplant/],["peper",/peperon|bell pepper/],["pomod",/pomodor|tomato/],["insal",/insalata|lattug|lettuce|salad/],["zucca",/\bzucca\b|pumpkin/],["limoni",/limon|lemon/]];
 function guess(p){const nome=(p.product_name_it||p.product_name||"").toLowerCase();
-  if(/biscott|cracker|yogurt|bevanda|drink|gelato|merend|sugo|pesto|cereali|di riso|di soia/.test(nome))return"";
+  if(/biscott|cracker|bevanda|drink|gelato|merend|sugo|cereali|di riso|di soia|tisana/.test(nome)||(/yogurt/.test(nome)&&!/greco/.test(nome)))return"";
   const hit=t=>(RULES.find(([,r])=>r.test(t))||[])[0];
   // prima il nome del prodotto, poi le categorie dalla più precisa
   return hit(nome)||[...(p.categories_tags||[])].reverse().map(c=>hit(c.replace(/^..:/,"").replace(/-/g," "))).find(Boolean)||""}

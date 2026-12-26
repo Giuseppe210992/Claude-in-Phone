@@ -37,3 +37,8 @@ Specifiche (Spec Kit): `specs/001-prezzi-veri/`.
 
 - Con più negozi, ogni prodotto va dove costa meno con un prezzo vero; le stime non decidono. Si può fissare il negozio di un prodotto.
 - Pasta: 80 g a persona consigliati (porzione standard CREA), modificabili in totale; nelle zuppe la metà.
+
+## Ricettario
+
+- 233 ricette scritte per l’app (piatti della cucina di casa; dosi e passaggi non provati in cucina).
+- Ogni menu nuovo sorteggia una rosa di ricette ed esclude quelle degli ultimi 4 menu.

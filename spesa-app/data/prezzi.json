@@ -1,6 +1,6 @@
 {
  "version": 1,
- "date": "25/12/2026",
+ "date": "26/12/2026",
  "prices": {
   "conad": {
    "pasta": [
@@ -187,6 +187,129 @@
      90,
      0.99,
      "Lattughino Conad"
+    ]
+   ],
+   "pancetta": [
+    [
+     200,
+     2.19,
+     "Pancetta a cubetti Conad"
+    ]
+   ],
+   "cotto": [
+    [
+     80,
+     1.39,
+     "Cotto Freschi&Soffici Conad"
+    ],
+    [
+     120,
+     1.69,
+     "Cotto alta qualità Conad"
+    ],
+    [
+     400,
+     4.99,
+     "Cotto Conad 400 g"
+    ]
+   ],
+   "panna": [
+    [
+     200,
+     0.95,
+     "Panna per cucinare Conad"
+    ],
+    [
+     375,
+     1.99,
+     "Panna Conad x3"
+    ]
+   ],
+   "scamorza": [
+    [
+     250,
+     2.49,
+     "Scamorza Conad"
+    ]
+   ],
+   "feta": [
+    [
+     200,
+     2.99,
+     "Feta DOP Conad"
+    ]
+   ],
+   "ripiena": [
+    [
+     250,
+     1.59,
+     "Tortellini con carne Conad"
+    ]
+   ],
+   "fettuccine": [
+    [
+     250,
+     0.95,
+     "Tagliatelle all'uovo Conad"
+    ]
+   ],
+   "orzo": [
+    [
+     400,
+     1.29,
+     "Orzo perlato Conad"
+    ]
+   ],
+   "lonza": [
+    [
+     200,
+     2.5,
+     "Fettine di lonza Conad"
+    ]
+   ],
+   "minestrone": [
+    [
+     1000,
+     2.49,
+     "Minestrone 15 verdure Conad"
+    ]
+   ],
+   "fagiolini": [
+    [
+     600,
+     1.79,
+     "Fagiolini finissimi Conad"
+    ]
+   ],
+   "erbette": [
+    [
+     1000,
+     2.69,
+     "Biete erbette surgelate Conad"
+    ]
+   ],
+   "wurstel": [
+    [
+     100,
+     0.69,
+     "Würstel puro suino Conad"
+    ],
+    [
+     250,
+     1.49,
+     "Würstel puro suino Conad"
+    ]
+   ],
+   "bresaola": [
+    [
+     60,
+     2.69,
+     "Bresaola Conad"
+    ],
+    [
+     90,
+     3.69,
+     "Bresaola Conad"
     ]
    ]
   },
@@ -490,6 +613,279 @@
      500,
      1.69,
      "Limoni"
+    ]
+   ],
+   "funghi": [
+    [
+     500,
+     1.99,
+     "Funghi prataioli"
+    ]
+   ],
+   "finocchi": [
+    [
+     500,
+     1.69,
+     "Finocchi"
+    ]
+   ],
+   "cetrioli": [
+    [
+     350,
+     1.29,
+     "Cetrioli"
+    ]
+   ],
+   "erbette": [
+    [
+     200,
+     0.49,
+     "Erbette"
+    ]
+   ],
+   "broccoli": [
+    [
+     450,
+     1.99,
+     "Broccoli a rosette"
+    ]
+   ],
+   "cavolfiore": [
+    [
+     450,
+     1.99,
+     "Cavolfiore a rosette"
+    ]
+   ],
+   "fagiolini": [
+    [
+     450,
+     1.99,
+     "Fagiolini"
+    ],
+    [
+     1000,
+     2.99,
+     "Fagiolini fini"
+    ]
+   ],
+   "minestrone": [
+    [
+     1000,
+     2.09,
+     "Minestrone di verdure"
+    ]
+   ],
+   "vongole": [
+    [
+     250,
+     2.25,
+     "Vongole surgelate"
+    ]
+   ],
+   "pancetta": [
+    [
+     200,
+     1.49,
+     "Cubetti di pancetta"
+    ]
+   ],
+   "cotto": [
+    [
+     120,
+     1.79,
+     "Prosciutto cotto alta qualità"
+    ],
+    [
+     180,
+     2,
+     "Prosciutto cotto Ecopack"
+    ]
+   ],
+   "crudo": [
+    [
+     100,
+     1.95,
+     "Prosciutto crudo Pam"
+    ]
+   ],
+   "speck": [
+    [
+     100,
+     2.31,
+     "Speck Alto Adige IGP"
+    ]
+   ],
+   "bresaola": [
+    [
+     80,
+     3.29,
+     "Bresaola"
+    ]
+   ],
+   "wurstel": [
+    [
+     100,
+     0.39,
+     "Würstel pollo e tacchino"
+    ],
+    [
+     250,
+     0.79,
+     "Würstel pollo e tacchino"
+    ]
+   ],
+   "ripiena": [
+    [
+     250,
+     1.29,
+     "Cappelletti di carne"
+    ]
+   ],
+   "tortelloni": [
+    [
+     250,
+     1.29,
+     "Tortelloni ricotta e spinaci"
+    ],
+    [
+     500,
+     1.99,
+     "Tortelloni ricotta e spinaci"
+    ]
+   ],
+   "fettuccine": [
+    [
+     250,
+     0.95,
+     "Fettuccine all'uovo Pam"
+    ]
+   ],
+   "lasagne": [
+    [
+     250,
+     0.99,
+     "Lasagne all'uovo Pam"
+    ]
+   ],
+   "burro": [
+    [
+     125,
+     1.09,
+     "Burro Pam (offerta fino al 30/12, poi 1,29)"
+    ],
+    [
+     250,
+     1.95,
+     "Burro Pam"
+    ]
+   ],
+   "panna": [
+    [
+     200,
+     1.42,
+     "Panna da cucina"
+    ]
+   ],
+   "besciamella": [
+    [
+     200,
+     0.79,
+     "Besciamella"
+    ],
+    [
+     500,
+     1.59,
+     "Besciamella"
+    ]
+   ],
+   "scamorza": [
+    [
+     250,
+     2.29,
+     "Scamorza"
+    ]
+   ],
+   "stracchino": [
+    [
+     100,
+     0.99,
+     "Stracchino cremoso"
+    ]
+   ],
+   "feta": [
+    [
+     200,
+     2.49,
+     "Feta DOP"
+    ]
+   ],
+   "yogurt": [
+    [
+     150,
+     0.89,
+     "Yogurt greco bianco"
+    ],
+    [
+     500,
+     2.49,
+     "Yogurt greco 0%"
+    ]
+   ],
+   "polenta": [
+    [
+     500,
+     0.95,
+     "Farina per polenta istantanea"
+    ]
+   ],
+   "pesto": [
+    [
+     190,
+     1.19,
+     "Pesto alla genovese Pam"
+    ]
+   ],
+   "sgombro": [
+    [
+     250,
+     4.89,
+     "Filetti di sgombro sott'olio"
+    ]
+   ],
+   "lonza": [
+    [
+     280,
+     3.47,
+     "Lonza a fette"
+    ]
+   ],
+   "gamberi": [
+    [
+     250,
+     4.47,
+     "Code di mazzancolle (decongelate)"
+    ]
+   ],
+   "calamari": [
+    [
+     300,
+     5.97,
+     "Calamari"
+    ]
+   ],
+   "cozze": [
+    [
+     1000,
+     4.5,
+     "Cozze"
+    ]
+   ],
+   "spada": [
+    [
+     500,
+     6.99,
+     "Trancio di spada"
     ]
    ]
   }
