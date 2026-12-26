@@ -24,3 +24,11 @@ Specifiche (Spec Kit): `specs/001-prezzi-veri/`.
 - Una spesa a settimana, nel giorno scelto; il menu parte da quel giorno.
 - Ogni ingrediente ha limiti indicativi (chiuso dal giorno della spesa, dopo l'apertura, congelabile). Vale sempre l'etichetta. Carne macinata 24 ore e pollo 48 ore: CREA e Ministero della Salute; gli altri sono prudenziali.
 - La dispensa parte vuota: si scrive a mano o da foto (lette da Claude sull'account di chi usa l'app, con conferma prima di salvare).
+
+## App Android (APK)
+
+- Codice in `android/`: mostra `index.html` in una WebView e aggiunge il lettore di codici a barre di Google (serve Google Play Services). Il prodotto si cerca su Open Food Facts.
+- L'APK lo compila GitHub Actions (`.github/workflows/apk.yml`) e lo salva in `apk/menu-furbo.apk`.
+- Firma: con il segreto `KEYSTORE_B64` (password e alias `menufurbo`) gli aggiornamenti si installano sopra. Senza, la firma cambia a ogni build e per aggiornare bisogna disinstallare.
+- Prezzi e volantini: l'app scarica `data/prezzi.json` da questo ramo. Dopo aver cambiato i dati in `index.html`: `node tools/esporta-prezzi.js`, alzando `DATE`.
+- La lettura da foto c'è solo nella versione dentro Claude.

@@ -1,0 +1,49 @@
+name: APK Menu Furbo
+on:
+  push:
+    branches: ["claude/bold-cray-wt7mi8", "main"]
+    paths: ["spesa-app/index.html", "spesa-app/android/**", ".github/workflows/apk.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apk-${{ github.ref }}
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Chiave di firma (se il segreto esiste)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/firma.keystore"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/firma.keystore" >> "$GITHUB_ENV"
+            echo "firma=fissa" >> "$GITHUB_ENV"
+          else
+            echo "firma=provvisoria" >> "$GITHUB_ENV"
+          fi
+      - name: Compila
+        working-directory: spesa-app/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle --no-daemon assembleRelease
+      - name: Salva l'APK nel ramo
+        run: |
+          mkdir -p spesa-app/apk
+          cp spesa-app/android/app/build/outputs/apk/release/app-release.apk spesa-app/apk/menu-furbo.apk
+          echo "build ${{ github.run_number }}, firma $firma" > spesa-app/apk/versione.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add spesa-app/apk
+          git commit -m "APK Menu Furbo build ${{ github.run_number }} [skip ci]"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

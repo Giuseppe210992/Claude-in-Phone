@@ -1,0 +1,42 @@
+plugins { id "com.android.application" }
+
+def numero = (System.getenv("VERSION_CODE") ?: "1") as int
+def chiave = System.getenv("KEYSTORE_FILE")
+
+android {
+    namespace "it.menufurbo.app"
+    compileSdk 35
+    defaultConfig {
+        applicationId "it.menufurbo.app"
+        minSdk 26
+        targetSdk 35
+        versionCode numero
+        versionName "1.0." + numero
+    }
+    signingConfigs {
+        if (chiave) {
+            fissa {
+                storeFile file(chiave)
+                storePassword "menufurbo"
+                keyAlias "menufurbo"
+                keyPassword "menufurbo"
+            }
+        }
+    }
+    buildTypes {
+        release { signingConfig chiave ? signingConfigs.fissa : signingConfigs.debug }
+    }
+    sourceSets { main { assets.srcDirs += layout.buildDirectory.dir("app-web").get().asFile } }
+}
+
+// la pagina dell'app è la stessa di spesa-app/index.html: una sola fonte
+tasks.register("copiaPagina", Copy) {
+    from "../../index.html"
+    into layout.buildDirectory.dir("app-web")
+}
+preBuild.dependsOn "copiaPagina"
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.12.1"
+    implementation "com.google.android.gms:play-services-code-scanner:16.1.0"
+}

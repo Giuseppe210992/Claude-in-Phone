@@ -1,0 +1,718 @@
+{
+ "version": 1,
+ "date": "25/12/2026",
+ "prices": {
+  "conad": {
+   "pasta": [
+    [
+     500,
+     0.59,
+     "Spaghetti o penne Conad"
+    ]
+   ],
+   "riso": [
+    [
+     1000,
+     1.89,
+     "Riso parboiled Conad"
+    ]
+   ],
+   "farro": [
+    [
+     400,
+     1.69,
+     "Farro perlato Conad"
+    ]
+   ],
+   "passata": [
+    [
+     500,
+     0.59,
+     "Passata Conad"
+    ],
+    [
+     700,
+     0.85,
+     "Passata Conad"
+    ]
+   ],
+   "ceci": [
+    [
+     360,
+     0.89,
+     "Ceci Conad"
+    ],
+    [
+     1200,
+     2.09,
+     "Ceci Conad x3"
+    ]
+   ],
+   "fagioli": [
+    [
+     360,
+     0.89,
+     "Borlotti Conad"
+    ],
+    [
+     1200,
+     2.09,
+     "Borlotti Conad x3"
+    ]
+   ],
+   "lenticchie": [
+    [
+     400,
+     1.39,
+     "Lenticchie Conad"
+    ]
+   ],
+   "tonno": [
+    [
+     280,
+     3.15,
+     "Tonno olio d'oliva Conad"
+    ]
+   ],
+   "farina": [
+    [
+     1000,
+     0.65,
+     "Farina 00 Conad"
+    ]
+   ],
+   "pane": [
+    [
+     400,
+     0.85,
+     "Pane bianco Conad"
+    ]
+   ],
+   "piadina": [
+    [
+     400,
+     1.69,
+     "Piadina a spicchi Conad"
+    ]
+   ],
+   "sfoglia": [
+    [
+     230,
+     1.15,
+     "Sfoglia Conad"
+    ]
+   ],
+   "gnocchi": [
+    [
+     500,
+     0.99,
+     "Gnocchi di patate Conad"
+    ]
+   ],
+   "uova": [
+    [
+     6,
+     1.79,
+     "Uova medie Conad x6"
+    ],
+    [
+     10,
+     2.79,
+     "Uova medie Conad x10"
+    ]
+   ],
+   "latte": [
+    [
+     1000,
+     0.89,
+     "Latte UHT Conad"
+    ]
+   ],
+   "mozz": [
+    [
+     125,
+     1.09,
+     "Mozzarella Conad"
+    ],
+    [
+     375,
+     2.49,
+     "3 mozzarelle Conad"
+    ]
+   ],
+   "grana": [
+    [
+     100,
+     1.55,
+     "Grattugiato Conad"
+    ]
+   ],
+   "ricotta": [
+    [
+     250,
+     1.09,
+     "Ricotta Conad"
+    ]
+   ],
+   "pollo": [
+    [
+     400,
+     3.7,
+     "Filetti di petto di pollo Conad"
+    ]
+   ],
+   "merluzzo": [
+    [
+     500,
+     4.65,
+     "Filetti di merluzzo Conad"
+    ]
+   ],
+   "piselli": [
+    [
+     1000,
+     2.49,
+     "Piselli surgelati Conad"
+    ]
+   ],
+   "spinaci": [
+    [
+     1000,
+     2.49,
+     "Spinaci surgelati Conad"
+    ]
+   ],
+   "insal": [
+    [
+     90,
+     0.99,
+     "Lattughino Conad"
+    ]
+   ]
+  },
+  "pam": {
+   "pasta": [
+    [
+     500,
+     0.55,
+     "Pasta di semola Pam"
+    ]
+   ],
+   "riso": [
+    [
+     1000,
+     1.89,
+     "Riso originario Pam"
+    ]
+   ],
+   "farro": [
+    [
+     400,
+     1.59,
+     "Farro perlato Pam"
+    ]
+   ],
+   "couscous": [
+    [
+     500,
+     1.39,
+     "Cous cous Pam"
+    ]
+   ],
+   "passata": [
+    [
+     400,
+     0.69,
+     "Passata Pam"
+    ],
+    [
+     680,
+     0.85,
+     "Passata Pam"
+    ]
+   ],
+   "ceci": [
+    [
+     400,
+     0.49,
+     "Ceci lessati"
+    ],
+    [
+     1200,
+     1.45,
+     "Ceci x3"
+    ]
+   ],
+   "fagioli": [
+    [
+     400,
+     0.49,
+     "Borlotti lessati"
+    ]
+   ],
+   "lenticchie": [
+    [
+     800,
+     1.99,
+     "Lenticchie Colfiorito"
+    ]
+   ],
+   "tonno": [
+    [
+     280,
+     3.15,
+     "Tonno olio d'oliva 2x140 g"
+    ]
+   ],
+   "olive": [
+    [
+     375,
+     1.59,
+     "Olive verdi snocciolate"
+    ]
+   ],
+   "pangr": [
+    [
+     250,
+     0.95,
+     "Pan grattato Pam"
+    ],
+    [
+     500,
+     1.79,
+     "Pan grattato Pam"
+    ]
+   ],
+   "farina": [
+    [
+     1000,
+     0.59,
+     "Farina 00"
+    ]
+   ],
+   "pane": [
+    [
+     400,
+     0.75,
+     "Pane bauletto bianco"
+    ]
+   ],
+   "piadina": [
+    [
+     300,
+     1.39,
+     "Piadina classica Pam"
+    ]
+   ],
+   "sfoglia": [
+    [
+     230,
+     0.95,
+     "Sfoglia Pam"
+    ]
+   ],
+   "gnocchi": [
+    [
+     500,
+     0.99,
+     "Gnocchi di patate"
+    ]
+   ],
+   "uova": [
+    [
+     6,
+     1.99,
+     "Uova a terra x6"
+    ],
+    [
+     10,
+     2.49,
+     "Uova a terra x10"
+    ]
+   ],
+   "latte": [
+    [
+     1000,
+     0.79,
+     "Latte UHT"
+    ]
+   ],
+   "mozz": [
+    [
+     125,
+     0.99,
+     "Mozzarella"
+    ]
+   ],
+   "grana": [
+    [
+     50,
+     1.19,
+     "Grana grattugiato Pam"
+    ],
+    [
+     100,
+     2.35,
+     "Grana grattugiato Pam"
+    ]
+   ],
+   "ricotta": [
+    [
+     250,
+     1.35,
+     "Ricotta fresca"
+    ]
+   ],
+   "pollo": [
+    [
+     400,
+     5.36,
+     "Petto di pollo a fette"
+    ]
+   ],
+   "cosce": [
+    [
+     800,
+     4.48,
+     "Fusi di pollo"
+    ]
+   ],
+   "macin": [
+    [
+     350,
+     3.81,
+     "Macinato misto"
+    ]
+   ],
+   "salsic": [
+    [
+     600,
+     4.99,
+     "Salsiccia luganega"
+    ]
+   ],
+   "merluzzo": [
+    [
+     300,
+     4.49,
+     "Cuori di merluzzo"
+    ]
+   ],
+   "piselli": [
+    [
+     450,
+     1.25,
+     "Piselli surgelati Pam"
+    ]
+   ],
+   "spinaci": [
+    [
+     450,
+     1.99,
+     "Spinaci bio a cubetti"
+    ],
+    [
+     1000,
+     2.19,
+     "Spinaci a cubetti Pam"
+    ]
+   ],
+   "patate": [
+    [
+     800,
+     0.99,
+     "Patate piccole"
+    ],
+    [
+     2000,
+     2.58,
+     "Patate Pam"
+    ]
+   ],
+   "cipolle": [
+    [
+     500,
+     0.99,
+     "Cipolle dorate"
+    ]
+   ],
+   "carote": [
+    [
+     700,
+     0.99,
+     "Carote"
+    ]
+   ],
+   "zucch": [
+    [
+     500,
+     2.19,
+     "Zucchine"
+    ]
+   ],
+   "melanz": [
+    [
+     740,
+     2.21,
+     "Melanzane (peso variabile)"
+    ]
+   ],
+   "peper": [
+    [
+     600,
+     2.39,
+     "Peperoni (peso variabile)"
+    ]
+   ],
+   "pomod": [
+    [
+     500,
+     1.49,
+     "Pomodoro ramato"
+    ]
+   ],
+   "insal": [
+    [
+     250,
+     0.99,
+     "Insalata trocadero"
+    ]
+   ],
+   "zucca": [
+    [
+     400,
+     2.29,
+     "Zucca a medaglioni"
+    ]
+   ],
+   "limoni": [
+    [
+     500,
+     1.69,
+     "Limoni"
+    ]
+   ]
+  }
+ },
+ "flyers": {
+  "conad": {
+   "zones": [
+    "Lazio"
+   ],
+   "from": "2026-12-10",
+   "to": "2026-12-31",
+   "items": {
+    "pasta": [
+     [
+      500,
+      0.49,
+      "Barilla, con Carta Insieme"
+     ]
+    ],
+    "latte": [
+     [
+      1000,
+      0.75,
+      "Latte Granarolo, con Carta Insieme"
+     ]
+    ],
+    "tonno": [
+     [
+      210,
+      1.99,
+      "Tonno Mare Aperto 3x70 g"
+     ]
+    ],
+    "uova": [
+     [
+      10,
+      2.39,
+      "10 uova medie"
+     ]
+    ],
+    "grana": [
+     [
+      100,
+      1.49,
+      "Grattugiato Biraghi"
+     ]
+    ],
+    "macin": [
+     [
+      300,
+      2.98,
+      "Macinato misto"
+     ]
+    ],
+    "pollo": [
+     [
+      300,
+      3.89,
+      "Petto a fette, 12,95 €/kg (vaschetta da circa 300 g)"
+     ]
+    ],
+    "patate": [
+     [
+      1500,
+      2.29,
+      "Patata della Sila, rete"
+     ]
+    ],
+    "pomod": [
+     [
+      500,
+      1.98,
+      "Pomodoro ciliegino"
+     ]
+    ],
+    "insal": [
+     [
+      200,
+      0.99,
+      "Cuore di iceberg"
+     ]
+    ]
+   }
+  },
+  "pam": {
+   "zones": [
+    "Lazio"
+   ],
+   "from": "2026-12-17",
+   "to": "2026-12-31",
+   "items": {
+    "riso": [
+     [
+      1000,
+      1.69,
+      "Riso Gallo per risotti"
+     ]
+    ],
+    "tonno": [
+     [
+      210,
+      2.39,
+      "Tonno Nostromo 3x70 g"
+     ],
+     [
+      840,
+      7.99,
+      "Tonno Pam 12x70 g"
+     ]
+    ],
+    "grana": [
+     [
+      100,
+      1.99,
+      "Parmigiano grattugiato Pam"
+     ]
+    ],
+    "piadina": [
+     [
+      330,
+      0.89,
+      "Gran Piada Roberto, con app Pam"
+     ],
+     [
+      600,
+      2.39,
+      "Piadina romagnola"
+     ]
+    ],
+    "spinaci": [
+     [
+      1000,
+      1.99,
+      "Spinaci in foglia Pam"
+     ]
+    ],
+    "merluzzo": [
+     [
+      300,
+      3.99,
+      "Cuori di merluzzo Ocean 47, con app Pam"
+     ]
+    ],
+    "patate": [
+     [
+      1250,
+      1.89,
+      "Patate buccia gialla, rete"
+     ]
+    ],
+    "salsic": [
+     [
+      600,
+      4.49,
+      "Salsiccia Valserena, sconto in cassa"
+     ]
+    ]
+   }
+  },
+  "ins": {
+   "zones": [
+    "Lazio"
+   ],
+   "from": "2026-12-16",
+   "to": "2026-12-27",
+   "items": {
+    "pasta": [
+     [
+      500,
+      0.79,
+      "Pasta trafilata al bronzo"
+     ]
+    ],
+    "sfoglia": [
+     [
+      265,
+      0.89,
+      "Sfoglia rettangolare"
+     ]
+    ],
+    "merluzzo": [
+     [
+      1000,
+      7.49,
+      "Filetti di merluzzo surgelati"
+     ]
+    ],
+    "olive": [
+     [
+      340,
+      2.29,
+      "Olive verdi denocciolate (peso sgocciolato)"
+     ]
+    ],
+    "insal": [
+     [
+      200,
+      0.99,
+      "Insalata mista"
+     ]
+    ],
+    "limoni": [
+     [
+      750,
+      1.69,
+      "Limoni di Siracusa IGP"
+     ]
+    ],
+    "mozz": [
+     [
+      200,
+      1.59,
+      "Mozzarella fior di latte"
+     ]
+    ],
+    "gnocchi": [
+     [
+      500,
+      1.89,
+      "Gnocchetti tricolore"
+     ]
+    ]
+   }
+  }
+ }
+}

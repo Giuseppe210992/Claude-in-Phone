@@ -64,7 +64,7 @@ melanz:["Melanzane","Frutta e verdura","g",""],peper:["Peperoni","Frutta e verdu
 pomod:["Pomodori","Frutta e verdura","g",""],insal:["Insalata","Frutta e verdura","g",""],
 zucca:["Zucca","Frutta e verdura","g",""],limoni:["Limoni","Frutta e verdura","g",""]};
 // Listino: {ingrediente:[[quantità confezione, prezzo €, prodotto], ...]}. Prezzi senza promozioni, letti il 25/12/2026.
-const DATE="25/12/2026";
+let DATE="25/12/2026";
 const SHOPS={conad:"Conad",pam:"Pam Panorama",ins:"in's"};
 const PRICES={
 conad:{pasta:[[500,.59,"Spaghetti o penne Conad"]],riso:[[1000,1.89,"Riso parboiled Conad"]],farro:[[400,1.69,"Farro perlato Conad"]],
@@ -76,7 +76,7 @@ uova:[[6,1.79,"Uova medie Conad x6"],[10,2.79,"Uova medie Conad x10"]],latte:[[1
 mozz:[[125,1.09,"Mozzarella Conad"],[375,2.49,"3 mozzarelle Conad"]],grana:[[100,1.55,"Grattugiato Conad"]],
 ricotta:[[250,1.09,"Ricotta Conad"]],pollo:[[400,3.70,"Filetti di petto di pollo Conad"]],
 merluzzo:[[500,4.65,"Filetti di merluzzo Conad"]],piselli:[[1000,2.49,"Piselli surgelati Conad"]],spinaci:[[1000,2.49,"Spinaci surgelati Conad"]],
-insal:[[90,.99,"Lattughino Conad, dal tuo scontrino del 07/10/2026"]]},
+insal:[[90,.99,"Lattughino Conad"]]},
 pam:{pasta:[[500,.55,"Pasta di semola Pam"]],riso:[[1000,1.89,"Riso originario Pam"]],farro:[[400,1.59,"Farro perlato Pam"]],
 couscous:[[500,1.39,"Cous cous Pam"]],passata:[[400,.69,"Passata Pam"],[680,.85,"Passata Pam"]],
 ceci:[[400,.49,"Ceci lessati"],[1200,1.45,"Ceci x3"]],fagioli:[[400,.49,"Borlotti lessati"]],lenticchie:[[800,1.99,"Lenticchie Colfiorito"]],
@@ -310,7 +310,7 @@ function pantry(app){
   add(app,"div","chips").append(chip("Svuota la dispensa",false,()=>{if(confirm("Azzerare tutte le quantità in casa?")){S.home={};save();redraw()}}))}
 // foto -> dispensa: la legge Claude, sull'account di chi usa l'app; si conferma prima di salvare
 const sampler=window.claude?window.claude.use("sample").catch(()=>null):Promise.resolve(null);
-function photoBox(box){sampler.then(async sample=>{if(!sample)return;const lim=await sample.limits().catch(()=>null);if(!lim||!lim.images)return;
+function photoBox(box){if(window.Android)scanButton(box);sampler.then(async sample=>{if(!sample)return;const lim=await sample.limits().catch(()=>null);if(!lim||!lim.images)return;
   const inp=add(box,"input");inp.type="file";inp.accept=lim.images.mediaTypes.join(",");inp.multiple=true;inp.hidden=true;inp.setAttribute("aria-label","Foto della dispensa");
   const b=chip("📷 Aggiungi da foto",false,()=>inp.click());b.className="pri";box.append(b);
   const msg=add(box,"div","mut","Fotografa dispensa o frigo. Le quantità sono stimate: le controlli prima di salvarle.");
@@ -321,6 +321,36 @@ Rispondi solo con JSON: {"trovati":[{"k":"chiave","q":numero}],"altro":["nome"]}
       msg.textContent=files.length<inp.files.length?`Ho guardato solo le prime ${files.length} foto.`:"";confirmPhoto(r)}
     catch(e){msg.textContent=e.code==="not_granted"?"Serve il tuo permesso per leggere le foto.":e.code==="rate_limited"?"Troppe richieste: riprova più tardi.":"Non sono riuscito a leggere le foto. Riprova o scrivi a mano."}
     b.disabled=false;inp.value=""}})}
+// ---- solo nell'APK: codice a barre e prezzi scaricati da internet
+const RULES=[["gnocchi",/gnocchi/],["passata",/passata|polpa di pomodoro|tomato purees|strained tomato/],["ceci",/ceci|chickpea/],["fagioli",/fagiol|borlotti|cannellini|beans/],["lenticchie",/lenticch|lentil/],["tonno",/tonno|tuna/],["olive",/\bolive\b|\bolives\b/],["pangr",/pangrattato|pan grattato|breadcrumb/],["farina",/farina|flour/],["piadina",/piadin/],["sfoglia",/sfoglia|puff pastr/],["couscous",/cous ?cous|couscous/],["farro",/\bfarro\b|spelt/],["riso",/\briso\b|\brice(s)?\b/],["pasta",/spaghetti|penne|fusilli|rigatoni|linguine|tagliatelle|pasta|pastas/],["pane",/\bpane\b|bread/],["latte",/\blatte\b|\bmilks?\b/],["mozz",/mozzarella/],["ricotta",/ricotta/],["grana",/grana|parmigiano|parmesan|grattugiato/],["uova",/\buova\b|\beggs?\b/],["salsic",/salsicci|sausage/],["macin",/macinat|minced|ground meat/],["cosce",/cosce|fusi di pollo|chicken legs/],["pollo",/pollo|chicken/],["merluzzo",/merluzzo|\bcod\b|hake/],["piselli",/pisell|\bpeas\b/],["spinaci",/spinac|spinach/],["patate",/patat|potato/],["cipolle",/cipoll|onion/],["carote",/carot/],["zucch",/zucchin|courgette/],["melanz",/melanzan|aubergine|eggplant/],["peper",/peperon|bell pepper/],["pomod",/pomodor|tomato/],["insal",/insalata|lattug|lettuce|salad/],["zucca",/\bzucca\b|pumpkin/],["limoni",/limon|lemon/]];
+function guess(p){const nome=(p.product_name_it||p.product_name||"").toLowerCase();
+  if(/biscott|cracker|yogurt|bevanda|drink|gelato|merend|sugo|pesto|cereali|di riso|di soia/.test(nome))return"";
+  const hit=t=>(RULES.find(([,r])=>r.test(t))||[])[0];
+  // prima il nome del prodotto, poi le categorie dalla più precisa
+  return hit(nome)||[...(p.categories_tags||[])].reverse().map(c=>hit(c.replace(/^..:/,"").replace(/-/g," "))).find(Boolean)||""}
+function scanButton(box){const b=chip("▮▯ Codice a barre",false,()=>window.Android.scan());b.className="pri";box.append(b)}
+window.onBarcode=async code=>{if(!code)return;let p=null,offline=false;
+  try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name_it,product_name,brands,product_quantity,categories_tags`);
+    const j=await r.json();if(j&&j.status===1)p=j.product}catch(e){offline=true}
+  confirmCode(p,offline)};
+function confirmCode(p,offline){const d=el("dlg");if(d.open)d.close();d.textContent="";
+  add(d,"h2","",p?String(p.product_name_it||p.product_name||"Prodotto senza nome"):"Prodotto non trovato");
+  if(p&&p.brands)add(d,"div","mut",String(p.brands));
+  if(!p)add(d,"div","mut",offline?"Serve internet per riconoscerlo. Puoi sceglierlo qui sotto.":"Non è nell'archivio Open Food Facts. Sceglilo qui sotto.");
+  const f=add(d,"form"),l=add(f,"label","it");add(l,"span","","Che cos'è");const sel=add(l,"select");sel.required=true;
+  add(sel,"option","","Scegli…").value="";Object.entries(I).forEach(([k,v])=>add(sel,"option","",`${v[0]} (${v[2]})`).value=k);sel.value=p?guess(p):"";
+  const l2=add(f,"label","it");add(l2,"span","","Quantità");const q=add(l2,"input");q.type="number";q.required=true;q.min=1;q.value=p&&+p.product_quantity>0?Math.round(+p.product_quantity):"";
+  const c=add(f,"div","chips");add(c,"button","pri","Aggiungi");c.append(Object.assign(chip("Annulla",false,()=>d.close()),{type:"button"}));
+  f.onsubmit=e=>{e.preventDefault();const k=sel.value,v=+q.value;if(Object.hasOwn(I,k)&&v>0){S.home[k]=(S.home[k]||0)+v;save();d.close();redraw()}};
+  d.showModal()}
+const URL_PREZZI="https://raw.githubusercontent.com/giuseppe210992/claude-in-phone/claude/bold-cray-wt7mi8/spesa-app/data/prezzi.json";
+const giorno=t=>String(t).split("/").reverse().join("");
+const okList=o=>o&&typeof o==="object"&&Object.values(o).every(a=>Array.isArray(a)&&a.length&&a.every(x=>Array.isArray(x)&&+x[0]>0&&+x[1]>0&&typeof x[2]==="string"));
+function applyData(j){if(!j||j.version!==1||giorno(j.date)<giorno(DATE)||!j.prices||!j.flyers)return false;
+  if(!["conad","pam"].every(k=>okList(j.prices[k]))||!Object.values(j.flyers).every(f=>f&&Array.isArray(f.zones)&&f.from&&f.to&&okList(f.items)))return false;
+  DATE=String(j.date);Object.assign(PRICES,j.prices);Object.assign(FLYERS,j.flyers);return true}
+async function loadPrices(){try{const c=JSON.parse(localStorage.getItem("menufurbo-prezzi"));if(applyData(c))render()}catch(e){}
+  try{const r=await fetch(URL_PREZZI,{cache:"no-cache"}),j=await r.json();if(applyData(j)){localStorage.setItem("menufurbo-prezzi",JSON.stringify(j));if(!el("dlg").open)redraw()}}catch(e){}}
 function confirmPhoto(r){const d=el("dlg");d.textContent="";add(d,"h2","","Ho visto questo");
   const found=(Array.isArray(r&&r.trovati)?r.trovati:[]).filter(x=>x&&Object.hasOwn(I,x.k)&&+x.q>0);
   if(!found.length)add(d,"div","mut","Niente che le ricette usino. Prova una foto più vicina.");
@@ -358,6 +388,7 @@ function recipe(i){const r=R[i],d=el("dlg");d.textContent="";
   d.append(chip("Chiudi",false,()=>d.close()));d.showModal()}
 if(replan){S.plan=generate();S.have={};save()}
 render();
+if(window.Android)loadPrices();
 </script>
 </body>
 </html>
