@@ -34,7 +34,9 @@ dialog select{font:inherit;padding:6px}
 nav button{padding:9px 12px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:10px;padding:12px;background:var(--bg);border-top:1px solid var(--line)}
 label.it{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
-label.it input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+label.it input{flex:none}
+label.it input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+label.it input[type=number]{width:104px;height:auto;padding:8px 12px}
 label.it span{flex:1}label.it input:checked+span{text-decoration:line-through;color:var(--mut)}
 dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);width:min(520px,94vw);max-height:85vh;padding:18px}
 dialog::backdrop{background:#0008}
