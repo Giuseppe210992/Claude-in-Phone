@@ -18,3 +18,9 @@ La scheda 🏠 tiene le quantità in casa: non finiscono nella spesa e il menu c
 32 ricette, nessuna intelligenza artificiale. Le esclusioni per allergie si basano sugli ingredienti generici e non sostituiscono la lettura delle etichette.
 
 Specifiche (Spec Kit): `specs/001-prezzi-veri/`.
+
+## Spesa settimanale e scadenze
+
+- Una spesa a settimana, nel giorno scelto; il menu parte da quel giorno.
+- Ogni ingrediente ha limiti indicativi (chiuso dal giorno della spesa, dopo l'apertura, congelabile). Vale sempre l'etichetta. Carne macinata 24 ore e pollo 48 ore: CREA e Ministero della Salute; gli altri sono prudenziali.
+- La dispensa parte vuota: si scrive a mano o da foto (lette da Claude sull'account di chi usa l'app, con conferma prima di salvare).
