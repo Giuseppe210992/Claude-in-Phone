@@ -132,24 +132,25 @@ const KEY="menufurbo-v2";
 const HOME={pasta:2000,riso:500,farina:1000,passata:700,ceci:380,fagioli:380,tonno:240,latte:1000};
 // volantini: valgono solo tra le due date, poi spariscono da soli
 const FLYERS={
-conad:{from:"2026-12-10",to:"2026-12-31",items:{pasta:[[500,.49,"Barilla, con Carta Insieme"]],latte:[[1000,.75,"Latte Granarolo, con Carta Insieme"]],
+conad:{zones:["Lazio"],from:"2026-12-10",to:"2026-12-31",items:{pasta:[[500,.49,"Barilla, con Carta Insieme"]],latte:[[1000,.75,"Latte Granarolo, con Carta Insieme"]],
   tonno:[[210,1.99,"Tonno Mare Aperto 3x70 g"]],uova:[[10,2.39,"10 uova medie"]],grana:[[100,1.49,"Grattugiato Biraghi"]],
   macin:[[300,2.98,"Macinato misto"]],pollo:[[300,3.89,"Petto a fette, 12,95 €/kg (vaschetta da circa 300 g)"]],
   patate:[[1500,2.29,"Patata della Sila, rete"]],pomod:[[500,1.98,"Pomodoro ciliegino"]],insal:[[200,.99,"Cuore di iceberg"]]}},
-pam:{from:"2026-12-17",to:"2026-12-31",items:{riso:[[1000,1.69,"Riso Gallo per risotti"]],tonno:[[210,2.39,"Tonno Nostromo 3x70 g"],[840,7.99,"Tonno Pam 12x70 g"]],
+pam:{zones:["Lazio"],from:"2026-12-17",to:"2026-12-31",items:{riso:[[1000,1.69,"Riso Gallo per risotti"]],tonno:[[210,2.39,"Tonno Nostromo 3x70 g"],[840,7.99,"Tonno Pam 12x70 g"]],
   grana:[[100,1.99,"Parmigiano grattugiato Pam"]],piadina:[[330,.89,"Gran Piada Roberto, con app Pam"],[600,2.39,"Piadina romagnola"]],
   spinaci:[[1000,1.99,"Spinaci in foglia Pam"]],merluzzo:[[300,3.99,"Cuori di merluzzo Ocean 47, con app Pam"]],
   patate:[[1250,1.89,"Patate buccia gialla, rete"]],salsic:[[600,4.49,"Salsiccia Valserena, sconto in cassa"]]}},
-ins:{from:"2026-12-16",to:"2026-12-27",items:{pasta:[[500,.79,"Pasta trafilata al bronzo"]],sfoglia:[[265,.89,"Sfoglia rettangolare"]],
+ins:{zones:["Lazio"],from:"2026-12-16",to:"2026-12-27",items:{pasta:[[500,.79,"Pasta trafilata al bronzo"]],sfoglia:[[265,.89,"Sfoglia rettangolare"]],
   merluzzo:[[1000,7.49,"Filetti di merluzzo surgelati"]],olive:[[340,2.29,"Olive verdi denocciolate (peso sgocciolato)"]],
   insal:[[200,.99,"Insalata mista"]],limoni:[[750,1.69,"Limoni di Siracusa IGP"]],mozz:[[200,1.59,"Mozzarella fior di latte"]],
   gnocchi:[[500,1.89,"Gnocchetti tricolore"]]}}};
 const dm=d=>d.slice(8)+"/"+d.slice(5,7);
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
-const flyer=shop=>{const f=FLYERS[shop],t=today();return f&&t>=f.from&&t<=f.to?f:null};
-const fresh=()=>({step:0,shop:"conad",mine:{conad:{},pam:{},ins:{}},home:{...HOME},people:3,days:[0,1,2,3,4,5,6],meals:["Pranzo","Cena"],budget:70,eq:["f","o"],avoid:[],plan:null,have:{},tab:"menu"});
+const ZONES=["Abruzzo","Basilicata","Calabria","Campania","Emilia-Romagna","Friuli-Venezia Giulia","Lazio","Liguria","Lombardia","Marche","Molise","Piemonte","Puglia","Sardegna","Sicilia","Toscana","Trentino-Alto Adige","Umbria","Valle d'Aosta","Veneto"];
+const flyer=shop=>{const f=FLYERS[shop],t=today();return f&&f.zones.includes(S.zone)&&t>=f.from&&t<=f.to?f:null};
+const fresh=()=>({step:0,shop:"conad",zone:"Lazio",mine:{conad:{},pam:{},ins:{}},home:{...HOME},people:3,days:[0,1,2,3,4,5,6],meals:["Pranzo","Cena"],budget:70,eq:["f","o"],avoid:[],plan:null,have:{},tab:"menu"});
 let S=fresh();
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S={...S,...s}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){if(!s.zone&&s.step>0)s.step++;S={...S,...s}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const eur=n=>"€ "+n.toFixed(2).replace(".",",");
 const el=id=>document.getElementById(id);
@@ -197,6 +198,7 @@ function swap(j){const p=S.plan,cur=p[j];const c=allowed().filter(i=>i!==cur).ma
 
 const Q=[
 ["Ciao! Dove fai la spesa?",()=>Object.entries(SHOPS).map(([k,v])=>[v,k===S.shop,()=>{S.shop=k;next()}]),()=>SHOPS[S.shop],null,true],
+["In che regione la fai?",()=>ZONES.map(z=>[z,z===S.zone,()=>{S.zone=z;next()}]),()=>S.zone,null,true],
 ["Per quante persone cucini?",()=>[1,2,3,4,5,6].map(v=>[v,v===S.people,()=>{S.people=v;next()}]),()=>S.people+(S.people>1?" persone":" persona"),null,true],
 ["Quali giorni devo coprire?",()=>DAYS.map((d,i)=>[d.slice(0,3),S.days.includes(i),()=>toggle(S.days,i)]),()=>S.days.length+" giorni",()=>S.days.length],
 ["Quali pasti?",()=>["Pranzo","Cena"].map(m=>[m,S.meals.includes(m),()=>toggle(S.meals,m)]),()=>S.meals.join(" e "),()=>S.meals.length],
@@ -210,7 +212,7 @@ function add(parent,tag,cls,text){const e=document.createElement(tag);if(cls)e.c
 
 function render(){const app=el("app");app.textContent="";
   const h=add(app,"h1");add(h,"span","","🧺 Menu Furbo");
-  if(S.step)h.append(chip("Ricomincia",false,()=>{S={...fresh(),mine:S.mine,home:S.home,shop:S.shop};save();render()}));
+  if(S.step)h.append(chip("Ricomincia",false,()=>{S={...fresh(),mine:S.mine,home:S.home,shop:S.shop,zone:S.zone};save();render()}));
   S.step<Q.length?chat(app):result(app);
   scrollTo(0,S.step<Q.length?document.body.scrollHeight:0)}
 function chat(app){
@@ -236,6 +238,7 @@ function result(app){
   const cmp=add(c,"div","chips");Object.entries(SHOPS).forEach(([k,v])=>{const b=basket(S.plan,k),n=b.filter(x=>x.src==="stima").length;
     cmp.append(chip(n===b.length&&b.length?`${v}: da compilare`:`${v} ${eur(sum(b,x=>x.cost))}${n?` (${n} stime)`:""}`,k===S.shop,()=>{S.shop=k;save();render()}))});
   const fl=flyer(S.shop),nv=B.filter(x=>x.src==="volantino").length;
+  if(!fl)add(c,"div","mut",`Per ${S.zone} non ho un volantino ${SHOPS[S.shop]} valido oggi: niente offerte.`);
   if(fl)add(c,"div","mut",`Volantino valido fino al ${dm(fl.to)}: ${nv} prodotti di questa spesa in offerta.`);
   add(c,"div","mut",S.shop==="ins"?"in's non pubblica un listino: fuori dal volantino inserisci i prezzi dallo scontrino.":S.shop==="pam"?`Listino Pam a Casa (zona Spinea, VE) del ${DATE}: nel tuo negozio può cambiare.`:`Listino spesaonline.conad.it del ${DATE}, senza negozio scelto: nel tuo può cambiare.`);
   c.hidden=S.tab==="casa";

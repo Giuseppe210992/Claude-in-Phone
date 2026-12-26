@@ -7,7 +7,7 @@ Menu della settimana e lista della spesa a **confezioni intere**, con i prezzi d
 - **Scontrini**: dove c'è anche il peso, il prezzo dello scontrino Conad sostituisce quello del sito (per ora la lattuga).
 - **Pam**: Pam a Casa, zona 30038 (Spinea, VE).
 - **in's**: pubblica solo i volantini. Fuori dal volantino è tutto stima finché non si inseriscono i prezzi dallo scontrino.
-- **Volantini**: Conad City 10-31/12, Pam 17-31/12, in's 16-27/12/2026. Dopo la scadenza non si usano più.
+- **Volantini**: Conad City 10-31/12, Pam 17-31/12, in's 16-27/12/2026. Dopo la scadenza non si usano più. Valgono per il Lazio: l'app chiede la regione e altrove non le applica.
 
 I prezzi nel proprio negozio possono essere diversi: ogni riga si corregge dalla lista della spesa.
 
