@@ -189,6 +189,13 @@
      "Lattughino Conad"
     ]
    ],
+   "guanciale": [
+    [
+     200,
+     3.5,
+     "Guanciale al banco (prezzo indicativo)"
+    ]
+   ],
    "pancetta": [
     [
      200,
@@ -686,6 +693,13 @@
      250,
      2.25,
      "Vongole surgelate"
+    ]
+   ],
+   "guanciale": [
+    [
+     200,
+     3.5,
+     "Guanciale al banco (prezzo indicativo)"
     ]
    ],
    "pancetta": [
