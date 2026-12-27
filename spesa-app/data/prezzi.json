@@ -1,6 +1,6 @@
 {
  "version": 1,
- "date": "26/12/2026",
+ "date": "27/12/2026",
  "prices": {
   "conad": {
    "pasta": [
@@ -879,6 +879,30 @@
      1000,
      4.5,
      "Cozze"
+    ]
+   ],
+   "alici": [
+    [
+     58,
+     2.19,
+     "Filetti di alici Pam"
+    ],
+    [
+     90,
+     2.99,
+     "Alici distese Pam"
+    ],
+    [
+     150,
+     5.49,
+     "Filetti di alici Pam"
+    ]
+   ],
+   "misto": [
+    [
+     300,
+     4.79,
+     "Misto scoglio Pam, vaschetta surgelata"
     ]
    ],
    "spada": [

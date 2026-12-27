@@ -30,6 +30,7 @@ dialog input[type=text],dialog select{max-width:60%;min-width:0}
 dialog label.it input[type=number],dialog label.it input[type=text]{height:auto;padding:8px 10px;width:110px;font:inherit}
 dialog label.it input[type=text]{width:60%}
 dialog select{font:inherit;padding:6px}
+dialog>input[type=text]{width:100%;max-width:none;font:inherit;padding:9px 14px;margin:8px 0;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 [hidden]{display:none!important}
 nav button{padding:9px 12px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:10px;padding:12px;background:var(--bg);border-top:1px solid var(--line)}
@@ -89,10 +90,11 @@ orzo:["Orzo perlato","Dispensa","g","glutine"],polenta:["Farina per polenta ista
 pesto:["Pesto alla genovese","Dispensa","g","lattosio noci"],sgombro:["Sgombro sott'olio","Dispensa","g","pesce"],
 lonza:["Lonza di maiale","Carne e pesce","g","carne"],
 gamberi:["Code di gamberi","Carne e pesce","g","pesce mare"],calamari:["Calamari","Carne e pesce","g","pesce mare"],
-cozze:["Cozze","Carne e pesce","g","pesce mare"],spada:["Pesce spada","Carne e pesce","g","pesce"]};
-// Letti il 25 e il 26/12/2026.
+cozze:["Cozze","Carne e pesce","g","pesce mare"],
+alici:["Alici sott'olio","Dispensa","g","pesce"],misto:["Misto scoglio surgelato (cozze, vongole, calamari)","Surgelati","g","pesce mare"],spada:["Pesce spada","Carne e pesce","g","pesce"]};
+// Letti tra il 25 e il 27/12/2026.
 // Listino: {ingrediente:[[quantità confezione, prezzo €, prodotto], ...]}. Prezzi senza promozioni, letti il 25/12/2026.
-let DATE="26/12/2026";
+let DATE="27/12/2026";
 const SHOPS={conad:"Conad",pam:"Pam Panorama",ins:"in's"};
 const PRICES={
 conad:{pasta:[[500,.59,"Spaghetti o penne Conad"]],riso:[[1000,1.89,"Riso parboiled Conad"]],farro:[[400,1.69,"Farro perlato Conad"]],
@@ -138,7 +140,8 @@ besciamella:[[200,.79,"Besciamella"],[500,1.59,"Besciamella"]],scamorza:[[250,2.
 feta:[[200,2.49,"Feta DOP"]],yogurt:[[150,.89,"Yogurt greco bianco"],[500,2.49,"Yogurt greco 0%"]],polenta:[[500,.95,"Farina per polenta istantanea"]],
 pesto:[[190,1.19,"Pesto alla genovese Pam"]],sgombro:[[250,4.89,"Filetti di sgombro sott'olio"]],
 lonza:[[280,3.47,"Lonza a fette"]],gamberi:[[250,4.47,"Code di mazzancolle (decongelate)"]],calamari:[[300,5.97,"Calamari"]],
-cozze:[[1000,4.50,"Cozze"]],spada:[[500,6.99,"Trancio di spada"]]}};
+cozze:[[1000,4.50,"Cozze"]],
+alici:[[58,2.19,"Filetti di alici Pam"],[90,2.99,"Alici distese Pam"],[150,5.49,"Filetti di alici Pam"]],misto:[[300,4.79,"Misto scoglio Pam, vaschetta surgelata"]],spada:[[500,6.99,"Trancio di spada"]]}};
 // ricetta: [nome, emoji, minuti, cotture possibili, base, dosi per persona, passaggi]
 // cotture: f=fuochi o=forno a=friggitrice ad aria m=microonde -=senza cottura
 const R=[
@@ -377,6 +380,10 @@ Scamorza alla piastra e verdure grigliate|🧀|25|foa|formaggio|scamorza:90,mela
 Feta al forno con pomodori|🍅|25|oa|formaggio|feta:80,pomod:180,olive:15,pane:90|Metti feta e pomodori in teglia.;Cuoci a 200°.
 Sformato di spinaci|🥬|45|oa|verdure|spinaci:180,besciamella:70,uova:.7,grana:15,pane:60|Mescola tutto.;Forno 180° per 30 minuti.
 Broccoli, patate e uova al forno|🥦|35|oa|verdure|broccoli:150,patate:150,uova:1.2,grana:10|Lessa le verdure.;Aggiungi le uova.;Gratina.
+Spaghetti con le alici|🐟|20|f|pasta|pasta:80,alici:15,pangr:10|Sciogli le alici in olio e aglio a fuoco basso.;Tosta il pangrattato a parte.;Salta gli spaghetti e completa col pane.
+Spaghetti cozze, vongole e calamari|🦐|30|f|pasta|pasta:80,misto:100,passata:50|Scalda olio, aglio e il misto ancora surgelato.;Aggiungi un po' di passata e cuoci secondo la confezione.;Salta gli spaghetti nel sugo.
+Risotto ai frutti di mare|🍚|35|f|riso|riso:85,misto:100,passata:30|Cuoci il misto con aglio e passata.;Tosta il riso e bagna poco a poco.;Unisci il misto negli ultimi minuti.
+Guazzetto di mare con crostoni|🦐|25|f|pesce|misto:150,passata:100,pane:90|Cuoci il misto nel sugo con aglio.;Tosta il pane.;Servi insieme.
 `.trim().split("\n").map(l=>{const[n,e,m,c,b,ing,st]=l.split("|");return[n,e,+m,c,b,Object.fromEntries(ing.split(",").map(x=>{const[k,q]=x.split(":");return[k,+q]})),st.split(";")]}));
 const EQ={f:"Fuochi",o:"Forno",a:"Friggitrice ad aria",m:"Microonde"},AL={glutine:"Glutine",lattosio:"Lattosio",uova:"Uova",pesce:"Pesce",mare:"Crostacei e molluschi",noci:"Frutta a guscio (pesto)"};
 const DAYS=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
@@ -394,7 +401,7 @@ broccoli:[1,0,0,1],cavolfiore:[1,0,0,1],fagiolini:[1,0,0,1],minestrone:[1,0,0,1]
 pancetta:[0,3,200,1],cotto:[0,3,120,0],crudo:[0,3,100,0],speck:[0,4,100,0],bresaola:[0,2,80,0],wurstel:[0,3,100,1],
 ripiena:[0,2,250,1],tortelloni:[0,2,250,1],fettuccine:[0,2,250,1],lasagne:[0,2,250,0],
 panna:[0,3,200,0],besciamella:[0,3,200,0],scamorza:[0,5,250,0],stracchino:[0,3,100,0],feta:[0,5,200,0],yogurt:[0,3,150,0],
-pesto:[0,5,190,0],sgombro:[0,2,250,0],lonza:[2,1,280,1],gamberi:[1,1,250,0],calamari:[1,0,0,1],cozze:[1,0,0,0],spada:[1,0,0,1]};
+pesto:[0,5,190,0],sgombro:[0,2,250,0],lonza:[2,1,280,1],gamberi:[1,1,250,0],calamari:[1,0,0,1],cozze:[1,0,0,0],alici:[0,20,60,0],misto:[1,0,0,1],spada:[1,0,0,1]};
 // volantini: valgono solo tra le due date, poi spariscono da soli
 const FLYERS={
 conad:{zones:["Lazio"],from:"2026-12-10",to:"2026-12-31",items:{pasta:[[500,.49,"Barilla, con Carta Insieme"]],latte:[[1000,.75,"Latte Granarolo, con Carta Insieme"]],
@@ -413,17 +420,19 @@ const dm=d=>d.slice(8)+"/"+d.slice(5,7);
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const ZONES=["Abruzzo","Basilicata","Calabria","Campania","Emilia-Romagna","Friuli-Venezia Giulia","Lazio","Liguria","Lombardia","Marche","Molise","Piemonte","Puglia","Sardegna","Sicilia","Toscana","Trentino-Alto Adige","Umbria","Valle d'Aosta","Veneto"];
 const flyer=shop=>{const f=FLYERS[shop],t=today();return f&&f.zones.includes(S.zone)&&t>=f.from&&t<=f.to?f:null};
-const fresh=()=>({step:0,shops:[],pasta:null,dosi:{},abb:null,prefer:{},hist:[],zone:"Lazio",mine:{conad:{},pam:{},ins:{}},home:{},extra:[],codes:{},v:5,stile:"alterna",shopDay:5,freezer:true,people:3,days:[0,1,2,3,4,5,6],meals:["Pranzo","Cena"],budget:70,eq:["f","o"],avoid:[],plan:null,have:{},tab:"menu"});
+const fresh=()=>({step:0,shops:[],pasta:null,dosi:{},abb:null,prefer:{},hist:[],zone:"Lazio",mine:{conad:{},pam:{},ins:{}},home:{},extra:[],codes:{},v:6,stile:"alterna",fav:[],solo:false,surg:false,shopDay:5,freezer:true,people:3,days:[0,1,2,3,4,5,6],meals:["Pranzo","Cena"],budget:70,eq:["f","o"],avoid:[],plan:null,have:{},tab:"menu"});
 let S=fresh();
 let replan=false;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){if(!s.shops&&s.shop)s.shops=[s.shop];
-  if(s.v!==5){replan=!!s.plan;s.step=s.plan?99:0;s.v=5}S={...S,...s}}}catch(e){}
+  if(s.v!==6){replan=!!s.plan;s.step=s.plan?99:0;
+    if(s.plan){s.fav=["Carbonara","Amatriciana","Penne all'arrabbiata","Spaghetti con le alici","Spaghetti cozze, vongole e calamari"];s.solo=true;s.surg=true}s.v=6}S={...S,...s}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const eur=n=>"€ "+n.toFixed(2).replace(".",",");
 const el=id=>document.getElementById(id);
 
 function allowed(){return R.map((r,i)=>i).filter(i=>{const r=R[i];
   if(r[3]!=="-"&&![...r[3]].some(c=>S.eq.includes(c)))return false;
+  if(S.surg&&(r[5].cozze||r[5].calamari))return false;
   return !Object.keys(r[5]).some(k=>I[k][3].split(" ").some(t=>t&&(S.avoid.includes(t)||(S.avoid.includes("vegetariano")&&(t==="carne"||t==="pesce")))))})}
 // quantità per la tavola: la pasta segue i grammi scelti, il resto le persone
 const advised=()=>80*S.people;
@@ -508,17 +517,26 @@ function penalty(plan){const c={},b={};let p=0;plan.forEach((r,j)=>{p+=(c[r]||0)
 const score=p=>{const c=cost(p);return c*.15+penalty(p)+Math.max(0,c-S.budget)*20};
 // ricerca locale: parte da menu casuali e cambia un pasto alla volta finché migliora
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const SOLITI=["Carbonara","Amatriciana","Penne all'arrabbiata","Spaghetti con le alici","Spaghetti cozze, vongole e calamari"];
+const preferiti=tipo=>allowed().filter(i=>S.fav.includes(R[i][0])&&adatta(i,tipo));
+// posti riservati ai piatti di casa, distribuiti a giro; con "soprattutto" uno su quattro resta libero
+function fissi(sl){const out={},giro={},conto={};
+  sl.forEach(({tipo},j)=>{const n=conto[tipo]=(conto[tipo]||0)+1;if(!S.solo&&n%4===0)return;
+    const g=giro[tipo]=giro[tipo]||{lista:shuffle(preferiti(tipo)),i:0};if(g.lista.length)out[j]=g.lista[g.i++%g.lista.length]});
+  return out}
 // per ogni tipo di piatto sorteggia una rosa, lasciando fuori quelli degli ultimi menu
 function rosa(tipo,n){const all=allowed().filter(i=>adatta(i,tipo)),old=new Set(S.hist.flat().concat(S.plan||[]));
   const nuove=all.filter(i=>!old.has(i)),base=nuove.length>=n*2?nuove:all;return shuffle((base.length?base:allowed()).slice()).slice(0,Math.max(70,n*5))}
 function generate(){memo.clear();const sl=slots(),n=sl.length;if(!allowed().length||!n)return null;
   const pools={};for(const{tipo}of sl)pools[tipo]=pools[tipo]||rosa(tipo,sl.filter(x=>x.tipo===tipo).length);
-  let best=null,bs=1e9;const rnd=j=>{const c=pools[sl[j].tipo];return c[Math.random()*c.length|0]};
+  const casa=fissi(sl),liberi=sl.map((_,j)=>j).filter(j=>casa[j]==null);
+  let best=null,bs=1e9;const rnd=j=>{if(casa[j]!=null)return casa[j];const c=pools[sl[j].tipo];return c[Math.random()*c.length|0]};
   for(let t=0;t<6;t++){const p=Array.from({length:n},(_,j)=>rnd(j));let s=score(p);
-    for(let k=0;k<1500;k++){const j=Math.random()*n|0,old=p[j];p[j]=rnd(j);const x=score(p);if(x<=s)s=x;else p[j]=old}
+    for(let k=0;k<1500&&liberi.length;k++){const j=liberi[Math.random()*liberi.length|0],old=p[j];p[j]=rnd(j);const x=score(p);if(x<=s)s=x;else p[j]=old}
     if(s<bs){bs=s;best=p.slice()}}
   return best}
-function swap(j){const p=S.plan,tipo=slots()[j].tipo;const c=shuffle(allowed().filter(i=>adatta(i,tipo)&&!p.includes(i)&&!S.hist.flat().includes(i))).slice(0,80).map(i=>{const q=p.slice();q[j]=i;return[i,score(q)+Math.random()*4]}).sort((a,b)=>a[1]-b[1]);
+function swap(j){const p=S.plan,tipo=slots()[j].tipo,casa=S.fav.includes(R[p[j]][0])?preferiti(tipo).filter(i=>i!==p[j]):[];
+  const c=(casa.length?casa:shuffle(allowed().filter(i=>adatta(i,tipo)&&!p.includes(i)&&!S.hist.flat().includes(i))).slice(0,80)).map(i=>{const q=p.slice();q[j]=i;return[i,score(q)+Math.random()*4]}).sort((a,b)=>a[1]-b[1]);
   if(c.length){p[j]=c[0][0];S.have={};save();render()}}
 
 const Q=[
@@ -551,6 +569,21 @@ function pastaForm(box,done){const f=add(box,"form","porz");
 function stileDialog(){const d=el("dlg");d.textContent="";add(d,"h2","","Come sono i vostri pasti?");const c=add(d,"div","chips");
   Object.entries(STILI).forEach(([k,v])=>c.append(chip(v,S.stile===k,()=>{d.close();if(S.stile===k)return;S.stile=k;const n=generate();if(S.plan)S.hist=[S.plan,...S.hist].slice(0,4);S.plan=n;S.have={};save();render()})));
   d.append(chip("Annulla",false,()=>d.close()));d.showModal()}
+function preferitiDialog(){const d=el("dlg");d.textContent="";add(d,"h2","","I nostri piatti");
+  add(d,"div","mut","Spunta quello che cucinate di solito: il menu parte da questi.");
+  const prima=JSON.stringify([S.fav,S.solo,S.surg]),scelti=new Set(S.fav);let solo=S.solo,surg=S.surg;
+  const spunta=(box,testo,on,fn)=>{const l=add(box,"label","it");add(l,"span","",testo);const i=add(l,"input");i.type="checkbox";i.checked=on;i.onchange=()=>fn(i.checked)};
+  spunta(d,"Solo questi (senza spunta: ogni tanto anche altro)",solo,v=>solo=v);
+  spunta(d,"Molluschi solo in vaschetta surgelata",surg,v=>surg=v);
+  const q=add(d,"input");q.type="text";q.placeholder="Cerca un piatto";q.setAttribute("aria-label","Cerca un piatto");
+  const lista=add(d,"div","");
+  const mostra=()=>{lista.textContent="";const t=q.value.trim().toLowerCase();
+    const nomi=t?R.map(r=>r[0]).filter(n=>n.toLowerCase().includes(t)):[...new Set([...scelti,...SOLITI,"Pasta al pomodoro","Pasta al ragù","Pasta al pesto","Pollo e patate","Cotolette leggere e insalata"])];
+    nomi.slice(0,40).forEach(n=>spunta(lista,n,scelti.has(n),v=>v?scelti.add(n):scelti.delete(n)));if(!nomi.length)add(lista,"div","mut","Nessun piatto con questo nome.")};
+  q.oninput=mostra;mostra();
+  const c=add(d,"div","chips");const ok=chip("Salva e rifai il menu",false,()=>{S.fav=[...scelti];S.solo=solo;S.surg=surg;d.close();
+    if(JSON.stringify([S.fav,S.solo,S.surg])!==prima){const n=generate();if(S.plan)S.hist=[S.plan,...S.hist].slice(0,4);S.plan=n;S.have={}}save();render()});ok.className="pri";c.append(ok);
+  c.append(chip("Annulla",false,()=>d.close()));d.showModal()}
 function porzioniDialog(){const d=el("dlg");d.textContent="";add(d,"h2","","Quanto mangiate");pastaForm(d,()=>{S.have={};save();d.close();redraw()});
   d.append(chip("Annulla",false,()=>d.close()));d.showModal()}
 function toggle(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);a.sort();save();render()}
@@ -560,7 +593,7 @@ function add(parent,tag,cls,text){const e=document.createElement(tag);if(cls)e.c
 
 function render(){memo.clear();const app=el("app");app.textContent="";
   const h=add(app,"h1");add(h,"span","","🧺 Menu Furbo");
-  if(S.step)h.append(chip("Ricomincia",false,()=>{S={...fresh(),mine:S.mine,home:S.home,shops:S.shops,pasta:S.pasta,dosi:S.dosi,abb:S.abb,stile:S.stile,prefer:S.prefer,hist:S.plan?[S.plan,...S.hist].slice(0,4):S.hist,zone:S.zone,shopDay:S.shopDay,freezer:S.freezer,extra:S.extra,codes:S.codes};save();render()}));
+  if(S.step)h.append(chip("Ricomincia",false,()=>{S={...fresh(),mine:S.mine,home:S.home,shops:S.shops,pasta:S.pasta,dosi:S.dosi,abb:S.abb,stile:S.stile,fav:S.fav,solo:S.solo,surg:S.surg,prefer:S.prefer,hist:S.plan?[S.plan,...S.hist].slice(0,4):S.hist,zone:S.zone,shopDay:S.shopDay,freezer:S.freezer,extra:S.extra,codes:S.codes};save();render()}));
   S.step<Q.length?chat(app):result(app);
   scrollTo(0,S.step<Q.length?document.body.scrollHeight:0)}
 function chat(app){
@@ -604,7 +637,7 @@ function result(app){
   if(frz.length)add(c,"div","mut",`❄️ Appena torni dalla spesa metti in congelatore: ${frz.map(k=>I[k][0].toLowerCase()).join(", ")}. Scongela in frigo la sera prima.`);
   const end=Object.keys(T).filter(k=>(KEEP[k]||[])[1]>0&&KEEP[k][1]<=4&&T[k].left>=(KEEP[k]||[])[2]*.1);
   if(end.length)add(c,"div","mut warn",`Confezioni aperte da finire: ${end.map(k=>`${I[k][0].toLowerCase()} (${qty(Math.round(T[k].left),I[k][2])} entro ${DAYS[(S.shopDay+T[k].by)%7].toLowerCase()})`).join(", ")}.`);
-  if(S.tab==="menu"){const pz=add(app,"div","chips");pz.append(chip(`🍝 ${STILI[S.stile]}`,false,stileDialog));pz.append(chip(`🍽️ Porzioni: pasta ${S.pasta||advised()} g, riso ${S.dosi.riso||porzione("riso")} g`,false,porzioniDialog));let j=0;order().forEach(d=>{const card=add(app,"div","card");add(card,"b","",DAYS[d]);
+  if(S.tab==="menu"){const pz=add(app,"div","chips");pz.append(chip(S.fav.length?`⭐ I nostri piatti (${S.fav.length})`:"⭐ I nostri piatti",false,preferitiDialog));pz.append(chip(`🍝 ${STILI[S.stile]}`,false,stileDialog));pz.append(chip(`🍽️ Porzioni: pasta ${S.pasta||advised()} g, riso ${S.dosi.riso||porzione("riso")} g`,false,porzioniDialog));let j=0;order().forEach(d=>{const card=add(app,"div","card");add(card,"b","",DAYS[d]);
       slots().filter(x=>x.d===d).forEach(({m,tipo})=>{const k=j++,r=R[S.plan[k]],row=add(card,"div","meal");add(row,"span","e",r[1]);
         const o=add(row,"button","open");add(o,"div","",r[0]);const one=Object.entries(r[5]).map(([x,q])=>pick(x,amt(x,q,r)));add(o,"div","mut",`${m}${tipo?" · "+tipo:""} · ${r[2]} min · ingredienti per ${eur(sum(one,x=>x.used))}, da comprare ${eur(sum(one,x=>x.cost))}`);o.onclick=()=>recipe(S.plan[k]);
         const late=Object.keys(T).filter(x=>T[x].late.includes(k));
@@ -652,7 +685,7 @@ Rispondi solo con JSON: {"trovati":[{"k":"chiave","q":numero}],"altro":["nome"]}
 const RULES=[["ripiena",/tortellini|cappelletti/],["tortelloni",/tortelloni|ravioli/],["lasagne",/lasagn/],["fettuccine",/fettuccine|tagliatelle|tagliolini|pappardelle/],
 ["pesto",/pesto/],["cotto",/prosciutto cotto/],["crudo",/prosciutto crudo|prosciutto di (parma|san daniele)/],["speck",/speck/],["bresaola",/bresaola/],["pancetta",/pancetta/],["wurstel",/w[uü]rstel|wudy/],
 ["besciamella",/besciamella/],["panna",/\bpanna\b/],["burro",/\bburro\b|\bbutter\b/],["scamorza",/scamorza|provola/],["stracchino",/stracchino|crescenza/],["feta",/\bfeta\b/],["yogurt",/yogurt greco|greek yogurt/],
-["orzo",/\borzo\b/],["polenta",/polenta/],["sgombro",/sgombro|mackerel/],["lonza",/lonza|arista/],["gamberi",/gamber|mazzancoll|shrimp|prawn/],["calamari",/calamar|totan|squid/],["cozze",/cozze|mussel/],["vongole",/vongole|clam/],["spada",/pesce spada|swordfish/],
+["orzo",/\borzo\b/],["polenta",/polenta/],["sgombro",/sgombro|mackerel/],["lonza",/lonza|arista/],["gamberi",/gamber|mazzancoll|shrimp|prawn/],["calamari",/calamar|totan|squid/],["misto",/scoglio|misto ?mare|frutti di mare/],["alici",/alici|acciugh|anchov/],["cozze",/cozze|mussel/],["vongole",/vongole|clam/],["spada",/pesce spada|swordfish/],
 ["minestrone",/minestrone/],["broccoli",/broccol/],["cavolfiore",/cavolfiore|cauliflower/],["fagiolini",/fagiolini|green beans/],["funghi",/funghi|champignon|mushroom/],["finocchi",/finocchi/],["cetrioli",/cetriol|cucumber/],["erbette",/erbette|bietol/],
 ["gnocchi",/gnocchi/],["passata",/passata|polpa di pomodoro|tomato purees|strained tomato/],["ceci",/ceci|chickpea/],["fagioli",/fagiol|borlotti|cannellini|beans/],["lenticchie",/lenticch|lentil/],["tonno",/tonno|tuna/],["olive",/\bolive\b|\bolives\b/],["pangr",/pangrattato|pan grattato|breadcrumb/],["farina",/farina|flour/],["piadina",/piadin/],["sfoglia",/sfoglia|puff pastr/],["couscous",/cous ?cous|couscous/],["farro",/\bfarro\b|spelt/],["riso",/\briso\b|\brice(s)?\b/],["pasta",/spaghetti|penne|fusilli|rigatoni|linguine|tagliatelle|pasta|pastas/],["pane",/\bpane\b|bread/],["latte",/\blatte\b|\bmilks?\b/],["mozz",/mozzarella/],["ricotta",/ricotta/],["grana",/grana|parmigiano|parmesan|grattugiato/],["uova",/\buova\b|\beggs?\b/],["salsic",/salsicci|sausage/],["macin",/macinat|minced|ground meat/],["cosce",/cosce|fusi di pollo|chicken legs/],["pollo",/pollo|chicken/],["merluzzo",/merluzzo|\bcod\b|hake/],["piselli",/pisell|\bpeas\b/],["spinaci",/spinac|spinach/],["patate",/patat|potato/],["cipolle",/cipoll|onion/],["carote",/carot/],["zucch",/zucchin|courgette/],["melanz",/melanzan|aubergine|eggplant/],["peper",/peperon|bell pepper/],["pomod",/pomodor|tomato/],["insal",/insalata|lattug|lettuce|salad/],["zucca",/\bzucca\b|pumpkin/],["limoni",/limon|lemon/]];
 function guess(p){const nome=(p.product_name_it||p.product_name||"").toLowerCase();
