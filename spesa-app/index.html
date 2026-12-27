@@ -115,7 +115,7 @@ erbette:[[1000,2.69,"Biete erbette surgelate Conad"]],wurstel:[[100,.69,"Würste
 bresaola:[[60,2.69,"Bresaola Conad"],[90,3.69,"Bresaola Conad"]]},
 pam:{pasta:[[500,.55,"Pasta di semola Pam"]],riso:[[1000,1.89,"Riso originario Pam"]],farro:[[400,1.59,"Farro perlato Pam"]],
 couscous:[[500,1.39,"Cous cous Pam"]],passata:[[400,.69,"Passata Pam"],[680,.85,"Passata Pam"]],
-ceci:[[400,.49,"Ceci lessati"],[1200,1.45,"Ceci x3"]],fagioli:[[400,.49,"Borlotti lessati"]],lenticchie:[[800,1.99,"Lenticchie Colfiorito"]],
+ceci:[[400,.65,"Ceci Pam (prezzo in negozio)"],[1200,1.45,"Ceci x3"]],fagioli:[[400,.49,"Borlotti lessati"]],lenticchie:[[800,1.99,"Lenticchie Colfiorito"]],
 tonno:[[280,3.15,"Tonno olio d'oliva 2x140 g"]],olive:[[375,1.59,"Olive verdi snocciolate"]],
 pangr:[[250,.95,"Pan grattato Pam"],[500,1.79,"Pan grattato Pam"]],farina:[[1000,.59,"Farina 00"]],pane:[[400,.75,"Pane bauletto bianco"]],
 piadina:[[300,1.39,"Piadina classica Pam"]],sfoglia:[[230,.95,"Sfoglia Pam"]],gnocchi:[[500,.99,"Gnocchi di patate"]],
@@ -452,6 +452,8 @@ function amt(k,q,r){const n=S.people,f=ratio();
   if(k==="pasta")return q*n*f;
   const voce=k==="tortelloni"?"ripiena":k;
   if(PRIMI.includes(k)){if(!VOCI[voce])return q*n*(k==="lasagne"?f:1);return (S.dosi[voce]||porzione(voce))*q/VOCI[voce][1]}
+  // uova come si usano in casa: 3 per una frittata in due, 1 a testa negli altri piatti; "abbondanti" non le aumenta
+  if(k==="uova"&&!BASI.includes(r[4]))return Math.min(q,/frittata|tortilla/i.test(r[0])?1.5:1)*n;
   // nei primi il condimento cresce con la pasta (un po' meno); il resto segue l'interruttore "abbondanti"
   return q*n*(BASI.includes(r[4])?(1+f)/2:abbondante()?1.4:1)}
 // la settimana parte dal giorno della spesa
@@ -511,6 +513,8 @@ function penalty(plan){const c={},b={};let p=0;plan.forEach((r,j)=>{p+=(c[r]||0)
   for(const k in b)p+=Math.max(0,b[k]-Math.ceil(plan.length/4))*1.2;
   // almeno qualche secondo di carne e pesce, se non esclusi
   if(!S.avoid.includes("vegetariano"))for(const t of["carne","pesce"])if(!S.avoid.includes(t))p+=Math.max(0,Math.round(plan.length/7)-plan.filter(i=>Object.keys(R[i][5]).some(k=>I[k][3]===t)).length)*4;
+  // non più di due piatti di uova a settimana (la carbonara non conta: è un primo di casa)
+  p+=Math.max(0,plan.filter(i=>R[i][5].uova>=1&&!BASI.includes(R[i][4])).length-2)*8;
   const T=track(plan);for(const k in T){const t=T[k],size=(KEEP[k]||[])[2];p+=t.late.length*200;
     if(size)p+=(t.waste+t.left)/size*3}
   return p}
@@ -741,6 +745,8 @@ function confirmPhoto(r){const d=el("dlg");d.textContent="";add(d,"h2","","Ho vi
   const c=add(d,"div","chips");
   if(found.length||other.length){const ok=chip("Metti in dispensa",false,()=>{other.forEach(n=>{if(!S.extra.some(e=>e.name.toLowerCase()===n.toLowerCase()))addExtra(n,category({name:n}))});rowsIn.forEach(([k,i])=>{const v=+i.value;if(v>0)S.home[k]=v;else delete S.home[k]});save();d.close();redraw()});ok.className="pri";c.append(ok)}
   c.append(chip("Annulla",false,()=>d.close()));d.showModal()}
+// una confezione tipica, per aggiungere in dispensa senza fare i conti
+const CONF={pasta:500,riso:1000,passata:700,ceci:400,fagioli:400,lenticchie:400,tonno:80,alici:58,pangr:250,uova:6};
 function pantryCard(app){
   const box=add(app,"div","chips");box.style.width="100%";photoBox(box);
   if(S.extra.length){const x=add(app,"div","card");x.style.width="100%";add(x,"b","","Altro in casa");
@@ -749,7 +755,9 @@ function pantryCard(app){
   const card=add(app,"div","card");card.style.width="100%";
   Object.entries(I).sort((a,b)=>(S.home[b[0]]>0)-(S.home[a[0]]>0)).forEach(([k,[name,,u]])=>{const l=add(card,"label","it");add(l,"span","",`${name} (${u})`);
     const i=add(l,"input");i.type="number";i.min=0;i.inputMode="numeric";i.placeholder="0";i.value=S.home[k]||"";
-    i.onchange=()=>{const v=+i.value;if(v>0)S.home[k]=v;else delete S.home[k];save()}})}
+    i.onchange=()=>{const v=+i.value;if(v>0)S.home[k]=v;else delete S.home[k];save()};
+    const conf=CONF[k];if(conf){const piu=chip("+1",false,()=>{S.home[k]=(S.home[k]||0)+conf;i.value=S.home[k];save()});piu.type="button";
+      piu.setAttribute("aria-label",`Aggiungi una confezione di ${name}`);add(l.firstChild,"div","mut",`+1 = ${conf} ${u}`);l.append(piu)}})}
 function redraw(){const y=scrollY;render();scrollTo(0,y)}
 function editPrice(k,shop){const d=el("dlg"),[name,,u]=I[k],cur=offers(k,shop);d.textContent="";
   add(d,"h2","",name);

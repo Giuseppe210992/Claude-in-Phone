@@ -44,3 +44,4 @@ Specifiche (Spec Kit): `specs/001-prezzi-veri/`.
 - Ogni menu nuovo sorteggia una rosa di ricette ed esclude quelle degli ultimi 4 menu.
 - Pasti all’italiana: primo a pranzo e secondo a cena (predefinito), primo e secondo a ogni pasto, oppure un piatto qualsiasi.
 - «I nostri piatti»: i preferiti riempiono i posti del loro tipo, a giro (tutti, oppure tre su quattro). Con «molluschi in vaschetta» niente cozze e calamari freschi.
+- Uova: 3 per una frittata in due, 1 a testa negli altri piatti; al massimo due piatti di uova a settimana. In Dispensa «+1» aggiunge una confezione.
