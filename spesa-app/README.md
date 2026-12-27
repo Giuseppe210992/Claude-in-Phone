@@ -42,3 +42,4 @@ Specifiche (Spec Kit): `specs/001-prezzi-veri/`.
 
 - 233 ricette scritte per l’app (piatti della cucina di casa; dosi e passaggi non provati in cucina).
 - Ogni menu nuovo sorteggia una rosa di ricette ed esclude quelle degli ultimi 4 menu.
+- Pasti all’italiana: primo a pranzo e secondo a cena (predefinito), primo e secondo a ogni pasto, oppure un piatto qualsiasi.
