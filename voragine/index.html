@@ -30,5 +30,13 @@
 <section id="finale"><h2 id="ftitolo"></h2><p id="ftesto"></p><small id="fnota"></small><button id="altro">Scegli un altro finale</button><button id="daccapo">Apri la mappa</button></section>
 <div id="velo"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/motore.js"></script><script src="js/personaggi.js"></script><script src="js/livelli.js"></script><script src="js/storia.js"></script><script src="js/audio.js"></script><script src="js/gioco.js"></script>
+<script src="js/motore.js"></script><script src="js/umani.js"></script>
+<script>/* prima i corpi, poi il gioco che li usa */
+(async()=>{const b=document.getElementById('inizia'),n=document.getElementById('nuova'),v=document.getElementById('velo'),testo=b.textContent,chi=['mirta','dolfo','ersilia','nives','tullio','ada','rino'];
+ const carica=async()=>{b.disabled=n.hidden=true;v.style.opacity=0;let k=0;b.textContent='Carico i personaggi';
+  try{await Promise.all(chi.map(async c=>{await scaricaUmano(c);b.textContent=`Carico i personaggi: ${++k} su ${chi.length}`}))}
+  catch{b.disabled=false;b.textContent='Rete assente: riprova';b.addEventListener('click',carica,{once:true});return}
+  for(const f of['personaggi','livelli','storia','audio','gioco'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=`js/${f}.js`;s.onload=ok;s.onerror=no;document.body.append(s)});
+  b.disabled=n.hidden=false;if(b.textContent.startsWith('Carico'))b.textContent=testo};
+ carica()})()</script>
 </body></html>

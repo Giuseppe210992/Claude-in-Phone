@@ -76,27 +76,10 @@ function scala(x,z,n,rot){for(let i=0;i<n;i++){const px=x+sin(rot)*i*.72,pz=z+co
  return{x:x+sin(rot)*(n-1)*.72,z:z+cos(rot)*(n-1)*.72,y:suolo(x,z)+.32*n}}
 
 /* ---------- Abitanti: stessa mano di Mirta, corpo semplice ---------- */
-function figura(o){linee=true;const g=gruppo(0,0,0),h=gruppo(0,1.345,0,g),b=gruppo(0,.62,0,g),q={...o.volto,q:1};const F={riposo:volto({...q,bocca:0}),parla:volto({...q,bocca:2}),chiusi:volto({...q,chiuso:1,bocca:0})};
- pezzo(viso(1,36,28),toon(o.pelle||PELLE,{piatto:1}),0,0,0,h,.012);const f=new T.Mesh(viso(1.008,36,26,PI/2-1,2,.85,1.5),vesti(new T.MeshToonMaterial({map:F.riposo,transparent:true,gradientMap:grad}),'','',{piatto:1}));h.add(f);
- CI.t=h;CI.a=o.capelli[0];CI.b=o.capelli[1];
- if(!o.calvo){pezzo(new T.SphereGeometry(RT*1.09,30,14,0,PI*2,0,PI*.34),o.capelli[0],0,0,0,h,0);pezzo(new T.SphereGeometry(RT*1.07,30,20,PI*.98,PI*1.04,0,PI*.6),toon(o.capelli[0],{side:T.DoubleSide}),0,0,-.012,h,0);
-  [[-.8,1.3,.1],[-.45,1.12,.11],[-.1,1.02,.1],[.3,1.1,.11],[.7,1.28,.1]].forEach(([a,q,w])=>ciocca(a,.15,q,w,1.1,.03,o.riga||.3));for(let i=0;i<9;i++)ciocca(PI*.42+i/8*PI*1.16,.2,o.lunghi||2,.125,1.1,.08,0)}
- if(o.crocchia){pezzo(sbozza(sfera(.17,18,14),.12,8),o.capelli[0],0,.3,-.16,h,.012);const s=pezzo(new T.CylinderGeometry(.012,.012,.5,6),'#d9a441',.02,.32,-.16,h,.006);s.rotation.z=1}
- if(o.barba){for(let i=0;i<9;i++)ciocca(-1.2+i*.3,1.98+(4-abs(i-4))*.075,2.75+(i%2)*.2-abs(i-4)*.05,.115,1.03,.2,0);for(const s of[-1,1]){const m=pezzo(tornio([[.001,-.13],[.035,-.05],[.04,.03],[.001,.09]],10),o.capelli[0],s*.075,-.15,.295,h,.008);m.rotation.z=s*1.25;m.scale.z=.6}}
- if(o.cappello){pezzo(tornio(dolce([[.001,.3],[.16,.27],[.26,.16],[.3,.02],[.36,-.02],[.3,-.03]]),30),toon(o.cappello,{side:T.DoubleSide}),0,.16,-.03,h,.013)}
- CI.t=testa;CI.a=CAPELLI;CI.b=CAP2;
- pezzo(tornio(dolce([[.001,.4],[.08,.4],[.15,.34],[.16,.15],[.18,-.1],[.25,-.4],[.29,-.55],[.27,-.57],[.001,-.5]]),30),o.veste,0,0,0,b,.012);pezzo(new T.TorusGeometry(.285,.014,6,36).rotateX(PI/2),CREMA,0,-.53,0,b,.004);
- pezzo(tornio(dolce([[.07,.46],[.14,.42],[.22,.3],[.27,.12],[.255,.11],[.17,.31],[.08,.41]]),30),toon(o.mantello,{side:T.DoubleSide}),0,0,0,b,.012);pezzo(new T.TorusGeometry(.16,.022,8,28).rotateX(PI/2),CUOIO,0,.02,0,b,.006);
- for(const s of[-1,1]){const p=pezzo(sfera(.09,14,10),CUOIO,s*.1,.04,.06,g,.01);p.scale.set(.9,.6,1.4)}
- const br=[-1,1].map(s=>{const a=gruppo(s*.15,.33,0,b);pezzo(capsula(.055,.05,.16),o.mantello,0,0,0,a,.01);const f=a.piega=gruppo(0,-.17,0,a);pezzo(capsula(.05,.045,.11),o.veste,0,0,0,f,.009);pezzo(sfera(.055,14,10),toon(o.pelle||PELLE),0,-.17,0,f,.008);a.rotation.z=s*.22;f.rotation.x=-.5;return a});
- linee=false;g.scale.setScalar(o.scala||1);const t0=rnd()*9;
- return{g,h,f,F,br,alt:1.345*(o.scala||1),yaw:0,metti(x,z,r){g.position.set(x,quota(x,z),z);g.rotation.y=r;this.x=x;this.z=z;this.yaw=r;ostacoli.push([x,z,.35]);return this},
-  tick(t,parla){b.scale.y=1+sin(t*1.8+t0)*.012;h.rotation.z=sin(t*.6+t0)*.04;h.rotation.x=parla?sin(t*7)*.03:0;br[1].piega.rotation.x=parla?-1.3+sin(t*3)*.3:-.5;f.material.map=parla&&sin(t*21)+sin(t*13)>-.2?F.parla:(o.serena||(t+t0)%4<.13)?F.chiusi:F.riposo}}}
 const GENTE={
- dolfo:()=>{const p=figura({pelle:'#f0c9a8',capelli:['#c9c4bb','#f1ede4'],calvo:1,barba:1,veste:'#5a5f58',mantello:'#7a5a40',cappello:'#8b6f3c',scala:1.1,volto:{iride:['#33454a','#5a7f86','#8fb9b8','#c9e6df'],sopr:'#aaa59c',vecchio:1,rughe:1}});linee=true;pezzo(tornio(dolce([[.001,-.4],[.24,-.42],[.26,-.38],[.18,-.2],[.12,-.03],[.001,0]]),22),toon('#c39a4e',{lucido:1}),0,1,-.3,p.g,.012);linee=false;return p},
- ersilia:()=>figura({pelle:'#f7d6bf',capelli:['#b9b6c2','#eceaf2'],crocchia:1,lunghi:2.15,riga:.5,veste:'#4a5c78',mantello:'#b56a52',scala:.98,volto:{iride:['#5b2f2c','#b4622f','#efab4c','#ffdf8c'],sopr:'#a5a2ae',vecchio:0,rughe:1}}),
- nives:()=>figura({capelli:['#a5543f','#e0966f'],lunghi:2.5,veste:'#7f6d9a',mantello:'#d9c08a',serena:1,volto:{iride:['#2f4a35','#4f8a55','#9ccf74','#e0f0a8'],sopr:'#7a3f30'}}),
- tullio:()=>figura({pelle:'#dcae88',capelli:['#3a3238','#6f6168'],veste:'#556b63',mantello:'#a87a58',scala:1.12,serena:1,volto:{iride:['#33262a','#6b4a3a','#a87a58','#d9b08a'],sopr:'#3a3238',vecchio:1}})};
+ dolfo:()=>figura('dolfo',{sorriso:.15,veste:u=>{cappello(u.os.testa,-.01,u.occhi[1]-u.m.ossa.testa[1]+.075,.1,.17,'#6f5a3a','#3d2c22');campanella(u)}}),
+ ersilia:()=>figura('ersilia',{sorriso:.35}),
+ nives:()=>figura('nives',{serena:1}),tullio:()=>figura('tullio',{serena:1}),ada:()=>figura('ada',{serena:1}),rino:()=>figura('rino',{serena:1})};
 
 /* ---------- I sei strati ---------- */
 const FREDDA=['#8f9a98','#7f8b92','#a3a89c'];
@@ -118,7 +101,7 @@ const LIVELLI=[
  arreda(){const a=scala(-13,-3,11,2.6),b=scala(14,2,13,3.5),c=scala(9,13,8,1.2);this.semi=[a,b,c].map(p=>[p.x,p.z]);scala(-9,-18,5,3.6);arco(-15,8,2.2,1);arco(-4,-21,1.9,.2,'#ffc6a0');
   this.quadranti=[quadrante(-6,-3),quadrante(6,-3),quadrante(-6,-11),quadrante(6,-11)];
   const fuoco=gruppo(0,suolo(0,4),4);for(let i=0;i<5;i++){const l=pezzo(new T.CylinderGeometry(.07,.08,.9,8).rotateZ(1.3),'#6d4a38',0,.12,0,fuoco,.012);l.rotation.y=i*1.26}const f=new T.Mesh(tornio(dolce([[.001,0],[.2,.12],[.16,.4],[.001,.85]]),12),luceM('#ffb04a'));fuoco.add(f);const al=aloneLuce('#ff9a4a',2.6);al.position.y=.5;fuoco.add(al);animati.push(t=>{f.scale.set(1+sin(t*9)*.1,1+sin(t*7)*.16,1+cos(t*8)*.1)});ostacoli.push([0,4,.6]);
-  this.nives=GENTE.nives().metti(-1.5,5,.5);this.tullio=GENTE.tullio().metti(1.6,5,-.4);this.altri=[GENTE.nives().metti(-2.2,3,1.4),GENTE.tullio().metti(2.4,3,-1.4)]}},
+  this.nives=GENTE.nives().metti(-1.5,5,.5);this.tullio=GENTE.tullio().metti(1.6,5,-.4);this.altri=[GENTE.ada().metti(-2.2,3,1.4),GENTE.rino().metti(2.4,3,-1.4)]}},
 {raggio:23,bordo:1.4,seme:47,onde:.22,piazza:14,via:[0,10],guarda:0,erba:30000,fiori:700,felci:200,strada:'#5f8f98',roccia:['#4f6f86','#425f78','#5f8094'],pietra:'#6f93a6',massi:['#5a7a8c','#4c6a80','#6b8c98'],uscita:[0,-19.4],colosso:[0,9.5,-47],
  semi:[],
  arreda(){[[-15,-9,3.2],[15,-10,3],[-17,2,2.4],[16,4,3.4],[-9,13,2],[10,13,2.6],[-13,-14,1.7],[12.5,-15,1.8]].forEach(a=>ombrello(...a,'#7fb8e8'));colonna(-9,-17,1.6);colonna(9,-17,1.6);

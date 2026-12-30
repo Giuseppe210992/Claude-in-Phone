@@ -14,7 +14,7 @@ const MOODS=[
  {alto:'#6d5f8c',oriz:'#e3b9b4',fondo:'#5d4a7c',sole:'#ffd3c0',neb:.0085,luce:.25,erbaA:'#5f6f5a',erbaB:'#b3b37c',lum:'#ffe6d6',omb:'#6d608f',giro:-.6,nuv:0},
  {alto:'#0b1540',oriz:'#2b7f98',fondo:'#3a1f7a',sole:'#8fd0ff',neb:.0095,luce:1,erbaA:'#2f7f88',erbaB:'#7fdcc4',lum:'#9bd4e2',omb:'#3d5090',giro:0.70,nuv:0},
  {alto:'#f1ece0',oriz:'#fbf8f0',fondo:'#efe8da',sole:'#ffffff',neb:.012,luce:0,erbaA:'#ddd6c6',erbaB:'#f8f4ea',lum:'#ffffff',omb:'#b9b6c4',giro:0,nuv:0}];
-const U={t:{value:0},neb:{value:.006},oriz:{value:new T.Color()},fondo:{value:new T.Color()},alto:{value:new T.Color()},eroe:{value:V(0,0,0)},luce:{value:0},ea:{value:new T.Color()},eb:{value:new T.Color()},sole:{value:new T.Color()},lum:{value:new T.Color()},omb:{value:new T.Color()},pen:{value:null},prof:{value:1}};
+const U={vic:{value:-999},t:{value:0},neb:{value:.006},oriz:{value:new T.Color()},fondo:{value:new T.Color()},alto:{value:new T.Color()},eroe:{value:V(0,0,0)},luce:{value:0},ea:{value:new T.Color()},eb:{value:new T.Color()},sole:{value:new T.Color()},lum:{value:new T.Color()},omb:{value:new T.Color()},pen:{value:null},prof:{value:1}};
 
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});
 let dpr=min(devicePixelRatio,2); R.setPixelRatio(dpr);
@@ -39,18 +39,25 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(uFondo,uOriz,smoothstep(-95.,18.,vN.y)
 const pitt=p=>`vec3 na=abs(normalize(vNw));vec3 pw=vN*${p<2?'vec3(.21)':'vec3(.085,.022,.085)'};float br=texture2D(uPen,pw.xz).r*na.y+texture2D(uPen,pw.xy).r*na.z+texture2D(uPen,pw.zy).r*na.x;br=clamp((br/(na.x+na.y+na.z)-.5)*1.9+.5,0.,1.);`;
 const cel=o=>`${o.p?pitt(o.p):'float br=.5;'}vec3 bs=diffuseColor.rgb*(.74+.52*br);float lu=dot(outgoingLight,vec3(1.))/max(.001,dot(diffuseColor.rgb,vec3(1.)));
 ${o.prato?'float mu=smoothstep(.42,.62,normalize(vNw).y+(br-.5)*.7);bs=mix(bs,mix(uEa,uEb,br*.9)*mix(1.,.8,smoothstep(0.,-70.,vN.y)),mu);':''}
-float li=${o.piatto?'1.':`smoothstep(${o.p?'.8,.95':'.865,.89'},lu+(br-.5)*.3)`};${o.macchie?'float mk=texture2D(uPen,vN.xz*.017+vec2(.37,.1)).r;li*=smoothstep(.43,.5,mk+smoothstep(9.,2.,distance(vN.xz,vec2(1.,-19.)))*.12);':''}gl_FragColor.rgb=bs*mix(mix(uLum,uOmb,${(o.omb??1).toFixed(2)}),uLum,li)+vec3(1.,.55,.2)*bs*clamp(lu-1.22,0.,.8);
+float li=${o.vero?'smoothstep(.6,1.12,lu)':o.piatto?'1.':`smoothstep(${o.p?'.8,.95':'.865,.89'},lu+(br-.5)*.3)`};${o.macchie?'float mk=texture2D(uPen,vN.xz*.017+vec2(.37,.1)).r;li*=smoothstep(.43,.5,mk+smoothstep(9.,2.,distance(vN.xz,vec2(1.,-19.)))*.12);':''}gl_FragColor.rgb=bs*mix(mix(uLum,uOmb,${(o.omb??1).toFixed(2)}),uLum,li)+vec3(1.,.55,.2)*bs*clamp(lu-1.22,0.,.8);
 ${o.piatto?'':'gl_FragColor.rgb*=mix(.8,1.07,smoothstep(.5,1.2,lu));'}
+${o.vero?`vec3 vk=normalize(vViewPosition);float bo=pow(1.-clamp(dot(normal,vk),0.,1.),3.);${o.pelle?'gl_FragColor.rgb+=bs*vec3(.3,.07,.03)*li*(1.-li)*2.;':''}gl_FragColor.rgb+=(bs*.5+.05)*uLum*bo*(.12+.4*li);float hs=pow(clamp(dot(reflect(-vk,normal),normalize(vec3(-.4,.7,.6))),0.,1.),${o.luce||12}.);gl_FragColor.rgb+=uLum*hs*${(o.forza??.08).toFixed(3)}*li;`:''}
 ${o.rim?`vec3 vd0=normalize(vViewPosition);float rm=pow(1.-clamp(dot(normal,vd0),0.,1.),3.);gl_FragColor.rgb+=(bs*.7+.12)*uLum*rm*(.25+.6*li);`:''}
 ${o.lucido?`float sp=dot(reflect(-vd0,normal),normalize(vec3(-.45,.75,.5)));gl_FragColor.rgb+=uLum*(smoothstep(.9,.94,sp)*.5+smoothstep(.2,.9,sp)*.1);gl_FragColor.rgb*=mix(1.,.72,smoothstep(-.1,-.7,sp));`:''}`;
+/* nei primi piani la pianta che sta tra l'obiettivo e chi parla non si disegna */
+const pianta=`
+#ifdef USE_INSTANCING
+if((viewMatrix*modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).z>-uVic)gl_Position=vec4(2.,2.,2.,1.);
+#endif
+`;
 function vesti(m,vtx='',frag='',o={}){const nudo=m.isMeshBasicMaterial;
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uT:U.t,uNeb:U.neb,uProf:U.prof,uOriz:U.oriz,uFondo:U.fondo,uEroe:U.eroe,uLuce:U.luce,uEa:U.ea,uEb:U.eb,uLum:U.lum,uOmb:U.omb,uPen:U.pen});
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uT:U.t,uNeb:U.neb,uProf:U.prof,uOriz:U.oriz,uFondo:U.fondo,uEroe:U.eroe,uLuce:U.luce,uEa:U.ea,uEb:U.eb,uLum:U.lum,uOmb:U.omb,uPen:U.pen,uVic:U.vic});
   const nw=o.p?`vec3 nn=objectNormal;
 #ifdef USE_INSTANCING
 nn=mat3(instanceMatrix)*nn;
 #endif
 vNw=mat3(modelMatrix)*nn;`:'';
-  s.vertexShader='varying vec3 vN,vNw;uniform float uT;uniform vec3 uEroe;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+vtx).replace('#include <fog_vertex>',nw+nebV);
+  s.vertexShader='varying vec3 vN,vNw;uniform float uT,uVic;uniform vec3 uEroe;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+vtx).replace('#include <fog_vertex>',nw+nebV+pianta);
   s.fragmentShader=s.fragmentShader.replace(/\( gl_FrontFacing \) \? (\w+) : \w+/g,'$1');
   s.fragmentShader='varying vec3 vN,vNw;uniform sampler2D uPen;uniform float uNeb,uT,uLuce,uProf;uniform vec3 uOriz,uFondo,uEa,uEb,uLum,uOmb;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+frag).replace('#include <fog_fragment>',(nudo?'':cel(o))+nebF)};
  m.customProgramCacheKey=()=>vtx+'|'+frag+JSON.stringify(o)+nudo; return m}

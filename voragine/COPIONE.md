@@ -46,4 +46,5 @@ Il testo recitato è in `js/storia.js`: è l'unica fonte, da lì nascono sia i d
 - Tra uno strato e l'altro c'è una caduta libera con cinque semi.
 - Semi in tutto: 40. Il finale "Finisci il foglio" ne chiede 30.
 - Se si perde il ricordo della voce, le battute di Ersilia restano mute e il suo nome non compare.
-- Per rifare le voci dopo aver cambiato un testo: `strumenti/voci.py`. Motore: Kokoro-82M, licenza Apache 2.0.
+- Per rifare le voci dopo aver cambiato un testo: `strumenti/voci.py`. Motore: Supertonic 3 tramite sherpa-onnx. Voci sintetiche, quasi senza spostare l'altezza.
+- Le persone (corpi, volti, vestiti) vengono dai dati di MakeHuman, licenza CC0. `strumenti/crea.py` le costruisce, `strumenti/cast.py` descrive ognuna: età, tratti, capelli, abiti. I file pronti sono in `umani/`.
