@@ -49,12 +49,12 @@ function scegli(titolo,voci){modo('dialogo',true);$('scelte').style.display='fle
 
 /* ---------- Comandi ---------- */
 const P={x:.2,z:-18.2,y:0,vy:0,v:0},Q={x:1.7,z:-17.9};let direz=PI,yaw=0,pit=.13,dist=4.9,tl={x:0,y:0},idL=null,idC=null,o0={},c0={};const tasti={};
-const cv=$('c');const SCATTO=.46;let aTerra=true,plana=false,vuolePlanare=false,doppio=false,ariaT=0,coyote=0,tempo=1,tempoT=0,campo=0,qy=0,ultimaPerf=-9,sicuro={x:0,z:0},scattoT=0,scattoD=0,fendT=0,fendFatto=true,cadutaY=0;
+const cv=$('c');const SCATTO=.6;let aTerra=true,plana=false,vuolePlanare=false,doppio=false,ariaT=0,coyote=0,tempo=1,tempoT=0,campo=0,qy=0,ultimaPerf=-9,sicuro={x:0,z:0},scattoT=0,scattoD=0,fendT=0,fendFatto=true,cadutaY=0;
 const libera=()=>fase=='gioco'&&!volti&&!scena&&!pausa&&!body.classList.contains('dialogo');
 const salta=()=>{if(!libera()||scattoT>.12)return;if(aTerra||coyote>0){P.vy=6.6;aTerra=false;coyote=0;ariaT=0;M.lead*=-1;M.vy+=.6;fx.salto();polverone(P.x,P.y,P.z,3);if(Math.random()<.25)grido(3,6);return}
  vuolePlanare=true;if(dono(2)&&!doppio&&!plana){doppio=true;P.vy=6;M.lead*=-1;fx.salto();sprizza(P.x,P.y+.1,P.z,'#dfe8ff',7,2)}};
 const rallenta=(k,s)=>{tempo=k;tempoT=s};
-const schiva=()=>{if(!libera()||scattoT>-.16||!aTerra&&scattoT>-1||fendT>COLPI[colpo.n].d*.62)return;fendT=min(fendT,-.13);scattoT=SCATTO;invuln=max(invuln,.36);scattoD=direz=dirLeva()??direz;fx.schiva();polverone(P.x,P.y,P.z,5,1);
+const schiva=()=>{if(!libera()||scattoT>-.16||!aTerra&&scattoT>-1||fendT>COLPI[colpo.n].d*.62)return;fendT=min(fendT,-.13);scattoT=SCATTO;invuln=max(invuln,.42);scattoD=direz=dirLeva()??direz;fx.schiva();polverone(P.x,P.y,P.z,5,1);
  /* schivata all'ultimo istante: il tempo rallenta e il colpo seguente vale doppio */
  const e=bestie.find(e=>e.pv>0&&(e.st=='balzo'||e.st=='carica'&&e.q<.16)&&hypot(e.x-P.x,e.z-P.z)<3.6);if(e&&t-ultimaPerf>.8){ultimaPerf=t;rallenta(.3,.75);invuln=.9;fx.perfetta();vibra(35);avviso('Schivata perfetta: colpisci ora',1500)}};
 let interazioni=[],vicina=null;
@@ -210,9 +210,9 @@ function giro(ms){requestAnimationFrame(giro);const reale=(ms-prec)/1000;prec=ms
  if(scena&&riga>=0){const r=scena[riga];lett+=calma?999:dt*30;const d=r.x.slice(0,floor(lett)),e=$('dia').children[1];if(e.textContent!=d)e.textContent=d;/* finita la voce, si va avanti da soli */if(audio.voci&&lett>=r.x.length&&(audio.voce.ended||(r.c=='E'&&!stato.voce))){attesa+=dt;if(attesa>(r.c=='E'&&!stato.voce?1.8:.55))avanti()}}
  invuln=max(0,invuln-dt);scossa=max(0,scossa-dt);scattoT-=dt;fendT-=dt;const giù=disc.g.visible,attivo=fase=='gioco'&&!volti&&!scena&&!body.classList.contains('dialogo');
  if(giù){muoviDiscesa(ix,iy,dt)}else{if(!attivo)ix=iy=0;
-  const forza=attivo?min(1,l):0;const corsa=dono(0)?6:5.2,vm=forza*(plana?6.6:corsa)*(fendT>0?.12:1);P.v=lerp(P.v,vm,1-Math.exp(-dt*(plana?2.5:aTerra?(vm>P.v?7.5:11):4)));
-  if(forza>.08){const wx=ix*cos(yaw)+iy*sin(yaw),wz=-ix*sin(yaw)+iy*cos(yaw);if(scattoT<=0&&fendT<=0)direz=gira(direz,atan2(wx,wz),1-Math.exp(-dt*(plana?3.5:aTerra?10:5)));/* l'inquadratura segue le curve da sola */if(idC===null&&attivo&&!bestie.length)yaw-=ix*dt*.75;fermo=0}else fermo+=dt;
-  if(scattoT>0){const k=1-scattoT/SCATTO,q=lerp(9.5,4.4,k);sposta(P,sin(scattoD)*q*dt,cos(scattoD)*q*dt);P.v=max(P.v,3.6)}else{if(P.v>.05)sposta(P,sin(direz)*P.v*dt,cos(direz)*P.v*dt);if(fendT>COLPI[colpo.n].d*.5)sposta(P,sin(direz)*colpo.va*dt,cos(direz)*colpo.va*dt)}
+  const forza=attivo?min(1,l):0;const corsa=(dono(0)?5.2:4.5)+(aTerra?0:.6),vm=forza*(plana?6.6:corsa)*(fendT>0?.12:1);P.v=lerp(P.v,vm,1-Math.exp(-dt*(plana?2.5:aTerra?(vm>P.v?6:7.5):4)));
+  if(forza>.08){const wx=ix*cos(yaw)+iy*sin(yaw),wz=-ix*sin(yaw)+iy*cos(yaw);if(scattoT<=0&&fendT<=0)direz=gira(direz,atan2(wx,wz),1-Math.exp(-dt*(plana?3.5:aTerra?8:5)));/* l'inquadratura segue le curve da sola */if(idC===null&&attivo&&!bestie.length)yaw-=ix*dt*.75;fermo=0}else fermo+=dt;
+  if(scattoT>0){const k=1-scattoT/SCATTO,q=lerp(7,3.9,k);sposta(P,sin(scattoD)*q*dt,cos(scattoD)*q*dt);P.v=max(P.v,3.6)}else{if(P.v>.05)sposta(P,sin(direz)*P.v*dt,cos(direz)*P.v*dt);if(fendT>COLPI[colpo.n].d*.5)sposta(P,sin(direz)*colpo.va*dt,cos(direz)*colpo.va*dt)}
   /* aria: soffi che sollevano, vela che frena la caduta */
   const so=attivo&&soffi.find(s=>hypot(P.x-s.x,P.z-s.z)<s.r&&P.y<s.y+s.h);if(so&&(!aTerra||freno)){if(!so.dentro){so.dentro=1;fx.soffio()}if(aTerra){aTerra=false;P.y+=.13}P.vy=lerp(P.vy,8.2,1-Math.exp(-dt*7));if(P.vy>3)doppio=false}else{for(const s of soffi)s.dentro=0;P.vy-=(P.vy>0&&!plana?17:19)*dt}
   if(attivo&&!stato.visti){const s=soffi.find(s=>hypot(P.x-s.x,P.z-s.z)<4.5);if(s){stato.visti=1;salva();avviso('Salta nel cerchio di vento. In aria tieni premuto Plana',5200)}}

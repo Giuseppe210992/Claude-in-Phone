@@ -46,10 +46,9 @@ function attrezzaMirta(u){const B=u.os.petto,b0=u.m.ossa.petto,q=(y,z)=>[y-b0[1]
  u.lan=lan;return{code}}
 /* ---------- Gli altri: figura(nome, vestizione) ---------- */
 function figura(nome,o={}){const g=gruppo(0,0,0),u=umano(nome,g),os=u.os,t0=rnd()*9;o.veste&&o.veste(u);
- let v=0,at=0;misuraPiedi(u);
+ let v=0,at=0;misuraPiedi(u);const po=nuovaPosa(),pq=nuovaPosa(),n0=floor(rnd()*3)+1,ritmo=tra(.85,1);
  return{g,u,alt:u.occhi[1],yaw:0,metti(x,z,r){g.position.set(x,quota(x,z),z);g.rotation.y=r;this.x=x;this.z=z;this.yaw=r;ostacoli.push([x,z,.35]);return this},
-  tick(t,parla){t+=t0;v=lerp(v,parla?1:0,.08);attesaInPiedi(u,t);
-   /* segue con gli occhi chi arriva */const a=atan2(sin(atan2(P.x-this.x,P.z-this.z)-this.yaw),cos(atan2(P.x-this.x,P.z-this.z)-this.yaw)),vede=!(o.serena&&!this.sveglia)&&hypot(P.x-this.x,P.z-this.z)<7&&abs(a)<1.6;at=lerp(at,vede?clamp(a,-.95,.95):0,.05);os.petto.rotation.y+=at*.25;
-   os.testa.rotation.set(sin(t*.9)*.022+v*sin(t*3.1)*.05,at*.7+sin(t*.43)*.07*(1-v)+v*sin(t*1.7)*.07,sin(t*.6)*.03+v*sin(t*1.3)*.04);
-   for(const k of'RL'){const s=k=='R'?-1:1;os['braccio'+k].rotation.set(sin(t*.8+s)*.025-.03,0,s*.04);os['avambraccio'+k].rotation.set(-.16,0,0);os['mano'+k].rotation.set(0,0,0);pugno(os,k,.3)}gesti(u,t,v);
+  tick(t,parla){t+=t0;v=lerp(v,parla?1:0,.08);const tt=t*ritmo;leggiPosa(n0%2?'attesa':'attesa2',tt*11.1,po);if(v>.01)mescolaPose(po,leggiPosa('parla'+(1+(n0+floor(tt/9))%3),tt*16.7,pq),v*(1-.9*max(0,1-min(tt%9,9-tt%9)/.6)));vestiPosa(os,po,1);gambe(os,null,null,po,1);const qa=os.petto.quaternion;
+   /* segue con gli occhi chi arriva */const a=atan2(sin(atan2(P.x-this.x,P.z-this.z)-this.yaw),cos(atan2(P.x-this.x,P.z-this.z)-this.yaw)),vede=!(o.serena&&!this.sveglia)&&hypot(P.x-this.x,P.z-this.z)<7&&abs(a)<1.6;at=lerp(at,vede?clamp(a,-.95,.95):0,.05);qa.multiply(_q1.setFromEuler(_eu.set(0,at*.25,0)));
+   os.testa.quaternion.multiply(_q1.setFromEuler(_eu.set(v*sin(t*3.1)*.03,at*.65,v*sin(t*1.3)*.03)));for(const k of'RL')pugno(os,k,.3);
    const dorme=o.serena&&!this.sveglia;u.viso({...(parla?sillabe(t):{}),chiudi:dorme?1:palpebre(t),sorridi:o.sorriso??.22,triste:o.triste??.25},.35)}}}

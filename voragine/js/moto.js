@@ -25,8 +25,33 @@ function gesti(u,t,v){if(v<.02)return;const os=u.os,h=u.mani||(u.mani=[[.18,-.15
 function attesaInPiedi(u,t){const os=u.os,p=clamp(sin(t*.21)*2.2,-1,1),b=os.bacino,x=os.cosciaL.position.x;b.position.set(p*.026,b.y0-.012-abs(p)*.004+sin(t*1.7)*.0015,0);b.rotation.set(0,p*.05,p*.035);os.busto.rotation.set(.01,-p*.03,-p*.04);os.petto.rotation.set(sin(t*1.7)*.013,sin(t*.37)*.05,-p*.012);
  poggia(os,{x:-x*1.05,y:0,z:.035,p:0,g:.12},{x:x*1.12,y:0,z:-.03,p:0,g:.22})}
 
+/* ---------- Riprese dal vero: ogni posa sono 63 numeri (bacino, dieci rotazioni, due gambe) ---------- */
+const RIP={},QP=[3,7,11,15,19,23,27,31,35,39,49,59],NOMIQ=['bacino','busto','petto','testa','braccioR','avambraccioR','manoR','braccioL','avambraccioL','manoL'],POS=[0,1,2,43,44,45,53,54,55];
+{const s=atob(RIPRESE_DATI),b=new Uint8Array(s.length);for(let i=0;i<b.length;i++)b[i]=s.charCodeAt(i);const d=new Int16Array(b.buffer);for(const n in RIPRESE){const[o,l,v,f,c,dur]=RIPRESE[n];RIP[n]={d:d.subarray(o*63,(o+l)*63),n:l,v,f,c,L:v*dur}}}
+const nuovaPosa=()=>new Float32Array(63);
+function mescolaPose(a,b,w){if(w<=0)return a;for(const q of QP){const s=a[q]*b[q]+a[q+1]*b[q+1]+a[q+2]*b[q+2]+a[q+3]*b[q+3]<0?-1:1;let l=0;for(let i=q;i<q+4;i++){a[i]+=(b[i]*s-a[i])*w;l+=a[i]*a[i]}l=1/Math.sqrt(l);for(let i=q;i<q+4;i++)a[i]*=l}for(const i of POS)a[i]+=(b[i]-a[i])*w;for(const q of[46,56])for(let i=q;i<q+3;i++)a[i]+=(b[i]-a[i])*w;return a}
+const _r2=nuovaPosa(),_r3=nuovaPosa();
+function leggiPosa(n,x,o){const r=RIP[n],N=r.n;if(r.c)x=((x%N)+N)%N;else x=clamp(x,0,N-1.001);const i=floor(x),j=(i+1)%N,d=r.d;for(let k=0;k<63;k++){o[k]=d[i*63+k]/32767;_r2[k]=d[j*63+k]/32767}for(const k of POS){o[k]*=4;_r2[k]*=4}return mescolaPose(o,_r2,x-i)}
+/* cammina, passo svelto, trotto, corsa, scatto: si mescolano secondo la velocità, sempre a piedi pari */
+const ANDATURE=['passo','svelta','trotto','corsa','scatto'];
+const quale=v=>{let i=0;while(i<3&&v>RIP[ANDATURE[i+1]].v)i++;return[i,clamp((v-RIP[ANDATURE[i]].v)/(RIP[ANDATURE[i+1]].v-RIP[ANDATURE[i]].v))]};
+const falcata=v=>{const[i,k]=quale(v);return lerp(RIP[ANDATURE[i]].L,RIP[ANDATURE[i+1]].L,k)};
+function posaAndatura(v,u,o){const[i,k]=quale(v);leggiPosa(ANDATURE[i],u*24,o);if(k>0)mescolaPose(o,leggiPosa(ANDATURE[i+1],u*24,_r3),k);return o}
+/* mette la posa sul corpo con peso w: le gambe si ricalcolano dal punto in cui poggia il piede */
+const _qb=new T.Quaternion(),_ag=V(0,0,0);
+function vestiPosa(os,p,w,su=0){const k=os.bacino.y0/.8314;_ag.set(p[0],p[1]*k+su,p[2]);os.bacino.position.lerp(_ag,w);for(let i=0;i<10;i++){const q=QP[i];_q1.set(p[q],p[q+1],p[q+2],p[q+3]);const b=os[NOMIQ[i]];w>=1?b.quaternion.copy(_q1):b.quaternion.slerp(_q1,w)}}
+/* gambe: parte calcolata (R, L come in poggia) e parte ripresa */
+function gambe(os,R,L,p,w,gR=0,gL=0){if(w<=0)return poggia(os,R,L);const s0=os.bacino.y0/.8314;if(w<1)poggia(os,R,L);
+ for(const[k,c,g]of[['R',43,gR],['L',53,gL]]){const co=os['coscia'+k],st=os['stinco'+k],pi=os['piede'+k];let qa,qb,qc;if(w<1){qa=co.quaternion.clone();qb=st.quaternion.clone();qc=pi.quaternion.clone()}
+  _qb.copy(os.bacino.quaternion).conjugate();_w.set(p[c],(p[c+1]-.0629)*s0+pi.a0+g,p[c+2]).sub(os.bacino.position).applyQuaternion(_qb);_ag.set(p[c+3],p[c+4],p[c+5]).applyQuaternion(_qb);
+  arto(co,st,pi,_w.x,_w.y,_w.z,_ag.x,_ag.y,_ag.z,1);_q2.copy(os.bacino.quaternion).multiply(co.quaternion).multiply(st.quaternion).conjugate();_q1.set(p[c+6],p[c+7],p[c+8],p[c+9]);pi.quaternion.copy(_q2).multiply(_q1);
+  if(w<1){for(const[b,q]of[[co,qa],[st,qb],[pi,qc]]){_q1.copy(b.quaternion);b.quaternion.copy(q).slerp(_q1,w)}}}}
+const pM=nuovaPosa(),pA=nuovaPosa(),_r3b=nuovaPosa(),_sp=nuovaPosa();
+/* destra e sinistra scambiate */
+function specchia(p){_sp.set(p);const c=(a,b,n)=>{for(let i=0;i<n;i++)p[a+i]=_sp[b+i]};c(19,31,12);c(31,19,12);c(43,53,10);c(53,43,10);for(const q of QP){p[q+1]*=-1;p[q+2]*=-1}for(const q of[0,43,46,53,56])p[q]*=-1;return p}
+
 /* ---------- Mirta ---------- */
-const piccone=gruppo(0,0,0),vela=gruppo(0,0,0),M={u:0,y:0,vy:0,aria:0,plana:0,tuffo:0,arma:0,guarda:0,giroV:0,d0:0,v0:0,acc:0,alt:0,gR:0,gL:0,sp:0,spv:0,capp:0,parla:0,lead:1,gu:[0,0]};
+const piccone=gruppo(0,0,0),vela=gruppo(0,0,0),M={u:0,y:0,vy:0,aria:0,plana:0,tuffo:0,arma:0,guarda:0,giroV:0,d0:0,v0:0,acc:0,alt:0,gR:0,gL:0,sp:0,spv:0,parla:0,rot:0,rk:0,col:0,att:0,ak:99,tt:0,lead:1,gu:[0,0]};
 const lama=(()=>{const N=18,g=new T.BufferGeometry(),c=[],i=[];g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*6),3));for(let k=0;k<N;k++){const a=Math.pow(k/(N-1),1.6);c.push(a*.35,a*.3,a*.2,a,a*.92,a*.7);if(k<N-1)i.push(k*2,k*2+1,k*2+2,k*2+2,k*2+1,k*2+3)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(i);const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));m.frustumCulled=false;m.n=N;return m})();
 function preparaMirta(){misuraPiedi(uM);uM.os.petto.add(piccone,lama);
  {const m=pezzo(new T.CylinderGeometry(.012,.015,.74,10).translate(0,.21,0),cuoio('#a07f58'),0,0,0,piccone,0),p=[];for(let i=0;i<=10;i++){const a=(i/10-.5)*2.1;p.push(V(0,.56+(cos(a)-1)*.2,sin(a)*.235))}const g=new T.TubeGeometry(new T.CatmullRomCurve3(p),24,.017,7),q=g.attributes.position;for(let i=0;i<q.count;i++){const k=1-Math.pow(abs(q.getZ(i))/.215,3)*.75;q.setX(i,q.getX(i)*k)}g.computeVertexNormals();pezzo(g,metallo('#aebcc4'),0,0,0,piccone,0);pezzo(new T.CylinderGeometry(.022,.022,.07,10),metallo('#7c8890'),0,.55,0,piccone,0);piccone.visible=false}
@@ -51,12 +76,12 @@ function sguardo(){let b=null,m=64;const v=(x,y,z,p=1)=>{const d=((x-P.x)**2+(z-
 function muoviMirta(dt,o){const{giu,posa,ix}=o,os=uM.os,L=(a,b,r)=>lerp(a,b,1-Math.exp(-dt*r)),v=giu?0:P.v,an=clamp(v/1.1),c=clamp((v-1.5)/2.6),inScena=!!scena;
  /* pesi delle pose, sempre morbidi */
  M.aria=L(M.aria,!aTerra&&!giu?1:0,aTerra?20:13);const pl=giu?disc.k:plana?1:0;M.plana=L(M.plana,pl,11);M.guarda=L(M.guarda,bestie.length&&!inScena&&!giu?1:0,9);const att=fendT>0;M.arma=L(M.arma,(att||colpo.fine>t-.25||bestie.length)&&!inScena&&!giu&&!plana&&scattoT<=0?1:0,att?32:12);
- const f=.95+v*.22,d=lerp(.62,.32,c),S=v*d/f;M.u=(M.u+dt*f*(an>.03?1:0))%1;const u=M.u,cc=cos(u*PI*2),st=cos((u-d/2)*PI*2);
+ const f=max(v,.3)/falcata(v),d=lerp(.62,.32,c),S=falcata(v)*d*min(1,v/.3);M.u=(M.u+dt*f*(an>.03?1:0))%12;const u=M.u,cc=cos(u*PI*2),st=cos((u-d/2)*PI*2);
  if(aTerra&&!giu&&an>.4){const q=floor(u*2);if(q!=M.q){M.q=q;fx.passo();if(c>.8)polverone(P.x-sin(direz)*.2,P.y,P.z-cos(direz)*.2,1)}}
  const gv=dt>0?atan2(sin(direz-M.d0),cos(direz-M.d0))/dt:0;M.d0=direz;M.giroV=L(M.giroV,clamp(gv,-7,7),9);M.acc=L(M.acc,clamp((v-M.v0)/max(dt,.004),-24,24),8);M.v0=v;
  /* molla: atterraggi, colpi, danni */M.vy+=(-M.y*210-M.vy*17)*dt;M.y=clamp(M.y+M.vy*dt,-.33,.06);
  /* piedi */
- const X=os.cosciaR.position.x*-1,R=passoUno(u,S,d,c),Lf=passoUno((u+.5)%1,S,d,c);R.x=-lerp(X,.055,c);Lf.x=-R.x;R.g=Lf.g=lerp(.1,.02,c);
+ const X=os.cosciaR.position.x*-1,R=passoUno(u%1,S,d,c),Lf=passoUno((u+.5)%1,S,d,c);R.x=-lerp(X,.055,c);Lf.x=-R.x;R.g=Lf.g=lerp(.1,.02,c);
  const peso=clamp(sin(t*.33)*2.2,-1,1),q0=1-an;mescola(R,{x:-X*1.1,y:0,z:.045,p:0,g:.13},q0);mescola(Lf,{x:X*1.12,y:0,z:-.04,p:0,g:.24},q0);
  const gua=M.guarda*q0;mescola(R,{x:-.17,y:0,z:-.17,p:.12,g:.55},gua);mescola(Lf,{x:.12,y:0,z:.17,p:0,g:.05},gua);
  /* il terreno sotto ciascun piede */
@@ -72,27 +97,35 @@ function muoviMirta(dt,o){const{giu,posa,ix}=o,os=uM.os,L=(a,b,r)=>lerp(a,b,1-Ma
  if(giu){const w=1-M.plana;for(const[p,s]of[[R,-1],[Lf,1]])mescola(p,{x:s*.2,y:.3+sin(t*4.3+s)*.05,z:-.22+sin(t*3.1+s)*.06,p:1.1,g:.2},w);for(const[k,s]of[['R',-1],['L',1]]){os['braccio'+k].rotation.set(-.35+sin(t*5+s)*.06,0,s*(1.32+sin(t*4+s)*.07));os['avambraccio'+k].rotation.set(-.75+sin(t*6+s*2)*.08,0,0);pugno(os,k,.1)}by-=.05*w}
  /* planata: appesa alle maniglie, le gambe dondolano */
  if(M.plana>.01){const w=M.plana,os1=sin(t*2.1)*.05;mescola(R,{x:-.08,y:.05,z:-.24+os1-M.acc*.006,p:.9,g:.05},w);mescola(Lf,{x:.09,y:.1,z:-.34-os1,p:1.1,g:.05},w);inc=lerp(inc,.26,w)}
- /* capriola */
- let kr=0,ro=0;if(scattoT>0){const k=1-scattoT/SCATTO;kr=liscio(0,.17,k)*(1-liscio(.6,.98,k));ro=liscio(.03,.9,k)*PI*2;by=lerp(by,.33-os.bacino.y0,kr);for(const[p,s]of[[R,-1],[Lf,1]])mescola(p,{x:s*.09,y:.12,z:.2,p:.5,g:.1},kr)}
+ const kr=0;
  /* colpi: il corpo carica, poi scarica avanti */
  let tor=0,chi=0;if(att){const C=COLPI[colpo.n],k=colpo.k=1-fendT/C.d,car=liscio(0,.28,k)*(1-liscio(.3,.5,k)),sca=liscio(.3,.52,k)*(1-liscio(.76,1,k));tor=C.t[0]*car+C.t[1]*sca;chi=(C.giu?-.3:0)*car+(C.giu||.13)*sca;const av=(car*.4+sca)*C.avanti,a=colpo.n%2?R:Lf,b=colpo.n%2?Lf:R;a.z=lerp(a.z,av,.85);a.y*=.3;a.p*=.2;b.z=lerp(b.z,-av*.95,.85);b.p=lerp(b.p,.45,sca);b.y*=.3;by-=sca*(C.giu?.13:.07)}
  const ba=os.bacino;ba.position.set(bx,ba.y0+by,bz);ba.rotation.set(inc*.5+kr*.5+chi*.25,yaw0+tor*.3,rol);os.busto.rotation.set(inc*.35+kr*.65+chi*.35,-yaw0*1.05+tor*.35,-rol*.9);os.petto.rotation.set(inc*.25+kr*.5+chi*.4+sin(t*1.8)*.012,-yaw0*.75+tor*.35,-rol*.45);
  /* sguardo */
  const g=!inScena&&!giu&&!posa&&!att?sguardo():null;let gy=0,gx=0;if(g){const a=atan2(sin(atan2(g[0]-P.x,g[2]-P.z)-direz),cos(atan2(g[0]-P.x,g[2]-P.z)-direz));if(abs(a)<1.7){gy=clamp(a,-1,1);gx=-clamp((g[1]-P.y-1.42)/max(1,hypot(g[0]-P.x,g[2]-P.z)),-.5,.5)}}M.gu[0]=L(M.gu[0],gy*(1-.4*c),4);M.gu[1]=L(M.gu[1],gx,4);
  os.testa.rotation.set(-(inc+chi*.6)*.8+kr*.6+M.gu[1]*.7+sin(t*.9)*.018+M.parla*sin(t*3.1)*.04,yaw0*.75-tor*.75+M.gu[0]*.75+(posa?.2:0)+M.giroV*.03,-rol*.3+sin(t*.7)*.02*q0);
+ /* riprese dal vero sopra il calcolo: restano calcolati i colpi, la guardia, la vela e la caduta */
+ M.col=L(M.col,att?1:0,att?34:9);M.rot=L(M.rot,scattoT>0?1:0,scattoT>0?30:11);if(scattoT>0)M.rk=1-scattoT/SCATTO;if(!aTerra)M.ak=0;else if(M.ak<1)M.ak+=dt/.62;
+ M.parla=L(M.parla,parlando('M')&&!posa?1:0,5);const wm=giu?0:(1-gua)*(1-M.plana)*(1-M.col);if(wm>.001){
+  M.tt+=dt;leggiPosa('attesa',M.tt*11.1,pM);{const k=liscio(9,10,M.tt%20)*(1-liscio(19,20,M.tt%20));if(k>0)mescolaPose(pM,leggiPosa('attesa2',M.tt*11.1,pA),k)}
+  if(an>.01){const k=clamp(v/.7);mescolaPose(pM,posaAndatura(v,u,pA),k*k*(3-2*k))}
+  if(M.parla>.01)mescolaPose(pM,leggiPosa('parla'+(1+floor(t/9)%3),t*16.2,pA),M.parla*(1-.9*max(0,1-min(t%9,9-t%9)/.6))*q0);
+  /* atterraggio da fermi: le ginocchia cedono e poi ci si rialza */const wa=aTerra&&M.ak<1?(M.aa||0)*(1-liscio(.45,1,M.ak))*(1-clamp(v/2)):0;if(wa>0)mescolaPose(pM,leggiPosa('atterra',M.ak*23,pA),wa);if(!aTerra)M.aa=clamp(-P.vy/5);
+  if(M.aria>.01){const s=clamp(.5-P.vy/14.5)*.999;leggiPosa('balzo',s*13,pA);mescolaPose(pA,leggiPosa('salto',s*17,_r3b),clamp((v-.8)/1.6));if(M.lead<0)specchia(pA);mescolaPose(pM,pA,min(1,M.aria*1.15))}
+  if(M.rot>.01)mescolaPose(pM,leggiPosa('capriola',M.rk*41,pA),M.rot);
+  vestiPosa(os,pM,wm,(M.y+min(0,M.gR,M.gL)*.75)*(1-M.rot));for(const k of'RL')pugno(os,k,lerp(.35,.8,c*an));
+  if(M.rot<.5){_q1.setFromEuler(_eu.set(M.gu[1]*.7,M.gu[0]*.7+(posa?.2:0)+M.giroV*.03,0,'YXZ'));os.testa.quaternion.multiply(_q1)}}
  /* braccia guidate */
- M.parla=L(M.parla,parlando('M')&&!posa?1:0,5);if(M.parla>.02)gesti(uM,t,M.parla);
- if(kr>.01)for(const k of'RL'){const s=k=='R'?-1:1;mano(os,k,s*.13,-.24,.27,kr);pugno(os,k,.9)}
+ 
  if(M.arma>.02){posaColpo(att?colpo.k:1,colpo.ora);const p=colpo.ora;_a.set(p[3],p[4],p[5]).normalize();const ax=_a.x,ay=_a.y,az=_a.z;impugna(piccone,p);const bob=att?0:sin(t*2)*.006;for(const[k,q]of[['R',.14],['L',-.1]]){mano(os,k,p[0]+ax*q,p[1]+ay*q+bob,p[2]+az*q,min(1,M.arma*1.1),.75,-.75,-.2);pugno(os,k,1.25)}piccone.position.y+=bob}
  piccone.visible=M.arma>.25;uM.zaino.portato.visible=!piccone.visible;
  lama.material.opacity=0;if(att){const k=colpo.k,o1=clamp((k-.3)/.1)*(1-clamp((k-.6)/.16));if(o1>0){lama.material.opacity=o1*(colpo.n==2?1:.8);const a=lama.geometry.attributes.position.array;for(let i=0;i<lama.n;i++){const p=posaColpo(clamp(.3+(min(k,.54)-.3)*(i/(lama.n-1)),.3,.54));_a.set(p[3],p[4],p[5]).normalize();for(const[j,q]of[[0,.4],[3,.74]]){a[i*6+j]=p[0]+_a.x*q;a[i*6+j+1]=p[1]+_a.y*q;a[i*6+j+2]=p[2]+_a.z*q}}lama.geometry.attributes.position.needsUpdate=true}}
  vela.visible=M.plana>.06;if(M.plana>.02){const k=M.plana,m=versoPetto(os);vela.position.set(0,1.76,.06);vela.scale.set(.15+.85*k,k,.3+.7*k);vela.rotation.set(-.12+sin(t*2.3)*.025,0,sin(t*1.7)*.03);for(const q of'RL'){const s=q=='R'?-1:1;_w.set(s*.27*vela.scale.x,1.56,.06).applyMatrix4(m);mano(os,q,_w.x,_w.y,_w.z,k,.9,-.3,-.2);pugno(os,q,1.2)}}
- /* fermarsi non è congelarsi: ogni tanto si sistema il cappello */
- M.fermoLungo=fermo>2.5;const ca=!posa&&!inScena&&!giu&&aTerra&&!bestie.length&&fermo>5&&(fermo%11)>5&&(fermo%11)<7.4?1:0;M.capp=L(M.capp,ca,5);if(M.capp>.02){_w.set(-.165,1.5+by,.09+sin(t*5)*.008).applyMatrix4(versoPetto(os));mano(os,'R',_w.x,_w.y-.07,_w.z,M.capp,.9,-.5,.1);os.testa.rotation.x+=M.capp*.1}
+ M.fermoLungo=fermo>2.5;
  if(posa){const sa=t%8>5.4?1:0;M.sal=L(M.sal||0,sa,7);if(M.sal>.02){mano(os,'L',.33+sin(t*9)*.07,.33,.12,M.sal,.8,-.7,0);pugno(os,'L',0)}}
- poggia(os,R,Lf);
+ gambe(os,R,Lf,pM,wm,M.gR*(1-M.rot),M.gL*(1-M.rot));
  /* corpo intero: caduta, piega in curva, rotazione della capriola attorno al bacino */
- const mx=giu?lerp(1.2,.12,M.plana):0,ce=giu?.8:.4;mir.rotation.set(mx+ro,0,giu?-ix*.42+sin(t*2.3)*.05:clamp(-M.giroV*.03,-.2,.2)*c*(1-M.arma)-(plana?ix*.25:0));mir.position.set(0,(ro||giu?ce-ce*cos(mx+ro):0)+(giu?.35:0),ro||giu?-ce*sin(mx+ro):0);
+ const mx=giu?lerp(1.2,.12,M.plana):0,ce=giu?.8:.4;mir.rotation.set(mx,0,giu?-ix*.42+sin(t*2.3)*.05:clamp(-M.giroV*.03,-.2,.2)*c*(1-M.arma)-(plana?ix*.25:0));mir.position.set(0,(giu?ce-ce*cos(mx):0)+(giu?.35:0),giu?-ce*sin(mx):0);
  /* zaino, sciarpa e lanterna restano indietro e poi arrivano */
  const forza=-P.vy*.012*M.aria+cos((u-d/2)*PI*4)*.05*c*an;M.spv+=((forza-M.sp)*160-M.spv*11)*dt;M.sp=clamp(M.sp+M.spv*dt,-.2,.25);const Z=uM.zaino;Z.rotation.x=M.sp*.8;Z.position.y=Z.y0+M.sp*.12;uM.lan.rotation.set(-inc+cc*.3*c*an+M.sp,0,cc*.12*an);
  sciarpa.forEach((s,i)=>s.rotation.x=(giu?2.1:.32+c*an*.95+M.aria*clamp(-P.vy*.16,-.2,1.2)+M.plana*.6)+sin(t*(7+c*5)+i*1.7)*(.08+.13*c))}
