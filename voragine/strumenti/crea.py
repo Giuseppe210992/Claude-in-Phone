@@ -68,10 +68,12 @@ def posa(P,o):
         T=np.eye(4);T[:3,:3]=R;T[:3,3]=ph-R@ph;M[b]=T@Mp
     return J,np.stack([M[b] for b in BN])
 def applica(V,Wv,M):return np.einsum('vb,bij,vj->vi',Wv,M[:,:3,:3],V)+Wv@M[:,:3,3]
-OSSA=['bacino','busto','testa','braccioR','avambraccioR','braccioL','avambraccioL','cosciaR','stincoR','cosciaL','stincoL']
-RAD={'bacino':'spine05','busto':'spine04','testa':'neck02','braccioR':'upperarm01.R','avambraccioR':'lowerarm01.R','braccioL':'upperarm01.L','avambraccioL':'lowerarm01.L','cosciaR':'upperleg01.R','stincoR':'lowerleg01.R','cosciaL':'upperleg01.L','stincoL':'lowerleg01.L'}
-_par={b['name']:b['parent'] for b in BM['bones']};_inv={v:i for i,(k,v) in enumerate(RAD.items())}
+OSSA=['bacino','busto','petto','testa']+[n+l for l in 'RL' for n in('braccio','avambraccio','mano','dita','coscia','stinco','piede')]
+RAD={'bacino':'spine05','busto':'spine04','petto':'spine02','testa':'neck02'}
+for l in 'RL':RAD.update({n+l:f'{m}.{l}' for n,m in(('braccio','upperarm01'),('avambraccio','lowerarm01'),('mano','wrist'),('dita','finger3-1'),('coscia','upperleg01'),('stinco','lowerleg01'),('piede','foot'))})
+_par={b['name']:b['parent'] for b in BM['bones']};_inv={RAD[k]:i for i,k in enumerate(OSSA)}
 def _dove(b):
+    if b[:6]=='finger' and b[6]!='1':return OSSA.index('dita'+b[-1]) # le quattro dita si chiudono insieme, il pollice resta alla mano
     while b and b not in _inv:b=_par[b]
     return _inv[b] if b else 0
 RID=np.zeros((len(BN),len(OSSA)));
@@ -162,7 +164,7 @@ def crea(nome,o):
         for l in range(NL):
             f=l/(NL-1);rr=np.r_[R0[l],R0[l][0]]+.2+.06*f+.07*f*np.sin(aa*9);yy=top[1]-dy*f-.55*f*np.maximum(0,np.cos(aa))**4-.35*f*np.maximum(0,-np.cos(aa))**2
             V.append(np.c_[np.sin(aa)*rr,yy,np.cos(aa)*rr+asz]);uvs.append(np.c_[aa/(2*np.pi),np.full(NA+1,1-f)])
-        V=np.concatenate(V);uvs=np.concatenate(uvs);i,j=np.meshgrid(np.arange(NL-1),np.arange(NA),indexing='ij');a=(i*(NA+1)+j).reshape(-1);F=np.c_[a,a+NA+1,a+NA+2,a+1];N1=norma(V,F);w=np.zeros((len(V),len(OSSA)));q=np.clip((np.abs(V[:,0])-1.2)/1.6,0,1)*.45;w[:,1]=1-q;w[np.arange(len(V)),np.where(V[:,0]<0,3,5)]+=q
+        V=np.concatenate(V);uvs=np.concatenate(uvs);i,j=np.meshgrid(np.arange(NL-1),np.arange(NA),indexing='ij');a=(i*(NA+1)+j).reshape(-1);F=np.c_[a,a+NA+1,a+NA+2,a+1];N1=norma(V,F);w=np.zeros((len(V),len(OSSA)));q=np.clip((np.abs(V[:,0])-1.2)/1.6,0,1)*.45;w[:,OSSA.index('petto')]=1-q;w[np.arange(len(V)),np.where(V[:,0]<0,OSSA.index('braccioR'),OSSA.index('braccioL'))]+=q
         parti.append(dict(n='scialle',p=V,nn=N1,uv=uvs,w=w,tri=np.concatenate([F[:,[0,1,2]],F[:,[0,2,3]]]),mor={},tex=('scialle',o['scialle'],None),alfa=1))
     y0=min(p['p'][:,1].min() for p in parti);alto=max(p['p'][:,1].max() for p in parti if p['n']=='pelle');S=o['alt']/(alto-y0);C=np.array([0,y0,Q[J and BM['joints']['spine05____head']].mean(0)[2]])
     ossa=[((applica(np.array([J[RAD[b]+'____head']]),np.eye(len(BN))[[BN.index(RAD[b])]],M)[0]-C)*S).round(4).tolist() for b in OSSA]

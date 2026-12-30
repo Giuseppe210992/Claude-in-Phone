@@ -21,7 +21,7 @@
 <button id="oltre">Salta la scena</button><button id="dia" aria-live="polite"><b></b><span></span></button>
 <div id="scelte"></div>
 <section id="pannello" aria-label="Mappa e opzioni"><div>
- <h2>La mappa di Ersilia</h2><p id="ricordi"></p>
+ <h2>La mappa di Ersilia</h2><p id="ricordi"></p><p id="reliquie"></p>
  <div id="strati"></div>
  <figure id="traccia"><svg viewBox="0 0 220 150" role="img" aria-label="Quattro pietre. Vicino al vuoto: sinistra verso sinistra, destra verso il fuoco. Vicino al fuoco: sinistra verso il vuoto, destra verso destra"><rect width="220" height="150" rx="8" fill="#efe3c6"/><path d="M12 16q50-12 98-2t98 0" fill="none" stroke="#7a5a3c" stroke-width="2"/><text x="110" y="31" text-anchor="middle" font-size="12" fill="#7a5a3c">vuoto</text><text x="110" y="143" text-anchor="middle" font-size="12" fill="#7a5a3c">fuoco</text><g fill="none" stroke="#7a5a3c" stroke-width="2"><circle cx="70" cy="62" r="20"/><circle cx="150" cy="62" r="20"/><circle cx="70" cy="110" r="20"/><circle cx="150" cy="110" r="20"/></g><g stroke="#c4553a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 12V-12M-8 -4L0 -12L8 -4" transform="translate(70 110) rotate(0)"/><path d="M0 12V-12M-8 -4L0 -12L8 -4" transform="translate(150 110) rotate(90)"/><path d="M0 12V-12M-8 -4L0 -12L8 -4" transform="translate(70 62) rotate(270)"/><path d="M0 12V-12M-8 -4L0 -12L8 -4" transform="translate(150 62) rotate(180)"/></g></svg><figcaption>Gira le pietre come nel disegno. In alto c'è il vuoto, in basso il fuoco.</figcaption></figure>
  <div class="riga"><button id="tvoci">Voci</button><button id="tmusica">Musica</button><button id="volti">Personaggi</button></div>
@@ -30,13 +30,13 @@
 <section id="finale"><h2 id="ftitolo"></h2><p id="ftesto"></p><small id="fnota"></small><button id="altro">Scegli un altro finale</button><button id="daccapo">Apri la mappa</button></section>
 <div id="velo"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/motore.js"></script><script src="js/umani.js"></script>
+<script src="js/motore.js"></script><script src="js/umani.js"></script><script src="js/moto.js"></script>
 <script>/* prima i corpi, poi il gioco che li usa */
 (async()=>{const b=document.getElementById('inizia'),n=document.getElementById('nuova'),v=document.getElementById('velo'),testo=b.textContent,chi=['mirta','dolfo','ersilia','nives','tullio','ada','rino'];
  const carica=async()=>{b.disabled=n.hidden=true;v.style.opacity=0;let k=0;b.textContent='Carico i personaggi';
   try{await Promise.all(chi.map(async c=>{await scaricaUmano(c);b.textContent=`Carico i personaggi: ${++k} su ${chi.length}`}))}
   catch{b.disabled=false;b.textContent='Rete assente: riprova';b.addEventListener('click',carica,{once:true});return}
-  for(const f of['personaggi','livelli','storia','audio','gioco'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=`js/${f}.js`;s.onload=ok;s.onerror=no;document.body.append(s)});
+  for(const f of['personaggi','livelli','storia','audio','scoperte','gioco'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=`js/${f}.js`;s.onload=ok;s.onerror=no;document.body.append(s)});
   b.disabled=n.hidden=false;if(b.textContent.startsWith('Carico'))b.textContent=testo};
  carica()})()</script>
 </body></html>

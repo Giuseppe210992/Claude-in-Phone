@@ -3,9 +3,7 @@ const dolce=p=>new T.CatmullRomCurve3(p.map(q=>V(q[0],q[1],0))).getPoints(28).ma
 /* ---------- Mirta ---------- */
 const CREMA='#d9cdb4',CUOIO='#5f4438';
 const E=gruppo(0,0,0),mir=gruppo(0,0,0,E),uM=umano('mirta',mir),testa=uM.os.testa,busto=uM.os.busto,bacino=uM.os.bacino;
-/* 0 = braccio destro (x negativa), 1 = sinistro; stessa cosa per le gambe */
-const bra=[uM.os.braccioR,uM.os.braccioL],gam=[uM.os.cosciaR,uM.os.cosciaL];bra[0].piega=uM.os.avambraccioR;bra[1].piega=uM.os.avambraccioL;gam[0].piega=uM.os.stincoR;gam[1].piega=uM.os.stincoL;
-const sciarpa=attrezzaMirta(uM).code;
+const sciarpa=attrezzaMirta(uM).code;preparaMirta();
 linee=true;
 /* ---------- Bricco ---------- */
 const BR=gruppo(0,0,0), br=gruppo(0,0,0,BR);BR.scale.setScalar(.74);

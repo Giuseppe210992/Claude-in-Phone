@@ -16,7 +16,7 @@ button:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}
 #menu,#indietro{position:fixed;padding:0 16px;border-radius:22px;background:#0f2230c4}#menu{right:14px;top:70px}#indietro{left:50%;bottom:16px;transform:translateX(-50%);display:none}
 .tondo{position:fixed;border-radius:50%;background:#0f223099;border:2px solid #ffffff8c;width:74px;height:74px;padding:0}
 #azione{right:18px;bottom:28px;width:88px;height:88px}#salta{right:112px;bottom:24px}#schiva{right:30px;bottom:126px;width:68px;height:68px}
-#azione.viva{background:#ffd36b;color:#1b2b36;border-color:#fff}#salta span+span{display:none}
+#azione.viva,#salta.viva{background:#ffd36b;color:#1b2b36;border-color:#fff}#salta span+span{display:none}
 #leva{position:fixed;left:22px;bottom:34px;width:112px;height:112px;border-radius:50%;border:2px solid #ffffff80;background:#0f223040;pointer-events:none}#leva i{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:#ffffffc9}
 #nomi{position:fixed;left:0;right:0;bottom:76px;display:none;justify-content:center;gap:28px;padding:0 18px;pointer-events:none;text-shadow:0 1px 5px #0a1e3a}#nomi div{max-width:210px}#nomi b{display:block;font:600 27px/1.1 var(--t)}
 #dia{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(640px,calc(100% - 24px));min-height:138px;padding:15px 18px;border-radius:14px;background:#0f2230ee;text-align:left;font-weight:500;font-size:20px;line-height:1.32;display:none;flex-direction:column;justify-content:flex-start}

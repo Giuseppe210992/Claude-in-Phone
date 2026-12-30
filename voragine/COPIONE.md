@@ -48,3 +48,4 @@ Il testo recitato è in `js/storia.js`: è l'unica fonte, da lì nascono sia i d
 - Se si perde il ricordo della voce, le battute di Ersilia restano mute e il suo nome non compare.
 - Per rifare le voci dopo aver cambiato un testo: `strumenti/voci.py`. Motore: Supertonic 3 tramite sherpa-onnx. Voci sintetiche, quasi senza spostare l'altezza.
 - Le persone (corpi, volti, vestiti) vengono dai dati di MakeHuman, licenza CC0. `strumenti/crea.py` le costruisce, `strumenti/cast.py` descrive ognuna: età, tratti, capelli, abiti. I file pronti sono in `umani/`.
+- I movimenti sono in `js/moto.js`: piedi e mani si calcolano dal punto da raggiungere (prato, manico, vela). Soffi, isole, reliquie e cristalli sono in `js/scoperte.js`.

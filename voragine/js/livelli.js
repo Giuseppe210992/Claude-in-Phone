@@ -7,7 +7,7 @@ const suolo=(x,z)=>{const d=hypot(x,z);return (rumore(x*.09+liv.seme-5,z*.09)*.9
 const inTerra=(x,z,m=1.6)=>hypot(x,z)<orlo(atan2(z,x))-m&&hypot(x,z-CZ)<RG-6;
 const libero=(x,z,m=0)=>ostacoli.every(o=>hypot(x-o[0],z-o[1])>o[2]+m);
 /* altezza su cui si poggia: terreno oppure lastre sospese (contano solo se le si raggiunge da sopra) */
-const quota=(x,z,y=99)=>{let q=inTerra(x,z,-.1)?suolo(x,z):-999;for(const i of isole)if(hypot(x-i.x,z-i.z)<i.r&&y>i.y-.55&&i.y>q)q=i.y;return q};
+const quota=(x,z,y=5)=>{let q=inTerra(x,z,-.1)?suolo(x,z):-999;for(const i of isole)if(hypot(x-i.x,z-i.z)<i.r&&y>i.y-.55&&i.y>q)q=i.y;return q};
 const sasso=sbozza(new T.SphereGeometry(1,18,12),.55,1.7);
 
 /* ---------- Terreno e piante ---------- */

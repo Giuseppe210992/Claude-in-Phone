@@ -25,6 +25,7 @@ const fx={
  salto(){rumoreFx(.16,500,.3,'bandpass',1300)},schiva(){rumoreFx(.26,800,.45,'bandpass',2600)},passo(){rumoreFx(.06,420,.16,'lowpass',200)},
  campana(f){if(audio.ctx)[[1,.6,3.4],[2.01,.3,2.4],[2.76,.22,1.8],[5.4,.1,.9]].forEach(([k,v,d])=>nota(f*k,audio.ctx.currentTime,d,v,'sine',audio.fx))},
  ruggito(){rumoreFx(1.6,170,1.3,'lowpass',60);if(audio.ctx){nota(58,audio.ctx.currentTime,1.7,.7,'sawtooth',audio.fx);nota(61,audio.ctx.currentTime,1.5,.5,'sawtooth',audio.fx)}},
+ cristallo(){if(audio.ctx)[0,5,9,14].forEach((n,i)=>nota(1180*Math.pow(2,n/12),audio.ctx.currentTime+i*.035,.7,.22,'sine',audio.fx));rumoreFx(.12,5200,.3,'highpass',3000)},vela(){rumoreFx(.3,500,.6,'bandpass',1500)},soffio(){rumoreFx(1.1,380,.7,'bandpass',1500)},perfetta(){if(audio.ctx)[0,7,12].forEach((n,i)=>nota(880*Math.pow(2,n/12),audio.ctx.currentTime+i*.05,1.1,.26,'sine',audio.fx))},schianto(){rumoreFx(.4,300,1.4,'lowpass',45);if(audio.ctx)nota(70,audio.ctx.currentTime,.35,.9,'sine',audio.fx)},
  tonfo(){rumoreFx(.35,220,1.2,'lowpass',50)},pietra(){rumoreFx(.45,300,.7,'lowpass',120)},offerta(){if(audio.ctx)[0,7,12,16,19].forEach((n,i)=>nota(330*Math.pow(2,n/12),audio.ctx.currentTime+i*.11,1.2,.3,'sine',audio.fx))}};
 function voce(id,poi){const a=audio.voce;a.pause();a.onended=null;if(!audio.voci)return false;a.src=`voci/${id}.mp3`;a.onended=poi||null;const p=a.play();p&&p.catch(()=>{});return true}
 /* gridi brevi: non interrompono mai una battuta */
