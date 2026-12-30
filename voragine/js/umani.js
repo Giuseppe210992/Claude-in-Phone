@@ -2,12 +2,12 @@
    Le ossa a riposo non hanno rotazione: braccia e gambe pendono lungo y, quindi si animano come semplici cerniere. */
 const UMANI={},CORPO=new T.Sphere(V(0,.85,0),1.5);
 const RESA={pelle:{vero:1,pelle:1,luce:9,forza:.07},occhi:{vero:1,luce:60,forza:.7},capelli:{vero:1,luce:14,forza:.13},scarpe:{vero:1,luce:18,forza:.14},denti:{vero:1},gola:{vero:1,forza:0},sopr:{vero:1,forza:0},ciglia:{vero:1,forza:0}};
-async function scaricaUmano(nome){if(UMANI[nome])return;const b=await(await fetch(`umani/${nome}.bin`)).arrayBuffer(),n=new DataView(b).getUint32(0,true),m=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n;
+async function scaricaUmano(nome){if(UMANI[nome])return;const r=await fetch(`umani/${nome}.bin`);if(!r.ok)throw r.status;const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true),m=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n;
  m.pezzi=await Promise.all(m.parti.map(async p=>{const g=new T.BufferGeometry(),v=p.v,q=new Int16Array(b,o+p.p,v*3),pos=new Float32Array(v*3);for(let i=0;i<v*3;i++)pos[i]=q[i]/32767*p.r+p.c[i%3];
   g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(b,o+p.nn,v*4),4,true));g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(b,o+p.uv,v*2),2,true));
   g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(b,o+p.bi,v*4),4));g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(b,o+p.bw,v*4),4,true));g.boundingSphere=CORPO;g.setIndex(new T.BufferAttribute(new Uint16Array(b,o+p.i,p.t),1));
   if(p.mn){const ix=new Uint16Array(b,o+p.mi,p.mn),d=new Int16Array(b,o+p.m,p.mn*3*p.mk.length);g.morphTargetsRelative=true;g.morphAttributes.position=p.mk.map((_,k)=>{const a=new Float32Array(v*3);for(let i=0;i<p.mn;i++)for(let c=0;c<3;c++)a[ix[i]*3+c]=d[(k*p.mn+i)*3+c]/32767*p.mr;return new T.BufferAttribute(a,3)})}
-  const tx=await new Promise((ok,no)=>new T.TextureLoader().load(`umani/${p.tex}`,ok,undefined,no));tx.anisotropy=4;
+  const im=await createImageBitmap(new Blob([new Uint8Array(b,o+p.img[0],p.img[1])],{type:'image/webp'})),cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;cv.getContext('2d').drawImage(im,0,0);const tx=new T.CanvasTexture(cv);tx.anisotropy=4;
   const fine=p.n=='ciglia'||p.n=='sopr',mat=vesti(new T.MeshToonMaterial({map:tx,gradientMap:grad,skinning:true,morphTargets:!!p.mn,side:/pelle|occhi/.test(p.n)?T.FrontSide:T.DoubleSide,transparent:fine,depthWrite:!fine,alphaTest:fine?.05:p.alfa?.42:0}),'','',RESA[p.n]||{vero:1,luce:8,forza:.05});
   return{g,mat,n:p.n,mk:p.mn?p.mk:null}}));UMANI[nome]=m}
 /* padre: gruppo dentro cui sta la persona, con i piedi a zero */

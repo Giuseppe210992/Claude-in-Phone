@@ -201,8 +201,11 @@ def crea(nome,o):
             # niente aloni: il colore si allarga oltre il bordo trasparente
             x=np.asarray(im).astype('f4');k=(np.asarray(a)>40)[...,None].astype('f4');m=(x*k).sum((0,1))/max(1,k.sum());im=Image.composite(im,Image.new('RGB',im.size,tuple(int(q) for q in m)),a.point(lambda q:255 if q>40 else 0));im=im.convert('RGBA');im.putalpha(a)
         im.thumbnail((LT,LT),Image.LANCZOS);fn=f"{nome}_{p['n']}."+('webp');im.save(f'{OUT}/{fn}',quality=84,method=6);d['tex']=fn;meta['parti'].append(d)
+    # le immagini entrano nello stesso file: una sola richiesta per persona
+    for d in meta['parti']:
+        fn=f"{OUT}/{d.pop('tex')}";b=open(fn,'rb').read();d['img']=[len(buf),len(b)];buf+=b+b'\0'*(-len(b)%4);os.remove(fn)
     h=json.dumps(meta,separators=(',',':')).encode();h+=b' '*(-(len(h)+4)%4);open(f'{OUT}/{nome}.bin','wb').write(struct.pack('<I',len(h))+h+buf)
-    print(nome,'KB',(len(buf)+len(h))//1024,'tex KB',sum(os.path.getsize(f"{OUT}/{d['tex']}") for d in meta['parti'])//1024,[(d['n'],d['v']) for d in meta['parti']],meta['ossa']['testa'],testa)
+    print(nome,'KB',(len(buf)+len(h))//1024,[(d['n'],d['v']) for d in meta['parti']])
 _j={k:P0[v].mean(0) for k,v in BM['joints'].items()};YB=float(np.mean([_j[k][1] for k in('oris01____tail','oris05____tail')]))
 print('bocca',YB,_j['oris05____tail'],'mento',_j['jaw____tail'])
 def _interno():
