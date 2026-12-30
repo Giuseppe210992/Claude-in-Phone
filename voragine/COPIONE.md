@@ -29,3 +29,21 @@ Storia originale. Dal riassunto di riferimento prende solo l'impianto (una disce
 1. **Restare**: Mirta prende la matita, Ersilia risale senza ricordi ma viva.
 2. **Risalire insieme**: il foglio resta bianco. Bricco porta su i ricordi di entrambe, al prezzo dei propri.
 3. **Finire il disegno** (tutti i semi trovati): il Guardiano restituisce ciò che custodiva e il Debito finisce.
+
+## Com'è nel gioco
+
+Il testo recitato è in `js/storia.js`: è l'unica fonte, da lì nascono sia i dialoghi sia le voci.
+
+| Strato | Cosa si fa |
+|---|---|
+| L'Orlo | Raccogliere i sei semi sulla terrazza |
+| Bosco d'ambra | Tre scontri con gli Echi, che usano la voce di Mirta |
+| Pozzo delle campane | Ripetere la sequenza di Dolfo, saltando sulle lastre sospese. Poi la scelta: risalire e perdere la voce della nonna, o dare 5 semi |
+| Le scale vuote | Orientare quattro pietre come nella mappa. I semi sono in cima alle scale |
+| Mare di luci | Schivare e riportare quattro ricordi al Guardiano. Colpirlo non serve |
+| Il foglio bianco | Trovare Ersilia e scegliere il finale |
+
+- Tra uno strato e l'altro c'è una caduta libera con cinque semi.
+- Semi in tutto: 40. Il finale "Finisci il foglio" ne chiede 30.
+- Se si perde il ricordo della voce, le battute di Ersilia restano mute e il suo nome non compare.
+- Per rifare le voci dopo aver cambiato un testo: `strumenti/voci.py`. Motore: Kokoro-82M, licenza Apache 2.0.
