@@ -28,7 +28,7 @@ Storia originale. Dal riassunto di riferimento prende solo l'impianto (una disce
 ## I finali
 1. **Restare**: Mirta prende la matita, Ersilia risale senza ricordi ma viva.
 2. **Risalire insieme**: il foglio resta bianco. Bricco porta su i ricordi di entrambe, al prezzo dei propri.
-3. **Finire il disegno** (tutti i semi trovati): il Guardiano restituisce ciò che custodiva e il Debito finisce.
+3. **Finire il disegno** (servono 30 semi su 40): il Guardiano restituisce ciò che custodiva e il Debito finisce.
 
 ## Com'è nel gioco
 
