@@ -41,7 +41,7 @@ function chiudi(){if(!scena)return;scena=null;zitta();modo('dialogo',false);tagl
 let yawDopo=null;
 $('dia').onclick=avanti;$('oltre').onclick=()=>chiudi();
 /* battute al volo, senza fermare il gioco */
-let voloT=[];function alVolo(id){voloT.forEach(clearTimeout);voloT=[];let q=700;righeDi(id).forEach(r=>{voloT.push(setTimeout(()=>{$('volo').textContent=`${NOMI[r.c]}: ${r.x}`;$('volo').style.opacity=1;voce(r.id)},q));q+=900+r.x.length*78});voloT.push(setTimeout(()=>$('volo').style.opacity=0,q))}
+let voloT=[];function alVolo(id){zittaVolo();const rr=righeDi(id);const di=i=>{if(i>=rr.length){$('volo').style.opacity=0;return}const r=rr[i];$('volo').textContent=`${NOMI[r.c]}: ${r.x}`;$('volo').style.opacity=1;let fatto=0;const poi=()=>{if(fatto++)return;voloT.push(setTimeout(()=>di(i+1),320))};/* si aspetta la fine della voce; senza voce, il tempo di leggere */voloT.push(setTimeout(poi,voce(r.id,poi)?2500+r.x.length*170:900+r.x.length*78))};voloT.push(setTimeout(()=>di(0),700))}
 const chiacchiera={cap:-1,k:0};const zittaVolo=()=>{voloT.forEach(clearTimeout);voloT=[];$('volo').style.opacity=0;zitta()};
 const parlando=c=>scena&&riga>=0&&scena[riga].c==c&&(audio.voci&&!(c=='E'&&!stato.voce)?!audio.voce.paused&&audio.voce.currentTime>.04:lett<scena[riga].x.length);
 function scegli(titolo,voci){modo('dialogo',true);$('scelte').style.display='flex';$('dia').style.visibility=$('oltre').style.visibility='hidden';$('scelte').innerHTML='';const h=document.createElement('h2');h.textContent=titolo;$('scelte').append(h);
@@ -158,7 +158,7 @@ const TRAMA=[
        else{s.k-=dt;s.p.position.y=quota(s.x,s.z)+max(1.1,s.k*24);s.m.material.opacity=.5+.4*sin(t*18);if(s.k<0&&!s.giu){s.giu=1;s.k=.45;fx.tonfo();sprizza(s.x,quota(s.x,s.z)+.3,s.z,'#cfe8f0',5,3);if(hypot(P.x-s.x,P.z-s.z)<1.35&&P.y-quota(P.x,P.z)<1.4)danno()}else if(s.giu&&s.k<0)s.fine=1}
        if(s.fine){LV.remove(s.m);s.p&&LV.remove(s.p)}}
      for(let i=segni.length;i--;)if(segni[i].fine)segni.splice(i,1)}}},
- {inizio(){vai(0,-8.6);obiettivo('C\'è qualcuno che disegna');this.tick=()=>{if(hypot(P.x,P.z+9)<3.4&&!scena){this.tick=null;vai();obiettivo('');const r=righeDi('c6_inizio');parla(stato.voce?r:[r[0],...righeDi('c6_senza'),...r.slice(2)],()=>parla('c6_verita',scelta))}};
+ {inizio(){vai(0,-8.6);obiettivo('C\'è qualcuno che disegna');this.tick=()=>{if(hypot(P.x,P.z+9)<3.4&&!scena){this.tick=null;vai();obiettivo('');const r=righeDi('c6_inizio'),poi=()=>parla('c6_verita',scelta);/* chi ha perso la voce della nonna la ritrova: l'aveva tenuta Bricco */stato.voce?parla(r,poi):parla([r[0],...righeDi('c6_senza'),...righeDi('c6_canto')],()=>{stato.voce=true;salva();parla(r.slice(1),poi)})}};
    const scelta=()=>{const s=mieiSemi();scegli('Come finisce il disegno?',[['Prendi la matita','Mirta resta a disegnare, con Bricco. Ersilia torna a casa.',()=>finale('a')],['Risalite insieme','Stavolta il conto lo paga Bricco: dimenticherà tutto.',()=>finale('b')],['Finisci il foglio',s>=sogliaSemi?'Hai abbastanza ricordi per restituirli a tutti.':`Servono ${sogliaSemi} semi di luce: ne hai ${s}.`,()=>finale('c'),s<sogliaSemi]])}}}
 ];
 function finale(k){stato.finali[k]=1;salva();if(k=='c'){MOODS[6]={...MOODS[0],alto:'#4f9fdc',oriz:'#ffe9c4',luce:0,neb:.004};U.alto.value.set('#4f9fdc');U.oriz.value.set('#ffe3b8');U.ea.value.set('#4f9a4c');U.eb.value.set('#a8d068');U.omb.value.set('#8799c4');fx.offerta()}
