@@ -68,7 +68,6 @@ function argano(x,z){const g=gruppo(x,suolo(x,z),z);g.rotation.y=atan2(-x,-z)+PI
 function campana(x,z,y,s,c){const g=gruppo(x,y,z);g.scale.setScalar(s);for(const k of[-1,1]){pezzo(new T.BoxGeometry(.3,3,.36),liv.pietra,k*1.05,1.4,0,g,.018);ostacoli.push([x+k*1.05*s,z,.2*s])}pezzo(new T.BoxGeometry(2.8,.34,.5),liv.pietra,0,3,0,g,.018);
  const b=g.batte=gruppo(0,2.75,0,g);linee=true;pezzo(tornio(dolce([[.001,-1.32],[.6,-1.38],[.66,-1.28],[.5,-.95],[.4,-.5],[.34,-.18],[.2,-.04],[.001,0]]),30),toon(c,{lucido:1,side:T.DoubleSide}),0,0,0,b,.014);pezzo(new T.TorusGeometry(.45,.03,8,30).rotateX(PI/2),toon('#efd9a0',{lucido:1}),0,-.85,0,b,.006);pezzo(sfera(.12,12,10),'#5a4038',0,-1.42,0,b,.01);linee=false;
  g.alone=aloneLuce('#ffe39a',3);g.alone.position.y=1.9;g.add(g.alone);g.alone.material.opacity=0;return g}
-const aloneLuce=(c,s)=>{const q=new T.Sprite(new T.SpriteMaterial({map:alone,color:c,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.75}));q.scale.setScalar(s);return q};
 /* quadrante di pietra con la freccia da orientare */
 function quadrante(x,z){const g=gruppo(x,suolo(x,z)-.1,z);pezzo(new T.CylinderGeometry(.95,1.08,.75,30),liv.pietra,0,.37,0,g,.02);const d=g.disco=gruppo(0,.76,0,g);pezzo(new T.CylinderGeometry(.82,.82,.1,30),'#cfc4b4',0,.03,0,d,.014);
  const sh=new T.Shape();[[0,.66],[.36,.14],[.14,.14],[.14,-.58],[-.14,-.58],[-.14,.14],[-.36,.14]].forEach((p,i)=>i?sh.lineTo(...p):sh.moveTo(...p));const f=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false}).rotateX(-PI/2),luceM('#ff9a5a'));f.position.y=.09;d.add(f);g.freccia=f;ostacoli.push([x,z,.8]);return g}
@@ -77,7 +76,7 @@ function scala(x,z,n,rot){for(let i=0;i<n;i++){const px=x+sin(rot)*i*.72,pz=z+co
 
 /* ---------- Abitanti: stessa mano di Mirta, corpo semplice ---------- */
 const GENTE={
- dolfo:()=>figura('dolfo',{sorriso:.15,veste:u=>{cappello(u.os.testa,-.01,u.occhi[1]-u.m.ossa.testa[1]+.075,.1,.17,'#6f5a3a','#3d2c22');campanella(u)}}),
+ dolfo:()=>figura('dolfo',{sorriso:.15,veste:u=>{cappelloDolfo(u);campanella(u)}}),
  ersilia:()=>figura('ersilia',{sorriso:.35}),
  nives:()=>figura('nives',{serena:1}),tullio:()=>figura('tullio',{serena:1}),ada:()=>figura('ada',{serena:1}),rino:()=>figura('rino',{serena:1})};
 

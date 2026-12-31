@@ -39,11 +39,11 @@ const falcata=v=>{const[i,k]=quale(v);return lerp(RIP[ANDATURE[i]].L,RIP[ANDATUR
 function posaAndatura(v,u,o){const[i,k]=quale(v);leggiPosa(ANDATURE[i],u*24,o);if(k>0)mescolaPose(o,leggiPosa(ANDATURE[i+1],u*24,_r3),k);return o}
 /* mette la posa sul corpo con peso w: le gambe si ricalcolano dal punto in cui poggia il piede */
 const _qb=new T.Quaternion(),_ag=V(0,0,0);
-function vestiPosa(os,p,w,su=0){const k=os.bacino.y0/.8314;_ag.set(p[0],p[1]*k+su,p[2]);os.bacino.position.lerp(_ag,w);for(let i=0;i<10;i++){const q=QP[i];_q1.set(p[q],p[q+1],p[q+2],p[q+3]);const b=os[NOMIQ[i]];w>=1?b.quaternion.copy(_q1):b.quaternion.slerp(_q1,w)}}
+function vestiPosa(os,p,w,su=0){const k=os.bacino.y0/.8314;const kk=os.kk||1;_ag.set(p[0]*kk,p[1]*k+su,p[2]*kk);os.bacino.position.lerp(_ag,w);for(let i=0;i<10;i++){const q=QP[i];_q1.set(p[q],p[q+1],p[q+2],p[q+3]);const b=os[NOMIQ[i]];w>=1?b.quaternion.copy(_q1):b.quaternion.slerp(_q1,w)}}
 /* gambe: parte calcolata (R, L come in poggia) e parte ripresa */
 function gambe(os,R,L,p,w,gR=0,gL=0){if(w<=0)return poggia(os,R,L);const s0=os.bacino.y0/.8314;if(w<1)poggia(os,R,L);
  for(const[k,c,g]of[['R',43,gR],['L',53,gL]]){const co=os['coscia'+k],st=os['stinco'+k],pi=os['piede'+k];let qa,qb,qc;if(w<1){qa=co.quaternion.clone();qb=st.quaternion.clone();qc=pi.quaternion.clone()}
-  _qb.copy(os.bacino.quaternion).conjugate();_w.set(p[c],(p[c+1]-.0629)*s0+pi.a0+g,p[c+2]).sub(os.bacino.position).applyQuaternion(_qb);_ag.set(p[c+3],p[c+4],p[c+5]).applyQuaternion(_qb);
+  _qb.copy(os.bacino.quaternion).conjugate();const kk=os.kk||1;_w.set(p[c]*kk,(p[c+1]-.0629)*s0+pi.a0+g,p[c+2]*kk).sub(os.bacino.position).applyQuaternion(_qb);_ag.set(p[c+3],p[c+4],p[c+5]).applyQuaternion(_qb);
   arto(co,st,pi,_w.x,_w.y,_w.z,_ag.x,_ag.y,_ag.z,1);_q2.copy(os.bacino.quaternion).multiply(co.quaternion).multiply(st.quaternion).conjugate();_q1.set(p[c+6],p[c+7],p[c+8],p[c+9]);pi.quaternion.copy(_q2).multiply(_q1);
   if(w<1){for(const[b,q]of[[co,qa],[st,qb],[pi,qc]]){_q1.copy(b.quaternion);b.quaternion.copy(q).slerp(_q1,w)}}}}
 const pM=nuovaPosa(),pA=nuovaPosa(),_r3b=nuovaPosa(),_sp=nuovaPosa();
@@ -129,5 +129,18 @@ function muoviMirta(dt,o){const{giu,posa,ix}=o,os=uM.os,L=(a,b,r)=>lerp(a,b,1-Ma
  /* zaino, sciarpa e lanterna restano indietro e poi arrivano */
  const forza=-P.vy*.012*M.aria+cos((u-d/2)*PI*4)*.05*c*an;M.spv+=((forza-M.sp)*160-M.spv*11)*dt;M.sp=clamp(M.sp+M.spv*dt,-.2,.25);const Z=uM.zaino;Z.rotation.x=M.sp*.8;Z.position.y=Z.y0+M.sp*.12;uM.lan.rotation.set(-inc+cc*.3*c*an+M.sp,0,cc*.12*an);
  sciarpa.forEach((s,i)=>s.rotation.x=(giu?2.1:.32+c*an*.95+M.aria*clamp(-P.vy*.16,-.2,1.2)+M.plana*.6)+sin(t*(7+c*5)+i*1.7)*(.08+.13*c))}
+/* ---------- Bricco: stesse riprese, a misura delle sue gambe ---------- */
+const BM={u:.3,aria:0,sq:0,tt:7,an:0,giu:0,parla:0,gu:0,salto:0};
+function preparaBricco(){misuraPiedi(uB);uB.os.kk=uB.os.bacino.y0/.8314;uB.os.testa.scale.setScalar(1.13)}
+function muoviBricco(dt,o){const os=uB.os,L=(a,b,r)=>lerp(a,b,1-Math.exp(-dt*r)),k=os.kk,v=o.v/k;BM.tt+=dt;BM.aria=L(BM.aria,o.aria?1:0,14);BM.giu=L(BM.giu,o.giu?1:0,8);BM.parla=L(BM.parla,o.parla?1:0,6);const an=clamp(v/.7);
+ BM.u=(BM.u+dt*min(2.5,max(v,.3)/falcata(v))*(an>.03?1:0))%12;leggiPosa(floor(BM.tt/14)%2?'attesa':'attesa2',BM.tt*12.5,pM);if(an>.01)mescolaPose(pM,posaAndatura(v,BM.u,pA),an*an*(3-2*an));
+ const tp=BM.tt+3;if(BM.parla>.01)mescolaPose(pM,leggiPosa('parla'+(1+floor(tp/9)%3),tp*18.5,pA),BM.parla*(1-.9*max(0,1-min(tp%9,9-tp%9)/.6))*(1-an));
+ if(BM.aria>.01){const s=clamp(.5-o.vy/13)*.999;leggiPosa('balzo',s*13,pA);if(an>.3)mescolaPose(pA,leggiPosa('salto',s*17,_r3b),an);mescolaPose(pM,pA,BM.aria)}
+ vestiPosa(os,pM,1,-o.sq*.22);BM.gu=L(BM.gu,o.testa||0,5);os.testa.quaternion.multiply(_q1.setFromEuler(_eu.set(BM.parla*sin(t*3.4)*.04-(o.su||0),BM.gu,sin(t*.8)*.03,'YXZ')));for(const q of'RL')pugno(os,q,.35+.4*an);
+ if(BM.giu>.01){const w=BM.giu;for(const[q,s]of[['R',-1],['L',1]]){for(const[n,x,z]of[['braccio',-.5+sin(t*6+s)*.3,s*(1.7+sin(t*8+s)*.35)],['avambraccio',-.5+sin(t*7+s*2)*.2,0]]){const b=os[n+q];_q1.setFromEuler(_eu.set(x,0,z,'XYZ'));b.quaternion.slerp(_q1,w)}pugno(os,q,.05)}}
+ gambe(os,null,null,pM,1);if(BM.giu>.01)for(const[q,s]of[['R',-1],['L',1]])for(const[n,x,z]of[['coscia',-.35+sin(t*7+s*1.5)*.45,s*.2],['stinco',.9+sin(t*7+s*1.5+1)*.4,0]]){_q1.setFromEuler(_eu.set(x,0,z,'XYZ'));os[n+q].quaternion.slerp(_q1,BM.giu)}
+ const p=o.parla,f=.82+sin(t*2.6)*.1+(p?abs(sin(t*9))*.45:0);bri.brace.material.color.setRGB(f,f*.97,f*.92);bri.alone.material.opacity=clamp(f*.42);bri.cristallo.material.color.set('#ffe9b0');
+ bri.muoviManto(t,o.giu?1.6:min(1.3,o.v/4),o.giu?.38:BM.aria*clamp(-o.vy*.05,0,.25));
+ uB.viso({...(p?sillabe(t+.7):{}),chiudi:palpebre(t+1.7),sorridi:o.triste?0:o.giu?0:.5,triste:o.triste?1:o.giu?.9:.05,...(o.giu&&!p?{apri:.55}:{})},.35)}
 /* mette il piccone lungo una direzione, con la lama nel verso del colpo */
 function impugna(g,p){_a.set(p[3],p[4],p[5]).normalize();const n=colpo.n;_b.set(n==2?0:1,0,n==2?1:.3);if(abs(_a.dot(_b))>.97)_b.set(0,1,0);_x.crossVectors(_a,_b).normalize();_n.crossVectors(_x,_a);g.quaternion.setFromRotationMatrix(_m1.makeBasis(_x,_a,_n));g.position.set(p[0],p[1],p[2])}

@@ -6,20 +6,8 @@ const E=gruppo(0,0,0),mir=gruppo(0,0,0,E),uM=umano('mirta',mir),testa=uM.os.test
 const sciarpa=attrezzaMirta(uM).code;preparaMirta();
 linee=true;
 /* ---------- Bricco ---------- */
-const BR=gruppo(0,0,0), br=gruppo(0,0,0,BR);BR.scale.setScalar(.74);
-{const C=toon('#a35c3e',{lucido:1}),O=toon('#b99a5a',{lucido:1}),PT=toon('#4f8078',{lucido:1});for(let i=0;i<10;i++){const a=(i+.5)/10*PI*2;if(abs(sin(a/2))>.35)pezzo(sfera(.02,8,6),O,sin(a)*.375,.66,cos(a)*.375*.93,br,.005)}
- pezzo(new T.TorusGeometry(.362,.022,8,40).rotateX(PI/2),PT,0,.38,0,br,.007);
- {const p=[],id=[];for(let i=0;i<=18;i++)for(let j=0;j<=5;j++){const a=PI*.5+i/18*PI,v=j/5,q=lerp(.24,.5,v),y=lerp(.8,.2,v)-(j==5?(i%2)*.07+h2(i,2)*.05:0);p.push(sin(a)*q,y,cos(a)*q-.02)}for(let i=0;i<18;i++)for(let j=0;j<5;j++){const k=i*6+j;id.push(k,k+1,k+6,k+6,k+1,k+7)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(id);g.computeVertexNormals();pezzo(g,toon('#2f5560',{side:T.DoubleSide}),0,0,0,br,0)}
- pezzo(tornio(dolce([[.001,0],[.2,.01],[.32,.12],[.37,.3],[.33,.48],[.2,.6],[.001,.62]]),36),C,0,.2,0,br,.013);
- pezzo(new T.TorusGeometry(.215,.03,8,24).rotateX(PI/2),O,0,.79,0,br,.008);const co=pezzo(tornio([[.001,.16],[.1,.14],[.21,.03],[.21,0],[.001,0]],22),C,0,.8,0,br,.012);
- pezzo(muschio,'#7cb05e',-.05,.94,0,br,.012).scale.set(.15,.07,.13);pezzo(new T.CylinderGeometry(.012,.016,.16,6),'#5fa650',-.04,1.05,0,br,.007);for(const s of[-1,1]){const f=pezzo(sfera(.07,10,8),'#a5e06a',-.04+s*.075,1.14,0,br,.009);f.scale.set(1.1,.35,.6);f.rotation.z=s*.5}
- pezzo(new T.TorusGeometry(.215,.035,10,28),O,0,.52,.355,br,.009).rotation.x=-.05;
- const ve=new T.Mesh(new T.CircleGeometry(.21,28),luceM('#5a2436'));ve.position.set(0,.52,.378);br.add(ve);
- const oc=new T.Mesh(new T.PlaneGeometry(.42,.42),new T.MeshBasicMaterial({transparent:true,map:tela(256,256,x=>{const g=x.createRadialGradient(128,190,8,128,150,125);g.addColorStop(0,'#ffb03a');g.addColorStop(.6,'#e8542f90');g.addColorStop(1,'#e8542f00');x.fillStyle=g;x.beginPath();x.arc(128,128,122,0,7);x.fill();x.fillStyle='#fff6cf';for(const s of[-1,1]){x.beginPath();x.ellipse(128+s*42,116,17,27,0,0,7);x.fill()}x.strokeStyle='#fff6cf';x.lineWidth=9;x.lineCap='round';x.beginPath();x.arc(128,146,20,.4,PI-.4);x.stroke()})}));oc.position.set(0,.52,.388);br.add(oc);br.occhi=oc;
- const be=pezzo(capsula(.05,.075,.17),O,-.4,.63,0,br,.009);be.rotation.z=PI*.78;
- const ma=pezzo(new T.TorusGeometry(.14,.028,8,18,PI),O,.36,.5,0,br,.009);ma.rotation.z=-PI/2}
-const bg=[-1,1].map(s=>{const g=gruppo(s*.15,.24,0,br);pezzo(new T.CylinderGeometry(.045,.045,.16,8).translate(0,-.08,0),'#5a4038',0,0,0,g,.008);const p=pezzo(sfera(.09,12,8),'#5a4038',0,-.18,.03,g,.01);p.scale.set(1,.6,1.4);return g});
-const fumo=[0,1,2].map(()=>{const m=pezzo(sfera(.07,10,8),luceM('#ffffff',{transparent:true,opacity:.45,depthWrite:false}),0,0,0,S,0);m.castShadow=false;return m});
+linee=false;const BR=gruppo(0,0,0),br=gruppo(0,0,0,BR),uB=umano('bricco',br),bri=attrezzaBricco(uB);preparaBricco();BR.scale.setScalar(1.1);linee=true;
+const fumo=[0,1,2].map(()=>{const m=pezzo(sfera(.055,10,8),luceM('#ffffff',{transparent:true,opacity:.4,depthWrite:false}),0,0,0,S,0);m.castShadow=false;return m});
 const punto=new T.PointLight('#ffb45c',.5,7,1.6);S.add(punto);
 
 /* ---------- Creature in volo ---------- */
