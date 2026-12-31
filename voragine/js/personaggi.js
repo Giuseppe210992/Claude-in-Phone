@@ -6,7 +6,7 @@ const E=gruppo(0,0,0),mir=gruppo(0,0,0,E),uM=umano('mirta',mir),testa=uM.os.test
 const sciarpa=attrezzaMirta(uM).code;preparaMirta();
 linee=true;
 /* ---------- Bricco ---------- */
-linee=false;const BR=gruppo(0,0,0),br=gruppo(0,0,0,BR),uB=umano('bricco',br),bri=attrezzaBricco(uB);preparaBricco();BR.scale.setScalar(1.1);linee=true;
+linee=false;const BR=gruppo(0,0,0),br=gruppo(0,0,0,BR),uB=umano('bricco',br),bri=attrezzaBricco(uB);preparaBricco();linee=true;
 const fumo=[0,1,2].map(()=>{const m=pezzo(sfera(.055,10,8),luceM('#ffffff',{transparent:true,opacity:.4,depthWrite:false}),0,0,0,S,0);m.castShadow=false;return m});
 const punto=new T.PointLight('#ffb45c',.5,7,1.6);S.add(punto);
 

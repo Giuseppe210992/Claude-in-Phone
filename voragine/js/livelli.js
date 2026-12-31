@@ -76,7 +76,7 @@ function scala(x,z,n,rot){for(let i=0;i<n;i++){const px=x+sin(rot)*i*.72,pz=z+co
 
 /* ---------- Abitanti: stessa mano di Mirta, corpo semplice ---------- */
 const GENTE={
- dolfo:()=>figura('dolfo',{sorriso:.15,veste:u=>{cappelloDolfo(u);campanella(u)}}),
+ dolfo:()=>figura('dolfo',{sorriso:.15}),
  ersilia:()=>figura('ersilia',{sorriso:.35}),
  nives:()=>figura('nives',{serena:1}),tullio:()=>figura('tullio',{serena:1}),ada:()=>figura('ada',{serena:1}),rino:()=>figura('rino',{serena:1})};
 
