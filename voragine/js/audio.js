@@ -12,8 +12,9 @@ const TEMI=[{b:220,s:[0,2,4,7,9,12,14],t:.42,o:'triangle'},{b:196,s:[0,3,5,7,10,
 let passoM=0,frase=[0,2,4,3];
 function nota(f,q,d,v,o='sine',out=audio.mus){const c=audio.ctx,a=c.createOscillator(),g=c.createGain();a.type=o;a.frequency.value=f;g.gain.setValueAtTime(0,q);g.gain.linearRampToValueAtTime(v,q+Math.min(.04,d/4));g.gain.exponentialRampToValueAtTime(.0004,q+d);a.connect(g);g.connect(out);a.start(q);a.stop(q+d+.05)}
 function suona(){const c=audio.ctx;if(!c||c.state!='running')return;if(audio.prossima<c.currentTime-1)audio.prossima=c.currentTime+.1;
- audio.mus.gain.setTargetAtTime(!audio.musica?0:audio.voce.paused?.3:.13,c.currentTime,.25);
+ audio.mus.gain.setTargetAtTime(!audio.musica?0:audio.voce.paused?(audio.vista?.5:.3):audio.vista?.24:.13,c.currentTime,.25);
  while(audio.prossima<c.currentTime+.35){const T0=TEMI[audio.capo],q=audio.prossima,st=n=>T0.b*Math.pow(2,n/12),teso=audio.teso;if(passoM%16==0){frase=[0,1,2,3].map(()=>Math.floor(Math.random()*7));const r=T0.s[[0,3,2,4][passoM/16%4]]-12;for(const k of[0,7,12])nota(st(r+k),q,T0.t*17,.1,'sine')}
+  /* davanti a una veduta la musica si apre: accordi larghi e una melodia alta */if(audio.vista){if(passoM%8==0)for(const k of[0,2,4])nota(st(T0.s[(passoM/8%4*2+k)%7]+(k==4?12:0)),q,T0.t*11,.11,'triangle');if(passoM%2==0)nota(st(T0.s[[4,2,5,3,6,4,2,1][passoM/2%8]]+12),q,T0.t*5,.1,'sine');audio.ventoG.gain.setTargetAtTime(.045,q,1.2)}else if(audio.vista===0){audio.vista=null;audio.ventoG.gain.setTargetAtTime(.012,q,.8)}
   if(teso){if(passoM%2==0)nota(st(-24),q,.3,.5,'triangle');if(passoM%8==6)nota(st(-22),q,.3,.4,'triangle')}
   if(passoM%4!=3&&(passoM%2==0||Math.random()<.4))nota(st(T0.s[(frase[passoM>>2&3]+passoM%4)%7]+(Math.random()<.2?12:0)),q,T0.t*3.2,.13,T0.o);
   audio.prossima+=T0.t*(teso?.62:1);passoM++}}

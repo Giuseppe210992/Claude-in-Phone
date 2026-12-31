@@ -36,7 +36,7 @@ Gli indizi, strato per strato: i due bambini nel disegno, la ninna nanna che Bri
 ## I finali
 1. **Restare**: Mirta prende la matita e Bricco resta con lei. Ersilia risale senza ricordi ma viva.
 2. **Risalire insieme**: stavolta il conto lo paga Bricco. Arriva in cima senza sapere chi è, e Mirta glielo racconta.
-3. **Finire il disegno** (servono 30 semi su 40): il Guardiano restituisce tutto, anche il fratello, e il Debito finisce.
+3. **Finire il disegno** (servono 30 semi): il Guardiano restituisce tutto, anche il fratello, e il Debito finisce.
 
 ## Com'è nel gioco
 
@@ -52,7 +52,28 @@ Il testo recitato è in `js/storia.js`: è l'unica fonte, da lì nascono sia i d
 | Il foglio bianco | Trovare Ersilia e scegliere il finale |
 
 - Tra uno strato e l'altro c'è una caduta libera con cinque semi.
-- Semi in tutto: 40. Il finale "Finisci il foglio" ne chiede 30.
+- Semi in tutto: 73. Il finale "Finisci il foglio" ne chiede 30.
+
+## Oltre i ponti
+
+Ogni strato ha altre terre raggiungibili con ponti di corda (tre, due nel foglio bianco). Lì si trovano semi sparsi, una luce da rincorrere, un nido di Echi e i belvedere.
+
+| Strato | La meraviglia sospesa nel vuoto |
+|---|---|
+| L'Orlo | Un arco di roccia con la cascata e l'arcobaleno |
+| Bosco d'ambra | Il più vecchio degli alberi rovesciati, con le foglie che cadono in su |
+| Pozzo delle campane | Una campana grande come una piazza |
+| Le scale vuote | Una scala a spirale che sale e non arriva |
+| Mare di luci | Una balena di luce che gira piano nel vuoto |
+| Il foglio bianco | Il mare disegnato a matita, con le barchette di carta |
+
+- **Affacciati**: da fermi sull'orlo, la vista esce nel vuoto e scende per tutto l'abisso. Trascinando si guarda dove si vuole. Le 11 vedute dei belvedere danno un seme ciascuna.
+
+## Da Ersilia non finisce mai per forza
+
+- **Cerca altri ricordi**: Ersilia aspetta. Si sceglie lo strato e Bricco indica i semi che mancano; dall'argano si torna da lei.
+- **Offri le reliquie**: ognuna vale tre semi, se bastano a coprire quelli che mancano.
+- Dopo un finale, e dalla mappa, ogni strato si può esplorare liberamente o rivivere da capo.
 - Se si perde il ricordo della voce, Ersilia all'inizio è muta e senza nome. Poi Bricco canta la ninna nanna che ha custodito, e la voce torna.
 - Lungo la strada, una volta per capitolo, Mirta e Bricco parlano fra loro senza fermare il gioco (scene `v1`-`v4`).
 - Voci: motore Qwen3-TTS (licenza Apache 2.0). Le voci sono inventate, non copiate da persone reali: `strumenti/voci.py` prima le crea da una descrizione, poi fa recitare a ognuna le sue battute più volte e tiene la presa migliore.

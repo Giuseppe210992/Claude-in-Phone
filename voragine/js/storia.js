@@ -32,6 +32,22 @@ c6_verita:[['E',"Avevi sei anni. Eravate in due, sempre in due. Una mattina siet
 fine_a:[['M',"Dammi la matita, nonna. Adesso tocca a me."],['E',"Di sopra non saprò più chi sei."],['M',"Te lo scrivo sul retro. Come hai fatto tu."],['B',"Io resto con lei. L'ultima volta sono andato a cercare aiuto. Stavolta non mi muovo."]],
 fine_b:[['B',"L'altra volta hai pagato tu. Stavolta vi porto su io."],['M',"Bricco, no. Non saprai più niente. Non saprai più chi sono!"],['B',"Allora me lo racconti. Dall'inizio. Mi piacciono, gli inizi."],['B',"Buongiorno. Che bella luce. Tu chi sei?"],['M',"Sono tua sorella."]],
 fine_c:[['G',"Vi rendo tutto. Tutte le voci. Adesso posso chiudere la bocca."],['M',"Bricco... avevi una coperta gialla. E avevi paura dei tuoni. E mi facevi contare fino a due, per saltare insieme!"],['B',"Uno..."],['M',"Due!"],['E',"Guardate. Il foglio finisce qui. E sotto, sotto c'è il cielo."],['B',"Come lo chiamiamo, questo posto?"],['M',"Casa."]],
+/* vedute: ci si affaccia e il mondo si apre */
+w1a:[['M',"Da qui si vedono tutti gli strati. Uno dentro l'altro, come scatole."],['B',"E noi andiamo nella più piccola?"],['M',"Nella più grande. È solo lontana."]],
+w1b:[['B',"Quelle lucine sono Cornice?"],['M',"Sì. La terza finestra è la mia. Ho lasciato la lampada accesa."]],
+w2a:[['M',"Quello è l'albero più vecchio del bosco. Le sue radici toccano il cielo."],['B',"Allora il cielo è la sua terra."]],
+w2b:[['B',"Se cade una foglia da qui, dove va?"],['M',"In su. Guarda bene."]],
+w3a:[['B',"Quella campana è grande come una piazza."],['M',"La nonna ha scritto: suona una volta sola, quando qualcuno torna a casa."]],
+w3b:[['M',"Senti che silenzio."],['B',"Non è silenzio. È quello che c'è prima del suono."]],
+w4a:[['B',"Chi le ha costruite, tutte quelle scale?"],['M',"Gente che voleva risalire senza pagare."]],
+w4b:[['M',"Se chiudo gli occhi, mi sembra di esserci già stata."],['B',"Allora tienili aperti."]],
+w5a:[['B',"Mirta, guarda. Sta nuotando nell'aria."],['M',"Piano. Non svegliamola."]],
+w5b:[['M',"Questo lo disegno due volte. Una per la mappa, e una per me."]],
+w6a:[['B',"Qui la nonna ha disegnato il mare."],['M',"Lei il mare non l'ha mai visto."]],
+/* quando i semi non bastano: la storia non si ferma */
+c6_manca:[['E',"Non c'è fretta. La matita la tengo ferma io. Andate a cercare gli altri ricordi, e poi tornate qui."],['M',"Torniamo presto, nonna. Promesso."]],
+c6_torna:[['E',"Eccovi. Il foglio vi ha aspettato."]],
+c6_dono:[['M',"Queste cose le abbiamo trovate insieme. Bastano?"],['E',"Ricordano più di quanto sembri. Sì, tesoro. Bastano."]],
 gridi:[['M',"Prendi questo!"],['M',"Via di qui!"],['M',"Ahia!"],['M',"Vai!"],['B',"Attenta, Mirta!"],['B',"Guarda, un seme!"],['X',"Mirta, aspettami!"],['M',"Forza, andiamo!"]]
 };
 const CAPITOLI=[
