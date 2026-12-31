@@ -17,7 +17,7 @@ CHI={
 'N':"Italian woman in her forties, warm, slightly hoarse voice.",
 'T':"Italian man in his fifties, deep, calm, dry voice.",
 'G':"Very deep, slow, ancient male voice, sorrowful and gentle."}
-STESSA={'O':'D','V':'N','X':'B'}
+STESSA={'O':'D','V':'N','X':'B','Y':'N','W':'T'}
 PROVA="Sai, ci ho pensato tutta la notte. Non è lontano, ma la strada scende, e il vento porta via le parole."
 # colore dell'ambiente, aggiunto dopo: il Guardiano è enorme, l'eco arriva da lontano, Bricco parla dentro un casco
 FX={'G':'asetrate=24000*.9,aresample=24000,bass=g=5:f=110,aecho=0.9:0.7:70|160:0.2|0.12,','X':'highpass=f=260,aecho=0.8:0.6:90|210:0.35|0.22,','B':'aecho=0.95:0.5:9:0.1,'}

@@ -128,11 +128,11 @@ const LIVELLI=[
   for(let i=0;i<4;i++){const m=pezzo(new T.CylinderGeometry(.02,.02,.4,6),['#d06a50','#4d78a0','#d9b45a','#5f9a70'][i],.95+i*.05,1.02,-.25,d,.007);m.rotation.z=-.2+i*.13}linee=false;ostacoli.push([-.8,-10,.7],[0,-10,.7],[.8,-10,.7]);
   this.ersilia=GENTE.ersilia().metti(0,-11.3,0)}}
 ];
-function costruisci(i){seme=1000+i*77;for(const o of[...LV.children]){LV.remove(o);o.traverse(m=>{m.geometry&&m.geometry.dispose();m.dispose&&m.isInstancedMesh&&m.dispose()})}
- liv=LIVELLI[i];liv.cap=i;ostacoli=[];isole=[];semi=[];animati=[];ombrelli=[];DOVE=LV;linee=!!liv.bianco;
- terre=(TERRE[i]||[]).map(([a,r,y],k)=>({x:sin(a)*98,z:CZ+cos(a)*98,r,y,s:i*3.7+k*1.9+1,fx:sin(a),fz:cos(a),k}));ponti=[];zolle=[];posti={};
+function costruisci(i,F=null){seme=F?F.seme:1000+i*77;for(const o of[...LV.children]){LV.remove(o);o.traverse(m=>{m.geometry&&m.geometry.dispose();m.dispose&&m.isInstancedMesh&&m.dispose()})}
+ liv=F?F.liv:LIVELLI[i];liv.cap=i;ostacoli=[];isole=[];semi=[];animati=[];ombrelli=[];DOVE=LV;linee=!!liv.bianco;
+ terre=(F?F.terre:TERRE[i]||[]).map(([a,r,y,da],k)=>({x:sin(a)*98,z:CZ+cos(a)*98,r,y,da:F?da:k==2?0:null,s:i*3.7+k*1.9+1+(F?F.n*.77:0),fx:sin(a),fz:cos(a),k}));ponti=[];zolle=[];posti={};
  terreno();terre.forEach(t=>terreno(t));linee=false;
- linee=!!liv.bianco;liv.arreda();terre.forEach((t,k)=>ponte(k==2?terre[0]:null,t));terre.forEach(arredaTerra);massi(26);linee=false;prato();terre.forEach(t=>prato(t));meraviglia(i);
+ linee=!!liv.bianco;liv.arreda();terre.forEach((t,k)=>ponte(t.da==null?null:terre[t.da],t));terre.forEach(arredaTerra);massi(26);linee=false;prato();terre.forEach(t=>prato(t));meraviglia(F?F.mer:i);
  liv.semi.forEach(([x,z],k)=>nuovoSeme(x,quota(x,z)+.95,z,`c${i+1}-${k}`));if(liv.uscita){argano(...liv.uscita)}
  DOVE=S;perno.visible=vuoto.visible=i<5;raggi.forEach(r=>r.visible=i<5);brume.forEach(r=>r.visible=i<5);mante.forEach(m=>m.g.visible=i<5);nuvole.visible=!!MOODS[i].nuv;perno.rotation.y=MOODS[i].giro;/* le guglie che finirebbero addosso alle terre o davanti ai belvedere non ci sono */{const a=MOODS[i].giro;for(const q of gruppiG){const dx=q.x,dz=q.z-CZ,x=dx*cos(a)+dz*sin(a),z=CZ-dx*sin(a)+dz*cos(a);const vb=posti.vb||{x:0,z:-22},L=hypot(vb.x,vb.z-CZ),ux=-vb.x/L,uz=(CZ-vb.z)/L,av=(x-vb.x)*ux+(z-vb.z)*uz,la=abs((x-vb.x)*uz-(z-vb.z)*ux);q.g.visible=hypot(x,z-CZ)>22&&terre.every(t=>hypot(x-t.x,z-t.z)>t.r+q.r+18)&&!(av>-5&&av<L*.8&&la<q.r+13)}}
  colosso.visible=!!liv.colosso}
@@ -150,17 +150,18 @@ function ponte(da,t){const c0=da||{x:0,z:0},dir=atan2(t.x-c0.x,t.z-c0.z),capo=(c
   for(const u of[0,1]){const q=lato(u,.55);pezzo(new T.CylinderGeometry(.1,.13,1.75,10),L,q.x,q.y,q.z,g,.014);const f=pezzo(sfera(.12,12,10),luceM(liv.cap==4?'#8ff5e0':'#ffd36b'),q.x,q.y+.98,q.z,g,0);f.castShadow=false}}
  return p}
 /* un angolo libero della terra: distanza dal centro e direzione */
-const angolo=(t,q,a,m=.8)=>{for(let i=0;i<60;i++){const b=a+(i%2?1:-1)*floor((i+1)/2)*.17,d=q*(1-floor(i/20)*.18),x=t.x+sin(b)*d,z=t.z+cos(b)*d;if(inTerra(x,z,1.6)&&libero(x,z,m)&&ponti.every(p=>hypot(x-p.a[0],z-p.a[1])>2.6&&hypot(x-p.b[0],z-p.b[1])>2.6))return[x,z]}return[t.x,t.z]};
+const angolo=(t,q,a,m=.8)=>{const lp=liv.foglio&&m>1.4?5:2.6;for(let i=0;i<60;i++){const b=a+(i%2?1:-1)*floor((i+1)/2)*.17,d=q*(1-floor(i/20)*.18),x=t.x+sin(b)*d,z=t.z+cos(b)*d;if(inTerra(x,z,1.6)&&libero(x,z,m)&&ponti.every(p=>hypot(x-p.a[0],z-p.a[1])>lp&&hypot(x-p.b[0],z-p.b[1])>lp))return[x,z]}return[t.x,t.z]};
 function leggio(x,z,rot){const g=gruppo(x,suolo(x,z)-.05,z);g.rotation.y=rot;pezzo(new T.CylinderGeometry(1.55,1.75,.22,34),liv.pietra,0,.06,0,g,.016);pezzo(new T.CylinderGeometry(.16,.24,.95,12),liv.pietra,-.95,.6,.25,g,.014);const f=pezzo(new T.BoxGeometry(.74,.07,.52),liv.pietra,-.95,1.1,.25,g,.012);f.rotation.x=.42;const c=new T.Mesh(new T.PlaneGeometry(.6,.4).rotateX(-PI/2),toon('#f6ead0',{side:T.DoubleSide}));c.position.set(-.95,1.15,.25);c.rotation.x=.42;g.add(c);ostacoli.push([x+cos(rot)*-.95+sin(rot)*.25,z+sin(rot)*.95+cos(rot)*.25,.3]);
  const al=aloneLuce('#ffe39a',2.2);al.position.set(-.95,1.5,.25);g.add(al);animati.push(t=>al.material.opacity=g.vista?0:.5+.25*sin(t*2.4));return g}
+const pianteDi=c=>[(x,z,s)=>albero(x,z,s),(x,z,s)=>alberoInverso(x,z,s),(x,z,s)=>albero(x,z,s,['#2f5f50','#3f7a62','#6a9a78']),(x,z,s)=>h2(x,z)<.5?colonna(x,z,1.6+s):albero(x,z,s,['#6f6a58','#928a62','#b8a878']),(x,z,s)=>ombrello(x,z,1.6+s*1.3,'#7fb8e8'),(x,z,s)=>colonna(x,z,1.2+s)][c];
 function arredaTerra(t,k){const c=liv.cap,verso=atan2(-t.fx,-t.fz),R0=t.r;/* verso = la direzione del vuoto */
  /* belvedere sulla prima e sull'ultima terra */
- if(k!=1){const[x,z]=angolo(t,orloT(t,atan2(cos(verso),sin(verso)))-2.4,verso,.4);posti[k?'vb':'va']={x,z,g:leggio(x,z,verso+PI)};isolaPiana(x,z)}
- const A=[(x,z,s)=>albero(x,z,s),(x,z,s)=>alberoInverso(x,z,s),(x,z,s)=>albero(x,z,s,['#2f5f50','#3f7a62','#6a9a78']),(x,z,s)=>h2(x,z)<.5?colonna(x,z,1.6+s):albero(x,z,s,['#6f6a58','#928a62','#b8a878']),(x,z,s)=>ombrello(x,z,1.6+s*1.3,'#7fb8e8'),(x,z,s)=>colonna(x,z,1.2+s)][c],n=[7,5,6,7,8,4][c];
+ if(liv.foglio?k==0:k!=1){const[x,z]=angolo(t,orloT(t,atan2(cos(verso),sin(verso)))-2.4,verso,.4);posti[k?'vb':'va']={x,z,g:leggio(x,z,verso+PI)};isolaPiana(x,z)}
+ const A=pianteDi(c),n=[7,5,6,7,8,4][c];
  for(let i=0;i<n;i++){const a=verso+PI+(i-(n-1)/2)*.62+tra(-.15,.15),[x,z]=angolo(t,R0*tra(.62,.92),a,1.6);if(hypot(x-t.x,z-t.z)>R0*.38)A(x,z,tra(.85,1.4))}
  if(k==1||k==2){const[x,z]=angolo(t,R0*.62,verso+(k==1?1.7:-1.6),2.2);arco(x,z,k==1?2.3:1.9,verso+.7,['#8ff5e0','#ffc04a','#a8e0c0','#ffc6a0','#8ff5e0','#d9b45a'][c])}
  if(c==0&&k==0){/* mulino di Cornice */const[x,z]=angolo(t,R0*.72,verso+2.2,2.4),g=gruppo(x,suolo(x,z)-.1,z);g.rotation.y=verso;pezzo(tornio([[.001,0],[1.55,0],[1.2,3.6],[.001,3.6]],20),'#f2e2c4',0,0,0,g,.02);pezzo(new T.ConeGeometry(1.5,1.5,20),'#cf6a4c',0,4.3,0,g,.02);pezzo(new T.BoxGeometry(.62,1.15,.1),'#7a5236',0,.6,1.45,g,.01);const e=gruppo(0,3.3,1.45,g);for(let i=0;i<4;i++){const q=gruppo(0,0,0,e);q.rotation.z=i*PI/2;pezzo(new T.BoxGeometry(.1,3,.08),'#8a6245',0,1.5,0,q,.01);pezzo(new T.BoxGeometry(.75,2.3,.03),'#fff3dc',.4,1.75,0,q,.01)}animati.push(t=>e.rotation.z=t*.5);ostacoli.push([x,z,1.6])}
- const s0=angolo(t,R0*.5,verso+2.6),s1=angolo(t,R0*.55,verso-.9);(posti.semi=posti.semi||[]).push(k==0?s0:s1);if(k==1)posti.scia=t;if(k==2)posti.nido=t}
+ if(liv.foglio)return;const s0=angolo(t,R0*.5,verso+2.6),s1=angolo(t,R0*.55,verso-.9);(posti.semi=posti.semi||[]).push(k==0?s0:s1);if(k==1)posti.scia=t;if(k==2)posti.nido=t}
 function isolaPiana(x,z){isole.push({x,z,r:1.5,y:suolo(x,z)+.12})}
 /* ---------- La meraviglia di ogni strato, sospesa sopra il vuoto ---------- */
 function meraviglia(i){const g=gruppo(0,0,CZ);const senzaOmbra=()=>g.traverse(o=>{o.castShadow=false});linee=false;DOVE=g;

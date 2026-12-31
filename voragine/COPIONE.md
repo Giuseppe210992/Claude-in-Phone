@@ -81,3 +81,79 @@ Ogni strato ha altre terre raggiungibili con ponti di corda (tre, due nel foglio
 - La corsa di Mirta e Bricco è disegnata a mano in `js/moto.js` (`corpoCorsa`, `gambeCorsa`): i movimenti registrati da adulti stavano male su corpi con la testa grande.
 - I movimenti di camminata, corsa, salto, capriola, attesa e conversazione sono riprese di persone vere, dalla raccolta della Carnegie Mellon University (mocap.cs.cmu.edu, creata con fondi NSF EIA-0196217), libera anche per usi derivati. `strumenti/movimenti.py` le adatta ai nostri corpi e scrive `js/riprese.js`. `js/moto.js` le mescola e calcola il resto: colpi, guardia, vela, piedi sul terreno. Soffi, isole, reliquie e cristalli sono in `js/scoperte.js`.
 - L'app Android si costruisce con `android/costruisci.sh`: il gioco sta tutto dentro l'APK e funziona senza internet. La chiave di firma non è nel repository, che è pubblico: serve sempre la stessa per aggiornare l'app senza disinstallarla.
+
+## I quaderni perduti di Ersilia
+
+Quaranta spedizioni in luoghi nuovi, accanto alla storia. Ogni quaderno si apre quando lo strato corrispondente è finito. Una spedizione ha cinque prove, poi una pagina di diario letta da Ersilia. Il gioco ricorda a che prova si è arrivati.
+
+| Prova | Cosa si fa |
+|---|---|
+| Ricordi sparsi | raccogliere luci sparse su tutte le terre |
+| La luce che scappa | rincorrere una luce da una terra all'altra prima che si spenga |
+| Il fuoco che cammina | portare il fuoco di lanterna in lanterna prima che muoia; ogni lanterna accesa diventa una nuova fonte |
+| Il branco | ondate di Echi, anche rosa (veloci) e azzurri (sputano inchiostro: si schiva o si respinge col piccone) |
+| Le campane del foglio | ripetere a memoria una sequenza che si allunga |
+| Le pietre legate | girare le pietre verso il vuoto; ognuna gira anche la vicina |
+| Chi si è perso | trovare chi si è perso, poi le sue tre cose, poi tornare |
+| Acqua e fuoco | Bricco dice freddo o caldo finché si trova dove scavare |
+| La torre sospesa | salire saltando su pietre sospese |
+| Pioggia di piume | restare in un cerchio di luce mentre piovono penne |
+| Il capobranco | un Eco enorme che chiama aiuto due volte |
+
+- **Inchiostro**: tre gocce nascoste in ogni foglio, più quelle date dalle prove. Al Banco di Ersilia diventano lanterne, colpi più forti, vela, schivata e fuoco più lungo.
+- Le prove diventano più difficili foglio dopo foglio. L'ottavo foglio di ogni quaderno finisce con il capobranco.
+
+### Quaderno delle corde
+
+1. **Due mulini** (ricordi sparsi, acqua e fuoco, il fuoco che cammina, la luce che scappa, il branco). «Primo giorno. Berta dice che una corda è una promessa lunga. Io ho riso. Poi mi sono calata, e non ho riso più.»
+2. **La terrazza storta** (le campane del foglio, il branco, chi si è perso, la torre sospesa, ricordi sparsi). «Berta annoda con tre dita, perché le altre due le ha lasciate a un argano. Dice che così sbaglia meno.»
+3. **Orlo di sera** (le pietre legate, il fuoco che cammina, acqua e fuoco, la luce che scappa, il branco). «Oggi ho disegnato il primo mulino. Berta l'ha guardato e ha detto: manca il vento. Aveva ragione. L'ho aggiunto.»
+4. **Vento contrario** (pioggia di piume, ricordi sparsi, la torre sospesa, le campane del foglio, chi si è perso). «Abbiamo litigato. Io volevo scendere ancora, lei no. Quando Berta tace, la corda smette di tremare.»
+5. **Il ponte di Berta** (il fuoco che cammina, il branco, le pietre legate, la luce che scappa, ricordi sparsi). «Berta intreccia un suo capello in ogni corda. Così, dice, se cadi ti tengo anche quando dormo.»
+6. **Le tre dita** (acqua e fuoco, chi si è perso, pioggia di piume, la torre sospesa, il branco). «Le ho chiesto perché non scende mai. Mi ha risposto: qualcuno deve essere lì, quando tiri due volte.»
+7. **Corda spezzata** (le campane del foglio, la luce che scappa, il fuoco che cammina, le pietre legate, il branco). «Oggi la corda si è spezzata. Io no. Berta mi ha trovata prima del buio, e non ha detto: te l'avevo detto.»
+8. **L'ultimo nodo** (ricordi sparsi, la torre sospesa, pioggia di piume, acqua e fuoco, il capobranco). «Berta è vecchia, adesso. Mi ha dato l'ultima corda e mi ha detto: questa non serve per scendere. Serve per tornare.»
+
+### Quaderno delle foglie
+
+1. **La prima resina** (il branco, acqua e fuoco, il fuoco che cammina, la luce che scappa, la torre sospesa). «Nel bosco ho incontrato Anselmo. Raccoglie la resina e parla da solo. Solo che, ogni tanto, il bosco gli risponde.»
+2. **Radici in cielo** (chi si è perso, le pietre legate, ricordi sparsi, pioggia di piume, il branco). «Anselmo aveva una moglie, Irma. Cantava mentre lavorava. Un'eco le ha rubato la voce, una mattina di nebbia.»
+3. **La voce di Irma** (la torre sospesa, le campane del foglio, acqua e fuoco, il branco, il fuoco che cammina). «Gli altri li cacciano, gli Echi. Anselmo no. Dice: quello là ha ancora la voce di Irma. Non lo tocca nessuno.»
+4. **Pane caldo** (la luce che scappa, ricordi sparsi, le pietre legate, chi si è perso, pioggia di piume). «Gli porta da mangiare ogni sera. L'Eco canta, e lui piange. Non so chi dei due abbia più fame.»
+5. **Il bosco che risponde** (acqua e fuoco, il branco, la torre sospesa, il fuoco che cammina, le campane del foglio). «Gli ho chiesto se non fa male. Ha detto: fa male come il pane caldo. Lo tieni in mano lo stesso.»
+6. **Foglie in su** (pioggia di piume, la luce che scappa, il branco, ricordi sparsi, le pietre legate). «Stanotte l'Eco ha detto una cosa che Irma non aveva mai detto. Ha detto: Anselmo, vai a casa.»
+7. **La valigia** (il fuoco che cammina, chi si è perso, la torre sospesa, acqua e fuoco, il branco). «Anselmo non ci crede. Dice che gli Echi ripetono e basta. Però ha fatto la valigia.»
+8. **L'ultimo albero** (le pietre legate, ricordi sparsi, pioggia di piume, le campane del foglio, il capobranco). «È partito all'alba. L'Eco lo ha seguito fino all'ultimo albero, in silenzio. Poi ha cantato. Una volta sola, e piano.»
+
+### Quaderno dei suoni
+
+1. **Mani sul bronzo** (le campane del foglio, la torre sospesa, ricordi sparsi, il branco, acqua e fuoco). «Ho conosciuto Lucilla, che fonde le campane. È sorda dalla nascita. Appoggia la mano sul bronzo, e sorride.»
+2. **Il difetto** (la luce che scappa, il fuoco che cammina, le pietre legate, pioggia di piume, chi si è perso). «Dice che ogni campana ha un difetto, e che il difetto è il suo nome. Senza, sarebbe solo una pentola.»
+3. **Tre giorni di ascolto** (il branco, la torre sospesa, le campane del foglio, acqua e fuoco, ricordi sparsi). «Mi ha insegnato ad ascoltare con la pancia. Ci ho messo tre giorni. Il quarto, ho sentito arrivare la pioggia.»
+4. **Carbone** (il fuoco che cammina, la luce che scappa, chi si è perso, il branco, le pietre legate). «C'è un ragazzo che le porta il carbone. Si chiama Dolfo. Lui parla sempre, lei non sente mai. Vanno d'accordissimo.»
+5. **La piazza vuota** (ricordi sparsi, pioggia di piume, la torre sospesa, le campane del foglio, il branco). «Lucilla vuole fondere una campana per chi non torna. Grande come una piazza. Le ho chiesto dove la metterà. Ha guardato il vuoto.»
+6. **Cucchiai e medaglie** (le pietre legate, acqua e fuoco, il fuoco che cammina, il branco, la luce che scappa). «In cento hanno portato il bronzo: chiavi, cucchiai, medaglie. Una bambina ha portato un campanellino. Lucilla l'ha messo per ultimo.»
+7. **Nessuno respira** (la torre sospesa, ricordi sparsi, pioggia di piume, chi si è perso, le campane del foglio). «Stanotte l'hanno appesa. Nessuno respirava. Lucilla ha messo la mano sul bronzo e ha detto: aspetta. Aspetta.»
+8. **La campana che aspetta** (il fuoco che cammina, il branco, la torre sospesa, le pietre legate, il capobranco). «Non ha ancora suonato. Lucilla dice che va bene così. Una campana che aspetta è una porta lasciata aperta.»
+
+### Quaderno dei passi
+
+1. **Il primo gradino** (la torre sospesa, le pietre legate, il branco, ricordi sparsi, il fuoco che cammina). «Ottavio costruisce scale. Vuole risalire senza pagare: gradini così bassi che la voragine non se ne accorga.»
+2. **Trecento** (acqua e fuoco, la luce che scappa, le campane del foglio, pioggia di piume, il branco). «Ha fatto i conti su un muro intero. Servono un milione di gradini. Ne ha posati trecento. È di ottimo umore.»
+3. **La parola forchetta** (chi si è perso, la torre sospesa, il fuoco che cammina, le pietre legate, ricordi sparsi). «Ogni sera sale, e ogni sera dimentica una cosa piccola. Ieri il sale. Oggi la parola forchetta.»
+4. **Chi impara a camminare** (pioggia di piume, il branco, la torre sospesa, la luce che scappa, acqua e fuoco). «Gli ho detto di smettere. Mi ha risposto: a casa c'è mio figlio che impara a camminare. Un gradino lo devo fare anch'io.»
+5. **Costruire in tanti** (ricordi sparsi, le campane del foglio, il branco, le pietre legate, chi si è perso). «Altri si sono messi a costruire con lui. Nessuno chiede più dove porta la scala. Ci si vuole bene, e si sale.»
+6. **Scherzavo** (il fuoco che cammina, la torre sospesa, pioggia di piume, acqua e fuoco, le campane del foglio). «Oggi Ottavio mi ha chiesto chi sono. Poi ha riso, e ha detto: scherzavo. Non scherzava.»
+7. **Lo stesso nome** (la luce che scappa, il branco, la torre sospesa, chi si è perso, le pietre legate). «Ha inciso un nome su ogni gradino, sempre lo stesso. Dice che non sa di chi è, ma che gli viene bene.»
+8. **La mano che saluta** (acqua e fuoco, ricordi sparsi, il fuoco che cammina, la torre sospesa, il capobranco). «La scala non arriva da nessuna parte. Però, se la guardi dal fondo, sembra una mano che saluta.»
+
+### Quaderno delle luci
+
+1. **Il faro** (pioggia di piume, il fuoco che cammina, ricordi sparsi, la torre sospesa, acqua e fuoco). «Quaggiù c'è un faro, e nel faro c'è Nora. Accende la luce per barche che non esistono. Ancora, dice lei.»
+2. **Novemila** (il branco, chi si è perso, le campane del foglio, le pietre legate, la luce che scappa). «Nora conta le luci del mare, ogni notte. Dice che sono novemila, e che ogni tanto ne arriva una nuova.»
+3. **Quello che cade** (la torre sospesa, pioggia di piume, acqua e fuoco, il branco, il fuoco che cammina). «Le ho chiesto che cosa sono. Mi ha detto: quello che la gente lascia cadere quando risale. Qualcuno le raccoglie. Non io.»
+4. **Un respiro nel buio** (ricordi sparsi, le pietre legate, chi si è perso, la torre sospesa, pioggia di piume). «Chi, allora? Nora ha spento il faro. Nel buio, qualcosa di grande ha respirato, molto piano.»
+5. **Troppo grande** (le campane del foglio, il fuoco che cammina, il branco, la luce che scappa, acqua e fuoco). «Non ne ho avuto paura. Ne ho avuto pena. È così grande, e nessuno gli ha mai detto grazie.»
+6. **La ninna nanna** (la torre sospesa, chi si è perso, pioggia di piume, ricordi sparsi, le pietre legate). «La balena è arrivata stasera. Nora dice che è una ninna nanna, cantata da così tante persone che ha imparato a nuotare.»
+7. **Una notte al faro** (le pietre legate, il branco, acqua e fuoco, la torre sospesa, il fuoco che cammina). «Nora mi ha chiesto di tenere acceso il faro, per una notte. Adesso lo so, perché lo fa. Per non essere l'unica a guardare.»
+8. **Più giù** (pioggia di piume, ricordi sparsi, le campane del foglio, la torre sospesa, il capobranco). «Vado più giù. Lascio qui i miei quaderni. Se li trovi tu, vuol dire che sei scesa a cercarmi. E allora, tesoro, sono già meno sola.»

@@ -4,9 +4,9 @@ const RELIQUIE=[
  {n:'Punta d\'argento',d:'Il terzo colpo è molto più forte.'},{n:'Tela doppia',d:'Plani più lontano.'}];
 /* per ogni strato: soffio, isola sospesa */
 const POSTI=[{s:[4,-7],i:[-4,-3,8]},{s:[14,1],i:[7,3,9]},{s:[-10,3],i:[-16.5,1,7.5]},{s:[10,-14],i:[16,-10.5,8.5]},{s:[-5,2],i:[-11.5,2.5,8]}];
-let soffi=[],cristalli=[],fissi=[];const dono=i=>!!(stato.doni&&stato.doni[i]),vmax=()=>dono(1)?6:5;
+let soffi=[],cristalli=[],fissi=[];const dono=i=>!!(stato.doni&&stato.doni[i]),vmax=()=>(dono(1)?6:5)+liv_b('lanterna');
 const liberoVicino=(x,z,m)=>{for(let i=0;i<40;i++){const a=i*2.4,r=i*.16,X=x+cos(a)*r,Z=z+sin(a)*r;if(inTerra(X,Z,1.2)&&libero(X,Z,m))return[X,Z]}return[x,z]};
-function creaScoperte(i){soffi=[];cristalli=[];fissi=[];const q=POSTI[i];if(!q)return;const c=MOODS[i].luce>.3?'#8ff5e0':'#fff0c0';
+function creaScoperte(i){soffi=[];cristalli=[];fissi=[];const q=POSTI[i];if(!q)return;const c=MOODS[i].luce>.3?'#8ff5e0':'#fff0c0';if(!liv.foglio){
  /* soffio: fili di luce che salgono a spirale */
  {const[x,z]=liberoVicino(...q.s,1.3),y=suolo(x,z),h=q.i[2]+3.2,g=gruppo(x,y,z,LV),n=34,m=new T.InstancedMesh(new T.PlaneGeometry(.045,1),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}),n);m.frustumCulled=false;g.add(m);
   const an=new T.Mesh(new T.RingGeometry(1.05,1.25,44).rotateX(-PI/2),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.6,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}));an.position.y=.14;g.add(an);
@@ -17,8 +17,9 @@ function creaScoperte(i){soffi=[];cristalli=[];fissi=[];const q=POSTI[i];if(!q)r
   const co=gruppo(0,.36,-.25,g);pezzo(new T.CylinderGeometry(.25,.25,.78,18,1,false,0,PI).rotateZ(PI/2).rotateY(0),L,0,0,.25,co,0);for(const k of[-.28,.28])pezzo(new T.CylinderGeometry(.262,.262,.07,18,1,false,0,PI).rotateZ(PI/2),F,k,0,.25,co,0);
   const al=aloneLuce('#ffe39a',2.4);al.position.y=.5;g.add(al);const s={x:ix,z:iz,y:Y,r:1.5,nome:'Apri',a:aperto?1:0,se:()=>!s.preso&&abs(P.y-Y)<1.2,preso:aperto,fa(){s.preso=true;fendT=-.2;stato.doni={...stato.doni,[i]:1};salva();if(i==1)vita=vmax();vedi();fx.offerta();sprizza(ix,Y+.7,iz,'#ffe39a',20,3.4);vibra([20,50,40]);cartello(0,'Hai trovato una reliquia',RELIQUIE[i].n);avviso(RELIQUIE[i].d,4600);grido(5,1)}};fissi.push(s);
   animati.push((t,dt)=>{s.a=lerp(s.a,s.preso?1:0,.09);co.rotation.x=-s.a*1.9;al.material.opacity=s.preso?0:.55+.25*sin(t*2.6)});animati.push(()=>0)}
+ }
  /* cristalli */
- for(let k=0;k<7;k++){let x,z,n=0;do{const a=h2(k+n*7,i+11)*6.3,r=5+h2(k+n*7,i+12)*15;x=cos(a)*r;z=sin(a)*r}while(++n<30&&(!inTerra(x,z,2)||!libero(x,z,.6)||hypot(x-liv.via[0],z-liv.via[1])<3||soffi.some(s=>hypot(x-s.x,z-s.z)<2.4)));if(n>=30)continue;
+ for(let k=0;k<7;k++){let x,z,n=0;do{const a=h2(k+n*7,i+11+(liv.foglio||0))*6.3,r=5+h2(k+n*7,i+12+(liv.foglio||0))*15;x=cos(a)*r;z=sin(a)*r}while(++n<30&&(!inTerra(x,z,2)||!libero(x,z,.6)||hypot(x-liv.via[0],z-liv.via[1])<3||soffi.some(s=>hypot(x-s.x,z-s.z)<2.4)));if(n>=30)continue;
   const g=gruppo(x,suolo(x,z),z,LV),mat=toon(['#ffd27a','#ff9f6a','#9fe8c4','#f0b0d0','#8fd0ff'][i],{emissive:new T.Color(['#8a5a10','#8a3a10','#207a5a','#7a3060','#2050a0'][i])});for(let j=0;j<4;j++){const a=j*1.9+k,r=j?.17:0,h=j?.34+h2(k,j)*.2:.72,m=pezzo(new T.CylinderGeometry(.001,.085,h*.35,5).translate(0,h*.82,0),mat,cos(a)*r,0,sin(a)*r,g,0);pezzo(new T.CylinderGeometry(.085,.06,h*.65,5).translate(0,h*.325,0),mat,0,0,0,m,0);m.rotation.set(sin(a)*r*2.2,0,-cos(a)*r*2.2)}
   const al=aloneLuce(c,1.1);al.position.y=.35;al.material.opacity=.4;g.add(al);cristalli.push({x,z,g,y:g.position.y})}}
 /* il colpo arriva ai cristalli: si rompono e restituiscono calore */
