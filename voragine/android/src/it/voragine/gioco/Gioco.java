@@ -14,7 +14,7 @@ import android.widget.Toast;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 
-/** Mostra il gioco, che sta tutto dentro l'app: nessuna richiesta esce dal telefono. */
+/** Mostra il gioco, che sta tutto dentro l'app. Esce dal telefono solo la rete delle stanze con gli amici (Firebase). */
 public class Gioco extends Activity {
   /* un indirizzo sempre uguale: i salvataggi restano legati a questo */
   static final String CASA = "https://voragine.localhost/";
@@ -36,12 +36,19 @@ public class Gioco extends Activity {
     s.setAllowFileAccess(false);
     s.setAllowContentAccess(false);
     web.setWebViewClient(new WebViewClient() {
-      @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return dallApp(r.getUrl()); }
+      @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return fuori(r.getUrl()) ? null : dallApp(r.getUrl()); }
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !url.startsWith(CASA); }
     });
     setContentView(web);
     schermoIntero();
     web.loadUrl(CASA + "index.html");
+  }
+
+  /* gli unici indirizzi esterni permessi: accesso anonimo e stanze */
+  private static boolean fuori(Uri u) {
+    String h = u.getHost();
+    return "https".equals(u.getScheme()) && h != null && (h.equals("identitytoolkit.googleapis.com") || h.equals("securetoken.googleapis.com")
+      || h.endsWith(".firebasedatabase.app") || h.endsWith(".firebaseio.com"));
   }
 
   private WebResourceResponse dallApp(Uri u) {
@@ -60,6 +67,7 @@ public class Gioco extends Activity {
     if (p.endsWith(".js")) return "text/javascript";
     if (p.endsWith(".css")) return "text/css";
     if (p.endsWith(".mp3")) return "audio/mpeg";
+    if (p.endsWith(".webp")) return "image/webp";
     if (p.endsWith(".woff2")) return "font/woff2";
     return "application/octet-stream";
   }

@@ -6,7 +6,7 @@ set -euo pipefail
 QUI="$(cd "$(dirname "$0")" && pwd)"; W="$(mkdir -p "$1" && cd "$1" && pwd)"; CHIAVE="$(realpath "$2")"; N="$3"; V="$4"
 JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
 T="$(mktemp -d "$W/prova.XXXXXX")"; G="$T/assets/gioco"; mkdir -p "$G/font" "$T/classi" "$T/pacchetti"
-cp -r "$QUI/../index.html" "$QUI/../stile.css" "$QUI/../js" "$QUI/../voci" "$G/"
+cp -r "$QUI/../index.html" "$QUI/../stile.css" "$QUI/../js" "$QUI/../voci" "$QUI/../volti" "$G/"
 # libreria 3D e caratteri dentro l'app, cosi' si gioca senza internet
 for p in three@0.128.0 @fontsource/alegreya-sans@5 @fontsource/grenze-gotisch@5; do (cd "$T/pacchetti" && f=$(npm pack --silent "$p" | tail -1) && mkdir x && tar xzf "$f" -C x && case $p in
   three*) cp x/package/build/three.min.js "$G/js/";; *) cp x/package/files/*latin-{500,600,700}-normal.woff2 "$G/font/" 2>/dev/null || true;; esac; mv x "x_${f%.tgz}"); done

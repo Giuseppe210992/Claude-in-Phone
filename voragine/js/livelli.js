@@ -9,7 +9,7 @@ const TERRE=[/* angolo lungo la parete, raggio, quota. L'ultima è la più alta 
  [[.6,16,3],[-.58,15,-3],[1.12,13,10]],[[-.6,16,4],[.6,15,-4],[-1.13,13,11]],[[.6,15,4],[-.6,15,-3],[1.12,13,11]],[[-.6,16,5],[.6,15,-2],[-1.13,13,13]],[[.62,16,2],[-.62,15,-4],[1.15,13,9]],[[-.6,15,2],[.6,14,-2]]];
 const orloT=(t,a)=>t.r+rumore(cos(a)*2+t.s,sin(a)*2+t.s)*1.7+max(0,cos(a)*t.fx+sin(a)*t.fz-.3)*14;
 const terraDi=(x,z,m=0)=>terre.find(t=>{const d=hypot(x-t.x,z-t.z);return d<t.r+13&&d<orloT(t,atan2(z-t.z,x-t.x))-m});
-const suoloT=(t,x,z)=>{const dx=x-t.x,dz=z-t.z,d=hypot(dx,dz);return t.y+rumore(x*.13+t.s,z*.13)*.55*min(1,liv.onde+.2)+rumore(x*.3,z*.3+t.s)*.14+liscio(t.r*.35,t.r+4,dx*t.fx+dz*t.fz)*1.5-(d>orloT(t,atan2(dz,dx))-1.3?.45:0)};
+const suoloT=(t,x,z)=>{const dx=x-t.x,dz=z-t.z,d=hypot(dx,dz);if(liv.piatto)return t.y-(d>orloT(t,atan2(dz,dx))-1.3?.45:0);return t.y+rumore(x*.13+t.s,z*.13)*.55*min(1,liv.onde+.2)+rumore(x*.3,z*.3+t.s)*.14+liscio(t.r*.35,t.r+4,dx*t.fx+dz*t.fz)*1.5-(d>orloT(t,atan2(dz,dx))-1.3?.45:0)};
 /* quota lungo il ponte, con la pancia della corda; null se non ci si è sopra */
 const pontePunto=(p,x,z,m=0)=>{const dx=x-p.a[0],dz=z-p.a[1],u=(dx*p.ux+dz*p.uz)/p.l,la=abs(dx*p.uz-dz*p.ux);return u>-.02&&u<1.02&&la<.95-m?u:null};
 const ponteY=(p,u)=>lerp(p.a[2],p.b[2],clamp(u))-sin(clamp(u)*PI)*p.pancia;
@@ -19,7 +19,7 @@ const suolo=(x,z)=>{if(terre.length&&hypot(x,z)>orlo(atan2(z,x))){const t=terraD
 const inTerra=(x,z,m=1.6)=>hypot(x,z-CZ)<RG-6&&(hypot(x,z)<orlo(atan2(z,x))-m||!!terraDi(x,z,m));
 const libero=(x,z,m=0)=>ostacoli.every(o=>hypot(x-o[0],z-o[1])>o[2]+m);
 /* altezza su cui si poggia: terreno oppure lastre sospese (contano solo se le si raggiunge da sopra) */
-const quota=(x,z,y=5)=>{let q=inTerra(x,z,-.1)?suolo(x,z):-999;for(const i of isole)if(hypot(x-i.x,z-i.z)<i.r&&y>i.y-.55&&i.y>q)q=i.y;for(const p of ponti){const u=pontePunto(p,x,z);if(u!=null){const h=ponteY(p,u);if(y>h-.8&&h>q)q=h}}return q};
+const quota=(x,z,y=5)=>{let q=inTerra(x,z,-.1)?suolo(x,z):-999;for(const i of isole)if(hypot(x-i.x,z-i.z)<i.r&&y>i.y-.55&&i.y>q)q=i.y;for(const p of ponti){const u=pontePunto(p,x,z);if(u!=null){const h=ponteY(p,u);if(y>h-.8&&h>q)q=h}}if(RF.on){const h=RF.cima(x,z,y);if(h>q)q=h}return q};
 const sasso=sbozza(new T.SphereGeometry(1,18,12),.55,1.7);
 
 /* ---------- Terreno e piante ---------- */
@@ -132,7 +132,7 @@ function costruisci(i,F=null){seme=F?F.seme:1000+i*77;for(const o of[...LV.child
  liv=F?F.liv:LIVELLI[i];liv.cap=i;ostacoli=[];isole=[];semi=[];animati=[];ombrelli=[];DOVE=LV;linee=!!liv.bianco;
  terre=(F?F.terre:TERRE[i]||[]).map(([a,r,y,da],k)=>({x:sin(a)*98,z:CZ+cos(a)*98,r,y,da:F?da:k==2?0:null,s:i*3.7+k*1.9+1+(F?F.n*.77:0),fx:sin(a),fz:cos(a),k}));ponti=[];zolle=[];posti={};
  terreno();terre.forEach(t=>terreno(t));linee=false;
- linee=!!liv.bianco;liv.arreda();terre.forEach((t,k)=>ponte(t.da==null?null:terre[t.da],t));terre.forEach(arredaTerra);massi(26);linee=false;prato();terre.forEach(t=>prato(t));meraviglia(F?F.mer:i);
+ linee=!!liv.bianco;liv.arreda();terre.forEach((t,k)=>ponte(t.da==null?null:terre[t.da],t));terre.forEach(liv.arredaT||arredaTerra);massi(liv.rif?0:26);linee=false;prato();terre.forEach(t=>prato(t));meraviglia(F?F.mer:i);
  liv.semi.forEach(([x,z],k)=>nuovoSeme(x,quota(x,z)+.95,z,`c${i+1}-${k}`));if(liv.uscita){argano(...liv.uscita)}
  DOVE=S;perno.visible=vuoto.visible=i<5;raggi.forEach(r=>r.visible=i<5);brume.forEach(r=>r.visible=i<5);mante.forEach(m=>m.g.visible=i<5);nuvole.visible=!!MOODS[i].nuv;perno.rotation.y=MOODS[i].giro;/* le guglie che finirebbero addosso alle terre o davanti ai belvedere non ci sono */{const a=MOODS[i].giro;for(const q of gruppiG){const dx=q.x,dz=q.z-CZ,x=dx*cos(a)+dz*sin(a),z=CZ-dx*sin(a)+dz*cos(a);const vb=posti.vb||{x:0,z:-22},L=hypot(vb.x,vb.z-CZ),ux=-vb.x/L,uz=(CZ-vb.z)/L,av=(x-vb.x)*ux+(z-vb.z)*uz,la=abs((x-vb.x)*uz-(z-vb.z)*ux);q.g.visible=hypot(x,z-CZ)>22&&terre.every(t=>hypot(x-t.x,z-t.z)>t.r+q.r+18)&&!(av>-5&&av<L*.8&&la<q.r+13)}}
  colosso.visible=!!liv.colosso}

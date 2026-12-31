@@ -157,3 +157,11 @@ Quaranta spedizioni in luoghi nuovi, accanto alla storia. Ogni quaderno si apre 
 6. **La ninna nanna** (la torre sospesa, chi si è perso, pioggia di piume, ricordi sparsi, le pietre legate). «La balena è arrivata stasera. Nora dice che è una ninna nanna, cantata da così tante persone che ha imparato a nuotare.»
 7. **Una notte al faro** (le pietre legate, il branco, acqua e fuoco, la torre sospesa, il fuoco che cammina). «Nora mi ha chiesto di tenere acceso il faro, per una notte. Adesso lo so, perché lo fa. Per non essere l'unica a guardare.»
 8. **Più giù** (pioggia di piume, ricordi sparsi, le campane del foglio, la torre sospesa, il capobranco). «Vado più giù. Lascio qui i miei quaderni. Se li trovi tu, vuol dire che sei scesa a cercarmi. E allora, tesoro, sono già meno sola.»
+
+## Il rifugio (costruire, da soli o con gli amici)
+Fuori dalla storia: una terrazza libera con quattro terre attorno (bosco, cava, pozze d'argilla, giardino di cristallo).
+- **Raccogliere**: il piccone su alberi, sassi, cespugli, argilla, rame e cristalli. Ricrescono dopo due minuti.
+- **Costruire**: 37 pezzi tra muri, tetti, oggetti e colori (`js/blocchi.js`). Togliere un pezzo restituisce il materiale. Alcuni chiedono un banco.
+- **Oggetti che servono**: porta, baule, letto (si riparte da lì), cartello, campana, lanterna. Il giorno dura quindici minuti.
+- **Amici**: stanza con codice di sei caratteri, fino a otto persone, otto personaggi. Niente testo libero: frasi pronte, più nome e cartelli.
+- **Rete**: `js/rete.js` su Firebase Realtime Database con accesso anonimo; indirizzo in `js/rete-dati.js`, regole da incollare in `rete/regole.json`. Da soli si salva sul telefono.
