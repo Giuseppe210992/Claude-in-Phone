@@ -34,7 +34,7 @@ function tacche(e){if(!e.barra){const g=e.barra=gruppo(0,2.15,0,e.g);const f=(c,
 /* ---------- Affacciarsi: l'inquadratura esce dall'orlo, guarda giù, poi si alza sull'orizzonte. Trascinando si guarda dove si vuole ---------- */
 let veduta=null;
 const versoVuoto=()=>atan2(-P.x,CZ-P.z);
-const sulBordo=()=>{if(alt>1||suPonte(P.x,P.z))return false;const a=versoVuoto();return[1.9,2.8,4].every(u=>!inTerra(P.x+sin(a)*u,P.z+cos(a)*u,-.2)&&!suPonte(P.x+sin(a)*u,P.z+cos(a)*u))};
+const sulBordo=()=>{if(alt>1||suPonte(P.x,P.z))return false;const a=versoVuoto();return[2.6,3.4,4.6].every(u=>!inTerra(P.x+sin(a)*u,P.z+cos(a)*u,-.2)&&!suPonte(P.x+sin(a)*u,P.z+cos(a)*u))};
 function affacciati(id){const a=versoVuoto();let u=0;while(u<9&&inTerra(P.x+sin(a)*u,P.z+cos(a)*u,-1))u+=.4;zittaVolo();
  veduta={k:0,a,u,id,mano:0,y:P.y,nitido:1,prima:[yaw,pit]};yaw=a+PI;pit=.1;direz=a;P.v=0;fermo=0;tl={x:0,y:0};idL=idC=null;freno=vuolePlanare=false;modo('veduta',true);audio.vista=1;fx.soffio();vibra(12);
  /* da fermi si può disegnare alla massima nitidezza dello schermo */nitidezza(max(dpr,min(devicePixelRatio,3,Math.sqrt(4.4e6/(innerWidth*innerHeight)))));
