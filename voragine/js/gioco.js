@@ -197,7 +197,7 @@ function misura(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspe
 addEventListener('resize',misura);
 const camP=V(0,0,0),guarda=V(0,0,0);let t=0,prec=0,passo=0,bPasso=0,bv=0,lenti=0,fermo=0,bdir=PI*.95;
 const gira=(a,b,k)=>a+atan2(sin(b-a),cos(b-a))*k;
-function sposta(o,dx,dz){let x=o.x+dx,z=o.z+dz;if(o!==P||P.y<7)for(const [a,b,r] of ostacoli){const d=hypot(x-a,z-b),q=r+.3;if(d<q&&d>0){x=a+(x-a)/d*q;z=b+(z-b)/d*q;/* preso in pieno: si scivola di lato invece di restare fermi */const m=hypot(dx,dz);if(hypot(x-o.x,z-o.z)<m*.35){const s=(x-a)*dz-(z-b)*dx>0?1:-1;x+=-(z-b)/q*-s*m*.6;z+=(x-a)/q*-s*m*.6}}}
+function sposta(o,dx,dz){let x=o.x+dx,z=o.z+dz;if(o!==P||P.y<7)for(const [a,b,r] of ostacoli){const d=hypot(x-a,z-b),q=r+.3;if(d<q&&d>0){x=a+(x-a)/d*q;z=b+(z-b)/d*q;/* preso in pieno: si scivola di lato invece di restare fermi */const m=hypot(dx,dz);if(hypot(x-o.x,z-o.z)<m*.35){const s=(x-a)*dz-(z-b)*dx>0?1:-1;const nx=(x-a)/q,nz=(z-b)/q;x-=nz*s*m*.6;z+=nx*s*m*.6}}}
  const cade=liv.cade&&o===P,va=(x,z)=>inTerra(x,z)||(cade?hypot(x,z-CZ)<RG-6:o===P&&quota(x,z,P.y)>-99);if(va(x,z)){o.x=x;o.z=z}else if(va(x,o.z))o.x=x;else if(va(o.x,z))o.z=z}
 /* inquadratura di chi parla, come negli stacchi degli anime */
 function primoPiano(c){const st=innerWidth<innerHeight;if(c=='G')return null;let x=P.x,z=P.z,y=P.y,r=direz,h=uM.occhi[1],d=st?1.8:1.5,l=.42;
@@ -212,9 +212,9 @@ function giro(ms){requestAnimationFrame(giro);const reale=(ms-prec)/1000;prec=ms
  if(scena&&riga>=0){const r=scena[riga];lett+=calma?999:dt*30;const d=r.x.slice(0,floor(lett)),e=$('dia').children[1];if(e.textContent!=d)e.textContent=d;/* finita la voce, si va avanti da soli */if(audio.voci&&lett>=r.x.length&&(audio.voce.ended||(r.c=='E'&&!stato.voce))){attesa+=dt;if(attesa>(r.c=='E'&&!stato.voce?1.8:.55))avanti()}}
  invuln=max(0,invuln-dt);scossa=max(0,scossa-dt);scattoT-=dt;fendT-=dt;const giù=disc.g.visible,attivo=fase=='gioco'&&!volti&&!scena&&!body.classList.contains('dialogo');
  if(giù){muoviDiscesa(ix,iy,dt)}else{if(!attivo)ix=iy=0;
-  const forza=attivo?min(1,l):0;const corsa=(dono(0)?3.7:3.1)+(aTerra?0:.7),vm=forza*(plana?6.6:corsa)*(fendT>0?.12:1);P.v=lerp(P.v,vm,1-Math.exp(-dt*(plana?2.5:aTerra?(vm>P.v?6:7.5):4)));
-  if(forza>.08){const wx=ix*cos(yaw)+iy*sin(yaw),wz=-ix*sin(yaw)+iy*cos(yaw);if(scattoT<=0&&fendT<=0)direz=gira(direz,atan2(wx,wz),1-Math.exp(-dt*(plana?3.5:aTerra?8:5)));/* l'inquadratura segue le curve da sola */if(idC===null&&attivo&&!bestie.length)yaw-=ix*dt*.75;fermo=0}else fermo+=dt;if(attivo&&!bestie.length&&SCENE['v'+(liv.cap+1)]&&chiacchiera.cap!=liv.cap&&(chiacchiera.k+=dt)>16){chiacchiera.cap=liv.cap;alVolo('v'+(liv.cap+1))}
-  if(scattoT>0){const k=1-scattoT/SCATTO,q=lerp(6,2.9,k);sposta(P,sin(scattoD)*q*dt,cos(scattoD)*q*dt);P.v=max(P.v,2.7)}else{if(P.v>.05)sposta(P,sin(direz)*P.v*dt,cos(direz)*P.v*dt);if(fendT>COLPI[colpo.n].d*.5)sposta(P,sin(direz)*colpo.va*dt,cos(direz)*colpo.va*dt)}
+  const forza=attivo?min(1,l):0;const corsa=(dono(0)?2.95:2.5)+(aTerra?0:1.3),vm=forza*(plana?6.6:corsa)*(fendT>0?.12:1);P.v=lerp(P.v,vm,1-Math.exp(-dt*(plana?2.5:aTerra?(vm>P.v?6:7.5):4)));
+  if(forza>.08){const wx=ix*cos(yaw)+iy*sin(yaw),wz=-ix*sin(yaw)+iy*cos(yaw);if(scattoT<=0&&fendT<=0)direz=gira(direz,atan2(wx,wz),1-Math.exp(-dt*(plana?3.5:aTerra?8:5)));/* l'inquadratura segue le curve da sola */if(idC===null&&attivo&&!bestie.length)yaw-=ix*abs(ix)*dt*.38;fermo=0}else fermo+=dt;if(attivo&&!bestie.length&&SCENE['v'+(liv.cap+1)]&&chiacchiera.cap!=liv.cap&&(chiacchiera.k+=dt)>16){chiacchiera.cap=liv.cap;alVolo('v'+(liv.cap+1))}
+  if(scattoT>0){const k=1-scattoT/SCATTO,q=lerp(6,2.9,k);sposta(P,sin(scattoD)*q*dt,cos(scattoD)*q*dt);P.v=max(P.v,2.4)}else{if(P.v>.05)sposta(P,sin(direz)*P.v*dt,cos(direz)*P.v*dt);if(fendT>COLPI[colpo.n].d*.5)sposta(P,sin(direz)*colpo.va*dt,cos(direz)*colpo.va*dt)}
   /* aria: soffi che sollevano, vela che frena la caduta */
   const so=attivo&&soffi.find(s=>hypot(P.x-s.x,P.z-s.z)<s.r&&P.y<s.y+s.h);if(so&&(!aTerra||freno)){if(!so.dentro){so.dentro=1;fx.soffio()}if(aTerra){aTerra=false;P.y+=.13}P.vy=lerp(P.vy,8.2,1-Math.exp(-dt*7));if(P.vy>3)doppio=false}else{for(const s of soffi)s.dentro=0;P.vy-=(P.vy>0&&!plana?17:19)*dt}
   if(attivo&&!stato.visti){const s=soffi.find(s=>hypot(P.x-s.x,P.z-s.z)<4.5);if(s){stato.visti=1;salva();avviso('Salta nel cerchio di vento. In aria tieni premuto Plana',5200)}}
@@ -250,13 +250,15 @@ function giro(ms){requestAnimationFrame(giro);const reale=(ms-prec)/1000;prec=ms
  else if(fase=='titolo'){const a=sin(t*.09)*.35;cx=P.x+sin(a)*6.4+.6;cz=P.z+cos(a)*6.4;cy=P.y+1.9;gx=P.x+(stretto?.2:1.3);gz=P.z;gy=P.y+(stretto?2.1:1.7);k=1}
  else if(pp){[cx,cy,cz]=pp.c;[gx,gy,gz]=pp.g;const u=clamp(attesaCam+=dt*.05,0,.3);cx=lerp(cx,gx,u*.35);cz=lerp(cz,gz,u*.35)}
  else if(volti){const dv=stretto?3.9:2.75,a=yaw,mx=P.x+cos(direz)*.4,mz=P.z-sin(direz)*.4;cx=mx+sin(a)*dv;cz=mz+cos(a)*dv;cy=P.y+.62+pit*1.2;gx=mx;gz=mz;gy=P.y+(stretto?.72:.84)}
- else{camD=lerp(camD,(bestie.length?1.18:1)*(plana?1.35:1)*(P.y>6?1.1:1),1-Math.exp(-dt*3));const d=dist*(stretto?1.12:1)*camD,g=scena&&scena[riga]&&scena[riga].c=='G',y=g?0:yaw;cx=P.x+sin(y)*cos(pit)*d+cos(y)*.35;cz=P.z+cos(y)*cos(pit)*d-sin(y)*.35;cy=P.y+1.15+sin(pit)*d+(liv.cap==4||liv.cade?.35:0);gx=P.x+cos(y)*.35;gz=P.z-sin(y)*.35;gy=P.y+(stretto?1.55:1.25)+(g?1.6:0)-(plana?.7:0)}
+ else{camD=lerp(camD,(bestie.length?1.18:1)*(plana?1.35:1)*(P.y>6?1.1:1),1-Math.exp(-dt*3));const d0=dist*(stretto?1.12:1)*camD,g=scena&&scena[riga]&&scena[riga].c=='G',y=g?0:yaw,vb=visuale(y,cos(pit)*d0);camV=lerp(camV,vb[0],1-Math.exp(-dt*(vb[0]<camV?9:2.5)));camS=lerp(camS,vb[1],1-Math.exp(-dt*(vb[1]>camS?7:2.5)));const d=d0*camV;cx=P.x+sin(y)*cos(pit)*d+cos(y)*.35;cz=P.z+cos(y)*cos(pit)*d-sin(y)*.35;cy=P.y+1.15+camS+sin(pit)*d+(liv.cap==4||liv.cade?.35:0);gx=P.x+cos(y)*.35;gz=P.z-sin(y)*.35;gy=P.y+(stretto?1.55:1.25)+(g?1.6:0)-(plana?.7:0)}
  if(!giù){cy=max(cy,inTerra(cx,cz,-1)?suolo(cx,cz)+.45:-99);const r=hypot(cx,cz-CZ);if(r>RG-9){const k=(RG-9)/r;cx*=k;cz=CZ+(cz-CZ)*k}}
  /* nei primi piani le piante davanti all'obiettivo non si disegnano */U.vic.value=volti?(stretto?3.2:2.1):pp?.95:-999;
 {const v=calma?0:giù?(1-disc.k)*7:scattoT>0?7:plana?6:clamp((P.v-2.4)/1.4)*2.5,c0=campo;campo=lerp(campo,v,1-Math.exp(-dt*5));if(abs(campo-c0)>.01){cam.fov=(stretto?60:46)+campo;cam.updateProjectionMatrix()}}
  if(taglio){k=1;taglio=false;attesaCam=0}camP.lerp(D.position.set(cx,cy,cz),k);guarda.lerp(D.position.set(gx,gy,gz),k);cam.position.copy(camP);if(scossa>0&&!calma){cam.position.x+=(Math.random()-.5)*scossa*.4;cam.position.y+=(Math.random()-.5)*scossa*.4}cam.lookAt(guarda);cielo.position.copy(camP);
  sole.target.position.set(P.x,P.y,P.z-3);sole.position.set(P.x-24,P.y+44,P.z+21);R.render(S,cam)}
-let attesaCam=0,camD=1;
+let attesaCam=0,camD=1,camV=1,camS=0;
+/* rocce e colonne tra l'obiettivo e Mirta: ci si avvicina passando davanti, oppure, se sono a ridosso di lei, si guarda da sopra */
+function visuale(y,d){let k=1,su=0;if(P.y>4)return[1,0];const sx=sin(y),sz=cos(y),ox=P.x+cos(y)*.2,oz=P.z-sin(y)*.2;for(const[a,b,r]of ostacoli){if(r<.4)continue;const u=(a-ox)*sx+(b-oz)*sz;if(u<.2||u>d+r+.3)continue;const l=abs((a-ox)*sz-(b-oz)*sx);if(l>r+.8)continue;const q=u-r-.35;if(q>3.7)k=min(k,lerp(1,min(1,q/d),clamp((r+.8-l)/.5)));else su=max(su,1.6*clamp((r+.8-l)/.6))}return[k,su]}
 /* per le prove */
 window.gioco={P,Q,M,colpo,stato:()=>stato,capitolo,discesa,get fase(){return fase},get scena(){return scena&&scena[max(0,riga)].id},get bestie(){return bestie},get semi(){return semi},get vicina(){return vicina&&vicina.nome},get liv(){return liv},get vita(){return vita},get scopo(){return scopo},disc,set yaw(v){yaw=v},chiudi,azione};
 costruisci(0);applica(0);vedi();misura();P.y=quota(P.x,P.z);taglio=true;$('velo').style.opacity=0;requestAnimationFrame(giro);

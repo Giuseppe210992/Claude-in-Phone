@@ -9,7 +9,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:n
 #su{left:14px;top:14px}#vita{display:flex;gap:4px}#vita svg{width:21px;height:27px}#semi{margin-top:5px}
 #dx{right:14px;top:12px;text-align:right}#prof{font-weight:700;font-size:26px;line-height:1.05;font-variant-numeric:tabular-nums}
 #msg{left:0;right:0;top:128px;text-align:center;padding:0 24px;font-size:18px;font-weight:700;text-wrap:balance;transition:opacity .4s}
-#volo{left:0;right:0;bottom:226px;text-align:center;padding:0 26px;font-size:20px;opacity:0;transition:opacity .3s;text-wrap:balance}
+#volo{left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;top:196px;text-align:center;padding:8px 16px;border-radius:14px;background:#0b1c2bb8;font-size:20px;opacity:0;transition:opacity .3s;text-wrap:balance}
 #carta{left:0;right:0;top:27%;text-align:center;opacity:0;transition:opacity .7s;padding:0 20px}#carta p{margin:0;font-size:19px}#carta h2{font:600 52px/1.05 var(--t);margin:4px 0;text-wrap:balance}
 button{font:700 16px/1.15 "Alegreya Sans",system-ui,sans-serif;color:#fff;border:0;cursor:pointer;touch-action:manipulation;min-height:44px}
 button:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}
@@ -34,6 +34,6 @@ h1{font:600 min(92px,23vw)/.9 var(--t);margin:0;position:absolute;top:9%;left:0;
 .titolo #copertina,.fine #finale{display:flex}.pausa #pannello{display:block}
 .titolo :is(.hud,.tondo,#menu,#leva),.fine :is(.hud,.tondo,#menu,#leva),.pausa :is(.hud,.tondo,#menu,#leva),.volti :is(#msg,.tondo,#menu,#leva),.dialogo :is(.tondo,#menu,#leva,#msg,#volo),.discesa :is(#azione,#schiva,#menu){display:none}
 .dialogo #dia{display:flex}.dialogo #oltre{display:block}.volti #nomi{display:flex}.volti #indietro{display:block}.discesa #salta{right:20px;width:92px;height:92px;bottom:30px}.discesa #salta span{display:none}.discesa #salta span+span{display:inline}
-@media(min-aspect-ratio:1/1){#nomi{gap:min(46vw,560px)}#msg{top:18px;padding:0 200px}#volo{bottom:60px}#carta{top:20%}h1{top:6%}}
+@media(min-aspect-ratio:1/1){#nomi{gap:min(46vw,560px)}#msg{top:18px;padding:0 200px}#volo{top:74px;max-width:52%}#carta{top:20%}h1{top:6%}}
 @media(max-height:480px){#leva{bottom:18px}#schiva{bottom:112px}#dia{min-height:104px;font-size:18px}#oltre{bottom:126px}#copertina,#finale{padding-bottom:18px;gap:8px}h1{font-size:64px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
