@@ -4,7 +4,7 @@ const salvaRS=()=>{try{localStorage.setItem('voragine_rifugio',JSON.stringify(RS
 const k36=k=>k.toString(36),da36=s=>parseInt(s,36);
 RS.zaino=RS.zaino||{};/* gli oggetti tolti e non ancora rimessi: tipo -> quanti */
 const cs={on:false,tipo:38,togli:false,gira:0,scaf:0,mira:null,q:0};/* stato di chi costruisce */
-let nodi=[],nodoT=0,salvaT=0,io=null,amici=new Map(),nColpi=0,fraseN=0,prima=false,usoQ=0,uso=null,testi=new Map(),casse=new Map(),cieloT=0,prec_=0,ultimoColpo=-1,oraSolo=0;
+let giroN=0,nodi=[],nodoT=0,salvaT=0,io=null,amici=new Map(),nColpi=0,fraseN=0,prima=false,usoQ=0,uso=null,testi=new Map(),casse=new Map(),cieloT=0,prec_=0,ultimoColpo=-1,oraSolo=0;
 const online=()=>RETE.codice!=null,adesso=()=>Date.now()+(online()?RETE.scarto:0);
 
 /* ---------- Il luogo: tutto piano, quattro terre con materiali diversi ---------- */
@@ -19,15 +19,15 @@ function creaNodi(){nodi=[];seme=90210;const L=[{x:0,z:0,r:31},...terre],metti=(
  metti(3,L[3],13,.15,.88,.9,1.4);metti(2,L[3],5,.3,.9,.8,1.1);metti(4,L[3],3,.3,.85,.8,1);
  metti(5,L[4],11,.15,.88,.8,1.35);metti(4,L[4],4,.3,.88,.9,1.1)}
 function nodo(tipo,x,z,s){DOVE=LV;const y=suolo(x,z),i=nodi.length;let g;const da=LV.children.length;
- if(!tipo){albero(x,z,s,MO?MO.chiome:undefined);g=LV.children[da]}else{g=gruppo(x,y,z);const p=(geo,c,a,b,d,k)=>{const m=pezzo(geo,c,a,b,d,g,0);Array.isArray(k)?m.scale.set(...k):m.scale.setScalar(k);return m};
+ if(!tipo&&MO)g=alberoM(x,z,s);else if(!tipo){albero(x,z,s);g=LV.children[da]}else{g=gruppo(x,y,z);const p=(geo,c,a,b,d,k)=>{const m=pezzo(geo,c,a,b,d,g,0);Array.isArray(k)?m.scale.set(...k):m.scale.setScalar(k);return m};
   if(tipo==2){if(NT.bacche(i))for(let k=0;k<7;k++){const a=k*.9+i,b=.25+h2(k,i)*.7;p(sfera(.1,8,6),'#e0384a',cos(a)*cos(b)*.78*s,(.38+sin(b)*.55)*s,sin(a)*cos(b)*.74*s,s)}p(cespo,'#6fa650',0,.38*s,0,.8*s);p(cespo,'#8dbb58',.35*s,.3*s,.2*s,.55*s)}
   else if(tipo==3){p(sasso,'#c4785a',0,.18*s,0,[.8*s,.5*s,.8*s]);p(sasso,'#d99070',.4*s,.12*s,.3*s,[.45*s,.36*s,.45*s]);p(sasso,'#b0664a',-.42*s,.1*s,.2*s,[.4*s,.3*s,.4*s])}
   else if(tipo==5){const c=toon('#7fe0d8',{rim:1,p:0});for(let k=0;k<6;k++){const a=k*1.05,h=(k?.55+h2(i,k)*.6:1.5)*s,m=p(new T.CylinderGeometry(.02,.17,1,6),c,k?cos(a)*.32*s:0,h*.42,k?sin(a)*.32*s:0,[s,h,s]);if(k)m.rotation.set(sin(a)*.4,0,-cos(a)*.4)}const al=aloneLuce('#8ff5e0',2.2*s);al.position.y=.6*s;al.material.opacity=.4;g.add(al)}
   else{p(sasso,tipo==4?'#8f7a6c':'#a3adb0',0,.42*s,0,[.8*s,.72*s,.8*s]);p(sasso,tipo==4?'#7f6c60':'#8f9a9c',.6*s,.2*s,.3*s,[.42*s,.4*s,.42*s]);if(tipo==4)for(let k=0;k<7;k++){const a=k*.9+h2(i,k),b=.2+h2(k,i)*.9;p(sfera(.13,7,5),toon('#e08a48',{lucido:1,rim:1,p:0}),cos(a)*cos(b)*.74*s,(.42+sin(b)*.62)*s,sin(a)*cos(b)*.74*s,[s,.8*s,s])}}
-  ostacoli.push([x,z,[0,.75,.45,.65,.75,.5][tipo]*s])}
+  /* bacche e vene: una maglia per colore */if(MO)posaParti(g,fondi(g));ostacoli.push([x,z,[0,.75,.45,.65,.75,.5][tipo]*s])}
  DOVE=S;nodi.push({i,tipo,x,z,y,s,g,o:ostacoli[ostacoli.length-1],r0:ostacoli[ostacoli.length-1][2],col:0,fino:0,sc:0,ry:g.rotation.y})}
 const vivo=n=>!n.fino;
-function abbatti(n,fino){if(n.fino==fino)return;const era=!n.fino;n.fino=fino;n.o[2]=-9;if(era){n.giu=1;const c=[['#6fa650','#8a6250'],['#a3adb0'],['#8dbb58'],['#d99070'],['#e08a48'],['#8ff5e0']][n.tipo];sprizza(n.x,n.y+.8*n.s,n.z,c[0],16,3.4);polverone(n.x,n.y,n.z,7,1.3)}}
+function abbatti(n,fino){if(n.fino==fino)return;const era=!n.fino;n.fino=fino;n.o[2]=-9;if(era){n.giu=1;const c=[[MO&&MO.albero=='alberoSecco'?'#8a7a68':'#6fa650','#8a6250'],['#a3adb0'],['#8dbb58'],['#d99070'],['#e08a48'],['#8ff5e0']][n.tipo];sprizza(n.x,n.y+.8*n.s,n.z,c[0],16,3.4);polverone(n.x,n.y,n.z,7,1.3)}}
 /* il piccone arriva su un albero o un sasso: solo il più vicino */
 function raccogli(davanti,forte){let b=null,m=9;for(const n of nodi){if(!vivo(n)||abs(n.y-P.y)>1.7||!davanti(n.x,n.z,1.5+n.r0,1.3))continue;const d=hypot(n.x-P.x,n.z-P.z)-n.r0;if(d<m){m=d;b=n}}if(!b)return 0;const T0=TIPIN[b.tipo];b.sc=1;b.col+=forte?2:1;let q=forte?2:1;[fx.colpo,fx.pietra,fx.passo,fx.passo,fx.pietra,fx.cristallo][b.tipo]();
  if(b.col>=T0.h){q+=4;b.col=0;abbatti(b,adesso()+RICRESCE);NT.cogli(b);allenaA(4,2);fx.schianto();online()&&RETE.nodo(b.i)}if(MO&&ruolo()==5)q*=2;if(Math.random()<.07*piu(4))q++;allenaA(4,.5);guadagna(T0.m,q);sprizza(b.x+(P.x-b.x)*.35,P.y+.9,b.z+(P.z-b.z)*.35,MAT[T0.m].c,6,2.4);return 1}
@@ -135,7 +135,7 @@ function muoviRifugio(dt){if(!RF.on)return;RS.solo.ora+=online()?0:dt;if((cieloT
  muoviCantieri(dt);
  /* poche zone alla volta: niente scatti quando si carica una stanza grande */
  if(RF.sporchi.size){let q=RF.sporchi.size>8?5:3;const o=[...RF.sporchi].sort((a,b)=>dz_(a)-dz_(b));for(const id of o){if(q--<=0)break;RF.sporchi.delete(id);RF.zona(id)}}
- const T0=adesso();for(const n of nodi){/* chi arriva dopo non deve trovare un albero in mezzo alla capanna */if(RF.grandi.size&&!n.fino&&RF.dentro(n.x,n.z)){n.fino=T0+RICRESCE;n.o[2]=-9;n.giu=0;n.g.visible=false}if(n.sc>0){n.sc=max(0,n.sc-dt*3.2);const a=sin(n.sc*18)*n.sc*.07;n.g.rotation.set(a,n.ry,a*.7)}if(n.fino){if(n.giu>0){n.giu-=dt*2.6;n.g.scale.setScalar(n.tipo?max(.01,n.giu):max(.01,n.giu)*n.s);if(n.giu<=0)n.g.visible=false}else if(T0>n.fino&&hypot(P.x-n.x,P.z-n.z)>n.r0+.5&&!RF.urta(n.x,n.z,n.y,n.y+2,.4)&&!RF.dentro(n.x,n.z)){n.fino=0;n.col=0;n.su=.01;n.g.visible=true;n.o[2]=n.r0}}else if(n.su){n.su=min(1,n.su+dt*1.6);n.g.scale.setScalar(liscio(0,1,n.su)*(n.tipo?1:n.s)+.001);if(n.su>=1)n.su=0}}
+ const T0=adesso();giroN=(giroN+1)%40;for(const n of nodi){/* chi arriva dopo non deve trovare un albero in mezzo alla capanna */if(!n.fino&&(RF.grandi.size&&RF.dentro(n.x,n.z)||n.i%40==giroN&&RF.urta(n.x,n.z,n.y+.2,n.y+1.6,n.r0*.6))){n.fino=T0+RICRESCE;n.o[2]=-9;n.giu=0;n.g.visible=false}if(n.sc>0){n.sc=max(0,n.sc-dt*3.2);const a=sin(n.sc*18)*n.sc*.07;n.g.rotation.set(a,n.ry,a*.7)}if(n.fino){if(n.giu>0){n.giu-=dt*2.6;n.g.scale.setScalar(n.tipo?max(.01,n.giu):max(.01,n.giu)*n.s);if(n.giu<=0)n.g.visible=false}else if(T0>n.fino&&hypot(P.x-n.x,P.z-n.z)>n.r0+.5&&!RF.urta(n.x,n.z,n.y,n.y+2,.4)&&!RF.dentro(n.x,n.z)){n.fino=0;n.col=0;n.su=.01;n.g.visible=true;n.o[2]=n.r0}}else{/* un pino davanti agli occhi si toglie di mezzo */if(MO&&!n.tipo&&MO.albero=='pino')n.g.visible=hypot(cam.position.x-n.x,cam.position.z-n.z)>1.9*n.s;if(n.su){n.su=min(1,n.su+dt*1.6);n.g.scale.setScalar(liscio(0,1,n.su)*(n.tipo?1:n.s)+.001);if(n.su>=1)n.su=0}}}
  if((cs.q-=dt)<0){cs.q=.08;cs.mira=cs.on?mirino():null;vediSagoma()}
  if(fendT>0&&!muoviRifugio.att){nColpi++;io&&io.colpisci()}muoviRifugio.att=fendT>0;
  if(io)io.muovi(dt,{x:P.x,y:P.y,z:P.z,d:direz,v:P.v,aria:!aTerra,vy:P.vy,plana,su:0,sella:!!(MO&&MO.vola||corsaS&&corsaS.sed)});
