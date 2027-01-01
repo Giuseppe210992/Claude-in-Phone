@@ -2,7 +2,7 @@
 const piccolo=(base,o,tinte,ch={})=>{const B=TIPI[base],m=x=>typeof x=='string'?tinte[x]||x:x&&x.constructor==Object?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,m(v)])):x;return{...B,...o,tintaSc:tinte['#d1432f'],veste(s,u){B.veste(new Proxy(s,{get(b,k){const f=b[k];if(k=='guscio'&&ch.guscio)return c=>f(c,ch.guscio);if(k=='frangia'&&ch.frangia)return c=>f(c,ch.frangia);return typeof f=='function'?(...a)=>f.apply(b,a.map(m)):f}}),u)}}};
 /* maglia, salopette, casco, sciarpa, guanti, stivali */
 const divisa=(ma,sa,ca,sc,gu='#a8483c')=>({'#efe3c6':ma,'#7a5a3e':sa,'#d2ab66':ca,'#b98a4c':ca,'#d1432f':sc,'#b93625':sc,'#a8483c':gu});
-const CORTI={guscio:{apre:.98,giu:-.42,sp:1.08,punte:12,dente:.2},frangia:[[-.7,.6,.02,.034,-.18],[-.42,.62,.14,.036,-.16],[-.14,.64,.2,.036,-.12],[.14,.64,.1,.036,.12],[.42,.62,.16,.036,.2],[.7,.6,.02,.034,.2]]};
+const CORTI={guscio:{apre:.98,giu:-.42,sp:1.08,punte:12,dente:.2},frangia:[[-.78,1.15,-.02,.056,-.2],[-.5,1.2,.14,.06,-.26],[-.2,1.25,.2,.06,-.24],[.06,1.25,.08,.055,.14],[.3,1.2,.2,.06,.3],[.56,1.15,.06,.058,.26],[.84,1.1,-.06,.05,.16]]};
 const LUNGHI={guscio:{apre:.82,giu:-1.2,sp:1.12,punte:9,dente:.14}};
 Object.assign(TIPI,{
  nina:piccolo('mirta',{capelli:'#b5482c',iride:'#4f9560',sopr:'#7a2c1c'},divisa('#dfeaf0','#3f5f86','#7f9cc0','#f0c04a','#3f5f86'),LUNGHI),

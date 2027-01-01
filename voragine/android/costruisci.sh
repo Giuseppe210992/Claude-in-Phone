@@ -8,7 +8,7 @@ set -euo pipefail
 QUI="$(cd "$(dirname "$0")" && pwd)"; W="$(mkdir -p "$1" && cd "$1" && pwd)"; CHIAVE="$(realpath "$2")"; N="$3"; V="$4"
 JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
 T="$(mktemp -d "$W/prova.XXXXXX")"; G="$T/assets/gioco"; mkdir -p "$G/font" "$T/classi" "$T/pacchetti"
-cp -r "$QUI/../index.html" "$QUI/../stile.css" "$QUI/../js" "$QUI/../voci" "$QUI/../volti" "$QUI/../filmati" "$G/"
+cp -r "$QUI/../index.html" "$QUI/../stile.css" "$QUI/../js" "$QUI/../voci" "$QUI/../volti" "$G/"
 # STANZA=ABC234: la stanza in cui chi ha questo APK entra da solo. Non va scritta nel repository
 if [ -n "${STANZA:-}" ]; then [[ "$STANZA" =~ ^[A-HJ-NP-Z2-9]{6}$ ]] && sed -i "s/^const STANZA_CASA=null;/const STANZA_CASA='$STANZA';/" "$G/js/rete-dati.js" && grep -q "STANZA_CASA='" "$G/js/rete-dati.js"; fi
 # libreria 3D e caratteri dentro l'app, cosi' si gioca senza internet

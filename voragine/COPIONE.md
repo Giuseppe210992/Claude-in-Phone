@@ -168,13 +168,15 @@ Fuori dalla storia: una terrazza libera con quattro terre attorno (bosco, cava, 
 - **Voci**: spente di base, si accendono dal menu.
 - **Rete**: `js/rete.js` su Firebase Realtime Database con accesso anonimo; indirizzo in `js/rete-dati.js`, regole da incollare in `rete/regole.json`. Da soli si salva sul telefono.
 
-## Anno zero e i cinquanta anelli (versione 2.0)
-- **Inizio.** Cinque domande decidono il mestiere (Costruttore, Mago, Domatore, Medico del Seicento, Medico del Duemila, Meccanico, Acrobata, Cartografo). Poi parte il filmato personale: nome, volto, mestiere e risposte cambiano immagini e frasi. Finisce sull'orlo, con l'urlo del buco.
+## Anno zero e i cinquanta anelli (versione 2.1)
+- **Inizio.** Dieci domande concrete: ogni risposta vale per un mestiere solo, il risultato cita le risposte date e l'ultima parola spetta a chi gioca. Si decide il mestiere (Costruttore, Mago, Domatore, Medico del Seicento, Medico del Duemila, Meccanico, Acrobata, Cartografo). Poi parte il filmato personale: nome, volto, mestiere e risposte cambiano scene e frasi. È recitato in 3D dal personaggio di chi gioca (`regia.js`), non più fatto di immagini. Finisce sull'orlo, con l'urlo del buco.
 - **L'isola deserta.** Tasche vuote. Quattro passi: materiale, fuoco, riparo, argano. Solo allora si scende.
 - **Anelli.** Cinquanta, a dieci regni. In ognuno: una raccolta, una prova diversa, i mostri, l'argano da costruire. Poi ci si cala nel buco. Ogni dieci anelli un guardiano più forte, nove villaggi con mercato e anziano, un libro di magia, una bestia volante da domare.
 - **Caratteristiche.** Forza, Agilità, Resistenza, Magia, Costruzione, Carisma, da 1 a 10. Crescono facendo. Il mestiere dà tre punti di vantaggio.
 - **Oggetti da indossare.** Ventiquattro, tra cappelli, occhiali e mantelli, accanto ai resti o negli zaini abbandonati. Gli amici li vedono.
-- **Squadre.** 4, 5, 6, 7 o 10 persone. Nascono quando ognuno ha portato 30 legno, 20 pietra e 10 fibra al campo base. Le prove finite da uno valgono per tutti. Si scende solo quando tutti sono arrivati nell'anello; chi manca da tre giorni non blocca gli altri.
+- **Aspetto.** Lo specchio (`aspetto.js`): 12 tagli, colori e punte sfumate, occhi, pelle, segni, vestiti, casco, fascia o cappello da strega. Sta tutto in un numero solo, l'undicesimo della posizione, e gli amici lo vedono.
+- **Visi.** Stile manga: zigomi, mascella dritta, mento piccolo, occhi a mandorla, labbra (`disegnaVolto` e `sup` in `pupazzi.js`).
+- **Squadre.** 2, 3, 4, 5, 6, 7 o 10 persone. Nascono quando ognuno ha portato 30 legno, 20 pietra e 10 fibra al campo base. Le prove finite da uno valgono per tutti. Si scende solo quando tutti sono arrivati nell'anello; chi manca da tre giorni non blocca gli altri.
 - **File.** `mondi.js` testi, `discesa50.js` anelli, `abilita.js` caratteristiche, `vestiti.js` oggetti, `squadra.js` squadre, `annozero.js` filmato, isola e finali. Nessuna regola nuova in `rete/regole.json`: le squadre usano le chiavi `zy…`, l'isola è il luogo numero 60.
 
 ### Il finale (da non leggere prima di giocare)
