@@ -161,23 +161,26 @@ Quaranta spedizioni in luoghi nuovi, accanto alla storia. Ogni quaderno si apre 
 ## Il rifugio (costruire, da soli o con gli amici)
 Fuori dalla storia: una terrazza libera con quattro terre attorno (bosco, cava, pozze d'argilla, giardino di cristallo).
 - **Raccogliere**: il piccone su alberi, sassi, cespugli, argilla, rame e cristalli. Ricrescono dopo due minuti.
-- **Costruire**: 37 pezzi tra muri, tetti, oggetti e colori (`js/blocchi.js`). Togliere un pezzo restituisce il materiale. Alcuni chiedono un banco.
+- **Costruire**: solo oggetti già fatti (`js/blocchi.js`), divisi in Ripari, Arredo, Luci e Fuori. Muri, mattoni e pezzi sciolti non si costruiscono più; quelli già messi restano e, tolti, tornano materiale.
+- **Ripari**: tenda, capanna, casa. Uno sceglie quale e dove: nasce un cantiere trasparente. Il materiale lo porta chiunque, e il riparo diventa vero quando c'è tutto.
+- **Zaino**: quello che si toglie, proprio o di un amico, va nello zaino di chi lo toglie e si rimette gratis.
+- **Mappa** (`js/mappa.js`): terreno, amici, oggetti, cantieri, materiali. Si ingrandisce e si trascina.
 - **Oggetti che servono**: porta, baule, letto (si riparte da lì), cartello, campana, lanterna. Il giorno dura quindici minuti.
 - **Amici**: stanza con codice di sei caratteri, fino a otto persone, otto personaggi. Chat per tutta la stanza o per una persona sola (`js/chat.js`): i messaggi privati stanno nella cassetta di chi li riceve e si cancellano appena arrivano.
 - **Stanza di casa**: `STANZA=ABC234 android/costruisci.sh ...` la mette nell'APK e chi lo installa entra senza codice. Non va scritta nel repository, che è pubblico.
 - **Voci**: spente di base, si accendono dal menu.
 - **Rete**: `js/rete.js` su Firebase Realtime Database con accesso anonimo; indirizzo in `js/rete-dati.js`, regole da incollare in `rete/regole.json`. Da soli si salva sul telefono.
 
-## Anno zero e i cinquanta anelli (versione 2.1)
+## Anno zero e i cinquanta anelli (versione 2.2)
 - **Inizio.** Dieci domande concrete: ogni risposta vale per un mestiere solo, il risultato cita le risposte date e l'ultima parola spetta a chi gioca. Si decide il mestiere (Costruttore, Mago, Domatore, Medico del Seicento, Medico del Duemila, Meccanico, Acrobata, Cartografo). Poi parte il filmato personale: nome, volto, mestiere e risposte cambiano scene e frasi. È recitato in 3D dal personaggio di chi gioca (`regia.js`), non più fatto di immagini. Finisce sull'orlo, con l'urlo del buco.
-- **L'isola deserta.** Tasche vuote. Quattro passi: materiale, fuoco, riparo, argano. Solo allora si scende.
-- **Anelli.** Cinquanta, a dieci regni. In ognuno: una raccolta, una prova diversa, i mostri, l'argano da costruire. Poi ci si cala nel buco. Ogni dieci anelli un guardiano più forte, nove villaggi con mercato e anziano, un libro di magia, una bestia volante da domare.
+- **L'Orlo.** Il prato intorno alla voragine (nel codice si chiama ancora isola). Tasche vuote. Quattro passi: riparo, materiale, fuoco, argano. Solo allora si scende.
+- **Anelli.** Cinquanta, a dieci regni. In ognuno: una raccolta, una prova diversa, i mostri, l'argano da costruire. Poi ci si cala nel buco. Con l'animaletto dell'anello si parla quando si vuole: dopo la prima volta ha frasi nuove (`PAROLE`). Ogni dieci anelli un guardiano più forte, nove villaggi con mercato e anziano, un libro di magia, una bestia volante da domare.
 - **Caratteristiche.** Forza, Agilità, Resistenza, Magia, Costruzione, Carisma, da 1 a 10. Crescono facendo. Il mestiere dà tre punti di vantaggio.
 - **Oggetti da indossare.** Ventiquattro, tra cappelli, occhiali e mantelli, accanto ai resti o negli zaini abbandonati. Gli amici li vedono.
 - **Aspetto.** Lo specchio (`aspetto.js`): 11 tagli, colori, occhi, pelle, segni, vestiti, casco o fascia. Sta tutto in un numero solo, l'undicesimo della posizione, e gli amici lo vedono.
 - **Visi.** Testa costruita come nelle tavole da disegno anime: cranio tondo, fronte, incavo tra gli occhi, naso all'insù, labbra e mento (`LINEA` e `NASO` in `pupazzi.js`), occhi bassi e larghi.
-- **Squadre.** 2, 3, 4, 5, 6, 7 o 10 persone. Nascono quando ognuno ha portato 30 legno, 20 pietra e 10 fibra al campo base. Le prove finite da uno valgono per tutti. Si scende solo quando tutti sono arrivati nell'anello; chi manca da tre giorni non blocca gli altri.
-- **File.** `mondi.js` testi, `discesa50.js` anelli, `abilita.js` caratteristiche, `vestiti.js` oggetti, `squadra.js` squadre, `annozero.js` filmato, isola e finali. Nessuna regola nuova in `rete/regole.json`: le squadre usano le chiavi `zy…`, l'isola è il luogo numero 60.
+- **Squadre.** Da 2 a 10 persone; il numero lo cambia chiunque nella squadra, in ogni momento. Il campo base chiede 30 legno, 20 pietra e 10 fibra a testa, ma conta il totale. L'argano lo costruisce uno solo e vale per tutta la sua squadra, non per le altre. Le prove finite da uno valgono per tutti. Si scende solo quando tutti sono arrivati nell'anello; chi manca da tre giorni non blocca gli altri.
+- **File.** `mondi.js` testi, `discesa50.js` anelli, `abilita.js` caratteristiche, `vestiti.js` oggetti, `squadra.js` squadre, `annozero.js` filmato, Orlo e finali, `ritocchi.js` Milo. Nessuna regola nuova in `rete/regole.json`: le squadre usano le chiavi `zy…`, l'Orlo è il luogo numero 60.
 
 ### Il finale (da non leggere prima di giocare)
 Ogni cinque anelli finiti si accende una fiamma del Lume: nove fiamme aprono l'anello 50. In fondo il Divoratore non va ucciso ma capito: chiede che cosa hanno in comune quelli che ha chiamato. Ognuno, la sera prima, aveva lasciato una luce accesa per qualcuno che non era tornato. Ogni filmato iniziale contiene quella luce. Dopo la risposta ciascuno si sveglia a casa propria e, in un finale diverso per mestiere, quel qualcuno torna.

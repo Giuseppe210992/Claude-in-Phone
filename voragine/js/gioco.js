@@ -89,7 +89,7 @@ $('tvoci').onclick=()=>{giraVoci();foglio()};$('tmusica').onclick=()=>{audio.mus
 const mostraVolti=si=>{volti=si;modo('volti',si);if(si){direz=yaw;Q.x=P.x+cos(yaw)*.82;Q.z=P.z-sin(yaw)*.82;bdir=yaw-.2;bv=0}};$('volti').onclick=()=>{menu(false);mostraVolti(true)};$('indietro').onclick=()=>veduta?fineVeduta():mostraVolti(false);
 let sicuroReset=0;$('azzera').onclick=()=>{if(!sicuroReset){sicuroReset=1;$('azzera').textContent='Tocca ancora per cancellare tutto';setTimeout(()=>{sicuroReset=0;$('azzera').textContent='Ricomincia da capo'},3000);return}stato=nuovoStato();salva();menu(false);velo(()=>capitolo(0))};
 $('inizia').onclick=()=>{accendiAudio();if(salvata&&stato.foglio&&stato.foglio.qui)velo(()=>{modo('titolo',false);apriFoglio(stato.foglio.n,stato.foglio.k)});else parti(salvata?stato.cap:0)};$('nuova').onclick=()=>{accendiAudio();stato=nuovoStato();parti(0)};
-$('nuova').style.display=salvata&&stato.max>0?'':'none';$('inizia').textContent=salvata&&stato.max>0?`Continua: ${stato.foglio&&stato.foglio.qui?QUADERNI[floor(stato.foglio.n/8)].f[stato.foglio.n%8]:CAPITOLI[stato.cap].nome}`:'Inizia la discesa';
+$('nuova').style.display=salvata&&stato.max>0?'':'none';$('inizia').textContent=salvata&&stato.max>0?'Continua la storia di Mirta':'La storia di Mirta';
 const parti=i=>{velo(()=>{modo('titolo',false);capitolo(i)})};
 
 /* ---------- Danni ---------- */
@@ -186,8 +186,11 @@ function pulisci(){lasciaRifugio();quadro++;FO=null;svuotaColpi();if(veduta)fine
 /* arrivo in un luogo: Mirta, Bricco, cartello */
 function parti2(via,nome,sopra){plana=vuolePlanare=false;fendT=scattoT=-1;fase='gioco';vita=vmax();invuln=0;vedi();vai();obiettivo('');
  P.x=via[0];P.z=via[1];P.y=quota(P.x,P.z);P.vy=P.v=0;Q.x=P.x+1.4;Q.z=P.z+.3;yaw=0;direz=PI;pit=.13;taglio=true;$('luogo').textContent=nome;cartello(0,sopra,nome)}
+/* nella storia chi si è già incontrato ha ancora qualcosa da dire, se in quel momento non serve ad altro */
+const ANCORA={D:['Ah, siete ancora qui. Bene. Il bronzo suona meglio se qualcuno ascolta.','Quando non so che cosa dire, conto le corde. Oggi sono dodici. Ieri undici.','Attenti alle lastre: reggono chi non ha fretta.'],N:['Restate quanto volete. Qui il tempo non spinge.','Ho messo su il tè. Non ricordo quando, ma è ancora caldo.','Che bella faccia che avete. Ci siamo già viste?'],T:['Io? Sto benissimo. Credo di stare benissimo da anni.','Se trovate una scala che finisce, ditemelo. Sarebbe la prima.','Nives sorride sempre quando arrivate voi.']};
+function parlaDiNuovo(){for(const[p,c,h]of[[liv.dolfo,'D',2.5],[liv.nives,'N',2.4],[liv.tullio,'T',2.5]]){if(!p)continue;let n=0,visto=0;const se=()=>{/* prima la storia li presenta, poi si chiacchiera */if(scena&&riga>=0&&/[DONVT]/.test(scena[riga].c))visto=1;return(visto||giraLibero||liv.cap<stato.max)&&!scena&&!bestie.length&&!interazioni.some(i=>hypot(i.x-p.x,i.z-p.z)<4)};animati.push(se);fissi.push({x:p.x,z:p.z,r:2.6,nome:'Parla',se,fa(){const L=ANCORA[c],k=c=='T'||!(giraLibero||liv.cap<stato.max)?c:c=='D'?'O':'V';parla([{c:k,x:L[n++%L.length],id:'ancora',sc:'ancora'}],()=>{})}});segnoParla(p.x,p.z,h,se)}}
 function capitolo(i,libero=false){pulisci();if(stato.foglio)stato.foglio.qui=0;giraLibero=libero;audio.capo=i;
- LIVELLI.forEach(l=>{l.riprova=l.fendente=null});costruisci(i);creaScoperte(i);creaLuoghi(i);if(libero)semi=semi.filter(s=>!stato.semi[s.id]||(LV.remove(s.g),false));applica(i);stato.cap=i;stato.max=max(stato.max,i);salva();parti2(liv.via,CAPITOLI[i].nome,libero?'Esplorazione libera':`Capitolo ${i+1}`);
+ LIVELLI.forEach(l=>{l.riprova=l.fendente=null});costruisci(i);creaScoperte(i);creaLuoghi(i);parlaDiNuovo();if(libero)semi=semi.filter(s=>!stato.semi[s.id]||(LV.remove(s.g),false));applica(i);stato.cap=i;stato.max=max(stato.max,i);salva();parti2(liv.via,CAPITOLI[i].nome,libero?'Esplorazione libera':`Capitolo ${i+1}`);
  const s=TRAMA[i];s.tick=null;s.visto=0;s.seme=null;tardi(()=>{if(libero)s.tick=esplora();else s.inizio()},calma?100:2300)}
 
 /* ---------- Discese: caduta libera nella voragine ---------- */

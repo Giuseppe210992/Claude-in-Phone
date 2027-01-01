@@ -23,7 +23,7 @@ function apriScheda(){const r=ruolo(),Z=MESTIERI[r],S_=$('scheda');$('schedaNome
 $('mestiere').onclick=apriScheda;$('schedaChiudi').onclick=()=>modo('scheda',false);
 $('schedaTest').onclick=()=>{modo('scheda',false);atrio(false);testMestiere(()=>{if(MO){$('potere').textContent=MESTIERI[ruolo()].p;vita=min(vita,vmax());vedi()}})};
 
-$('schedaAspetto').onclick=()=>apriSpecchio();$('schedaFilm').onclick=()=>{modo('scheda',false);atrio(false);MO?avviso('Il tuo filmato si rivede dall\'isola',2600):filmMio()};
+$('schedaAspetto').onclick=()=>apriSpecchio();$('schedaFilm').onclick=()=>{modo('scheda',false);atrio(false);MO?avviso('Il tuo filmato si rivede sull\'Orlo',2600):filmMio()};
 /* ---------- I libri di magia: uno nascosto in ogni anello ---------- */
 const PAGINE=['Accendere è facile. La magia vera è accendere per qualcun altro.','Una scintilla non chiede il permesso al buio.','Chi conosce il nome del vento può prestargli il mantello.','Ogni pietra ricorda il calore di chi l\'ha tenuta in mano.','Prima di lanciare, respira. Dopo aver lanciato, chiedi scusa all\'aria.',
  'L\'acqua obbedisce a chi non ha fretta.','Due maghi deboli che si fidano fanno un mago forte.','Scrivi la parola sulla sabbia. Se il mare la prende, funziona.','Non cercare il potere in alto. Cade sempre, prima o poi.','Il silenzio è la formula più lunga.',
