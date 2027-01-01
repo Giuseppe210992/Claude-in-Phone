@@ -1,7 +1,7 @@
 /* La mappa del posto in cui ci si trova: terreno, amici, oggetti messi, materiali da raccogliere. Si aggiorna mentre si gioca */
 const MP={aperta:false,t:0,fondo:null,chi:'',x0:0,z0:0,s:1,ox:0,oy:0,vicino:null},TINTE_AM=['#ff8a5c','#7fd0ff','#ffd36b','#c79bff','#7fe08a','#ff9ecb','#9ff5ea','#f2ece0'],figP={};
 /* oggetti che meritano la figurina; gli altri sono quadratini */
-const SEGNATI=new Set([38,39,40,25,26,34,32,33,43,48,47,31,46]);
+const SEGNATI=new Set([38,39,40,25,26,34,32,33,43,48,47,31,46,49,50]);
 const figPiccola=i=>{if(!figP[i]){figP[i]=new Image();figP[i].src=figurina(i)}return figP[i]};
 function apriMappa(si){if(si&&(!RF.on||!libera()&&!pausa))return;MP.aperta=si;modo('mappa',si);if(!si)return;apriChat(false);cs.on&&apriBarra(false);tl={x:0,y:0};idL=null;$('mappaNome').textContent=MO?`${MO.n}. ${MONDI[MO.n][0]}`:'L\'Orlo';fondoMappa();vediMappa()}
 /* il terreno si disegna una volta sola: ogni punto chiede al gioco se lì c'è terra */

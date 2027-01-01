@@ -14,7 +14,7 @@ const LIV_MAX=10,soglia=l=>12*(l-1)**2,livPunti=q=>min(LIV_MAX,1+floor(Math.sqrt
 piu=i=>MO?liv_a(i)-1:0;
 function allenaA(i,q){const a=liv_a(i);RS.ab[i]=min(99999,RS.ab[i]+q);salvaT=max(salvaT,.01);const b=liv_a(i);if(b<=a)return;const A=ABIL[i];tardi(()=>{avviso(`${A.n} sale a ${b}: ${A.e(b)}`,4200);fx.offerta();vibra([20,40,20]);sprizza(P.x,P.y+1.2,P.z,A.c,18,3);vedi()},350)}
 /* la strada fatta correndo e planando allena l'agilità, a piccoli passi */
-let camminata=0;function allena(dt){if(!RF.on||MO&&(MO.vola||MO.cala))return;if(P.v>1)camminata+=P.v*dt*(aTerra?1:2);if(camminata>60){camminata-=60;allenaA(1,1)}}
+let camminata=0;function allena(dt){if(!RF.on||MO&&(MO.vola||corsaS))return;if(P.v>1)camminata+=P.v*dt*(aTerra?1:2);if(camminata>60){camminata-=60;allenaA(1,1)}}
 
 /* ---------- La scheda ---------- */
 function apriScheda(){const r=ruolo(),Z=MESTIERI[r],S_=$('scheda');$('schedaNome').textContent=RS.nome||'Il tuo personaggio';$('schedaRuolo').textContent=Z?`${Z.n}. Potere ${Z.p}: ${Z.pd}`:'Non hai ancora un mestiere: fai il test.';

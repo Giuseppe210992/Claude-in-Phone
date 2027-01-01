@@ -76,7 +76,7 @@ function isola(x,z,r,y){isole.push({x,z,r,y});const m=pezzo(sbozza(tornio(dolce(
 /* argano di legno con la corda: è l'uscita di ogni strato */
 function argano(x,z){const g=gruppo(x,suolo(x,z),z);g.rotation.y=atan2(-x,-z)+PI;const L='#8a6245';for(const s of[-1,1]){const a=pezzo(new T.CylinderGeometry(.09,.11,2.7,10),L,s*.55,1.3,0,g,.014);a.rotation.z=s*.12}
  pezzo(new T.CylinderGeometry(.2,.2,1,16).rotateZ(PI/2),'#b9925f',0,1.15,0,g,.014);for(let i=0;i<5;i++)pezzo(new T.TorusGeometry(.215,.03,6,18).rotateY(PI/2),'#d8bf92',-.3+i*.15,1.15,0,g,.004);
- const b=pezzo(new T.CylinderGeometry(.08,.09,3,10).rotateX(PI/2),L,0,2.6,1,g,.014);b.rotation.x=-.18;pezzo(new T.CylinderGeometry(.022,.022,7,6),'#d8bf92',0,-.6,2.4,g,.004);
+ const b=pezzo(new T.CylinderGeometry(.08,.09,3,10).rotateX(PI/2),L,0,2.6,1,g,.014);b.rotation.x=-.18;g.fune=pezzo(new T.CylinderGeometry(.022,.022,7,6),'#d8bf92',0,-.6,2.4,g,.004);
  const l=pezzo(sfera(.13,14,12),luceM('#ffd36b'),.55,2.5,0,g,.012);ostacoli.push([x,z,.6]);return g}
 function campana(x,z,y,s,c){const g=gruppo(x,y,z);g.scale.setScalar(s);for(const k of[-1,1]){pezzo(new T.BoxGeometry(.3,3,.36),liv.pietra,k*1.05,1.4,0,g,.018);ostacoli.push([x+k*1.05*s,z,.2*s])}pezzo(new T.BoxGeometry(2.8,.34,.5),liv.pietra,0,3,0,g,.018);
  const b=g.batte=gruppo(0,2.75,0,g);linee=true;pezzo(tornio(dolce([[.001,-1.32],[.6,-1.38],[.66,-1.28],[.5,-.95],[.4,-.5],[.34,-.18],[.2,-.04],[.001,0]]),30),toon(c,{lucido:1,side:T.DoubleSide}),0,0,0,b,.014);pezzo(new T.TorusGeometry(.45,.03,8,30).rotateX(PI/2),toon('#efd9a0',{lucido:1}),0,-.85,0,b,.006);pezzo(sfera(.12,12,10),'#5a4038',0,-1.42,0,b,.01);linee=false;

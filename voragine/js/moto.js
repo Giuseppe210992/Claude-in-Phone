@@ -86,7 +86,7 @@ const passoUno=(u,S,d,c)=>{const o={};if(u<d){const k=u/d;o.z=lerp(.47,-.53,k)*S
 const mescola=(a,b,w)=>{for(const k of['x','y','z','p','g'])a[k]=lerp(a[k],b[k],w)};
 /* cosa merita uno sguardo: nemici, poi persone, poi scoperte */
 function sguardo(){let b=null,m=64;const v=(x,y,z,p=1)=>{const d=((x-P.x)**2+(z-P.z)**2)*p;if(d<m&&d>.2){m=d;b=[x,y,z]}};if(bestie.length)bestie.forEach(e=>v(e.x,e.g.position.y+1,e.z,.2));else{for(const p of[liv.dolfo,liv.nives,liv.tullio,liv.ersilia])p&&v(p.x,p.g.position.y+p.alt,p.z,1.4);semi.forEach(s=>s.preso||v(s.x,s.y,s.z,2));M.fermoLungo&&v(Q.x,P.y+.4,Q.z,6)}return b}
-function muoviMirta(dt,o){const{giu,posa,ix}=o,os=uM.os,L=(a,b,r)=>lerp(a,b,1-Math.exp(-dt*r)),vol=!!(MO&&MO.vola),v=giu||vol?0:P.v,an=clamp(v/.7),c=clamp((v-1)/1.9),inScena=!!scena;
+function muoviMirta(dt,o){const{giu,posa,ix}=o,os=uM.os,L=(a,b,r)=>lerp(a,b,1-Math.exp(-dt*r)),vol=!!(MO&&MO.vola||corsaS&&corsaS.sed),v=giu||vol?0:P.v,an=clamp(v/.7),c=clamp((v-1)/1.9),inScena=!!scena;
  /* pesi delle pose, sempre morbidi */
  M.aria=L(M.aria,!aTerra&&!giu&&!vol?1:0,aTerra?20:13);const pl=giu?disc.k:plana?1:0;M.plana=L(M.plana,pl,11);M.guarda=L(M.guarda,bestie.length&&!inScena&&!giu?1:0,9);const att=fendT>0;M.arma=L(M.arma,(att||colpo.fine>t-.25||bestie.length)&&!inScena&&!giu&&!plana&&scattoT<=0?1:0,att?32:12);
  const vk=v/os.kk,wc=liscio(.9,1.6,v),fc=v/1.5,f=lerp(max(vk,.3)/falcata(vk),fc,wc),d=lerp(.62,.32,c),S=falcata(vk)*d*min(1,vk/.3);M.u=(M.u+dt*f*(an>.03?1:0))%12;const u=M.u,cc=cos(u*PI*2),st=cos((u-d/2)*PI*2),Sc=vk*CD/max(.1,fc);
