@@ -61,7 +61,7 @@ h1{font:600 min(92px,23vw)/.9 var(--t);margin:0;position:absolute;top:9%;left:0;
 .discesa #salta{right:20px;width:92px;height:92px;bottom:30px}.discesa #salta span{display:none}.discesa #salta span+span{display:inline}
 @media(min-aspect-ratio:1/1){#nomi{gap:min(46vw,560px)}#msg{top:18px;padding:0 200px}#volo{top:74px;max-width:52%}#carta{top:20%}h1{top:6%}}
 @media(min-aspect-ratio:1/1){.chatta #messaggi{left:auto;width:min(430px,52vw);height:min(160px,41vh);border-radius:0 0 0 14px}.chatta.casa #msg{top:14px;padding:0 54vw 0 20px}.casa #msg{padding:0 230px}.casa #vista{top:70px;right:100px}.casa #chat{top:70px;right:216px}.costr #croce{top:32%}#scaffali button{min-height:38px}.costr #azione{bottom:138px}.costr #salta{bottom:134px}.costr #gira{right:198px;bottom:138px}.costr #togli{right:276px;bottom:138px}.costr #leva{bottom:138px}#pezzi b{min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pezzi button{width:112px}#pezzi img{width:38px;height:38px}#voltiScelta{grid-template-columns:repeat(8,1fr)}}
-@media(max-height:480px){#leva{bottom:18px}#schiva{bottom:112px}#dia{min-height:104px;font-size:18px}#oltre{bottom:126px}#copertina,#finale{padding-bottom:18px;gap:8px}h1{font-size:64px}}
+@media(max-height:480px){#leva{bottom:18px}#schiva{bottom:118px}#dia{min-height:104px;font-size:18px}#oltre{bottom:126px}#copertina,#finale{padding-bottom:18px;gap:8px}h1{font-size:64px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* i cinquanta mondi */#potere,#film{display:none}#mestiere{font-size:17px}
 .mondo.casa #su{display:block;left:12px;top:86px}.mondo.casa #msg{top:172px;padding:0 16px 0 16px}.mondo.casa #schiva,.mondo #potere{display:block}.mondo #potere{right:112px;bottom:108px;width:74px;height:74px;font-size:15px;background:#8a4fb0d9}.mondo #potere.vuoto{background:#3a3048d9;font-size:22px}
@@ -122,3 +122,8 @@ body.dialogo #carta,body.filma #carta{visibility:hidden}
 #pezzi button{width:94px}
 #pezzi span{font-size:14px;letter-spacing:-.02em}
 #pezzi i{width:10px;height:10px}
+/* corsa: resta accesa finché non si ritocca */#corri{right:116px;bottom:106px;width:66px;height:66px;font-size:16px;background:#1f5f86d9}#corri[aria-pressed=true]{background:#ffd36b;color:#1b2b36;border-color:#fff}
+.discesa #corri,.costr #corri,.casa:is(.pausa,.atrio,.dialogo,.volti,.veduta,.filma) #corri{display:none!important}.mondo #corri{bottom:190px}
+@media(min-aspect-ratio:1/1){.mondo #corri{right:200px;bottom:106px}}
+/* chi chiama */#squillo{display:none;position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:7;width:min(330px,calc(100% - 32px));padding:16px 18px;border-radius:20px;background:#ffd36b;color:#1b2b36;border:3px solid #fff;box-shadow:0 10px 40px #0008;text-align:center}#squillo b{display:block;font-size:21px;line-height:1.2}#squillo span{display:block;font-weight:500;font-size:15px;margin-top:5px}#squillo.su{display:block;animation:squillo .5s ease-in-out 5}@keyframes squillo{25%{transform:translateX(-50%) rotate(-1.6deg)}75%{transform:translateX(-50%) rotate(1.6deg)}}
+/* in volo servono solo i comandi del volo */.vola :is(#costruisci,#azione){display:none!important}

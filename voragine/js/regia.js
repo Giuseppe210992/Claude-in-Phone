@@ -44,7 +44,7 @@ const cadi=(o={})=>({set:'pozzo:0',q:1.15,ini(s){s.chi();s.fo.visible=true;s.luc
 /* chi eri prima: il tuo viso, i vestiti del mestiere, niente casco */
 const ABITO_M=[[2,1,4],[8,8,5],[0,3,5],[9,9,0],[0,7,6],[4,9,9],[5,3,7],[0,7,3]];
 const vesteDi=(q,b)=>(b??(codiceAspetto()?-1:RS.volto))==7?abitoNeve(q):vestitoDi(q,b==null?null:BASE_A[b]);
-function vestitoDi(r,base){const v=base?base.slice():codiceAspetto()?deA(codiceAspetto()):BASE_A[RS.volto].slice();[v[6],v[7],v[11]]=ABITO_M[r];v[8]=2;if(!codiceAspetto())v[10]=1;return codA(v)}
+function vestitoDi(r,base){const v=nuovoV(base?base.slice():codiceAspetto()?deA(codiceAspetto()):BASE_A[RS.volto].slice());[v[6],v[7],v[11]]=ABITO_M[r];v[8]=2;if(!codiceAspetto())v[10]=1;return codA(v)}
 const morbido=(a,b,c,e=5)=>{const g=new T.BoxGeometry(2,2,2,12,8,14),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),l=Math.pow(Math.pow(abs(x),e)+Math.pow(abs(y),e)+Math.pow(abs(z),e),-1/e);p.setXYZ(i,x*l*a/2,y*l*b/2,z*l*c/2)}g.computeVertexNormals();return g};
 const LEGNI_L=[['#9a6c44','#c9a05a','#8a7a5a'],['#5a3a78','#6f5fc0','#e0b04a'],['#b03038','#e0a040','#d8484a'],['#6a4a34','#8a9a78','#c9b48a'],['#aebcc2','#8fc8d0','#ffffff'],['#77838f','#e8843c','#4a5664'],['#8a5c38','#4f6c98','#ffd24a'],['#7a4a2c','#3f7f8a','#e8c87a']];
 /* un letto vero: testiera curva, materasso morbido, cuscino e trapunta a quadri che segue il corpo */

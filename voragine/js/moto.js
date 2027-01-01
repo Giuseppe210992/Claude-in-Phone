@@ -61,6 +61,8 @@ const _gc={};
 function gambeCorsa(os,u,w,S,gR=0,gL=0){if(w<.002)return;const B=['cosciaR','stincoR','piedeR','cosciaL','stincoL','piedeL'];if(w<1)for(const b of B)(_gc[b]=_gc[b]||new T.Quaternion()).copy(os[b].quaternion);
  const R=piedeCorsa(u,S,-.075),Lf=piedeCorsa(u+.5,S,.075);R.t=gR;Lf.t=gL;poggia(os,R,Lf);if(w<1)for(const b of B){_q1.copy(os[b].quaternion);os[b].quaternion.copy(_gc[b]).slerp(_q1,w)}}
 
+/* seduti su una bestia volante: gambe a cavallo, mani avanti sul collo. Il corpo resta alla quota dei piedi */
+function posaSella(os,T1){os.testa.quaternion.multiply(_q1.setFromEuler(_eu.set(-.08,0,0)));poggia(os,{x:-.2,y:.2,z:.03,p:.35,g:.35,t:0},{x:.2,y:.2,z:.03,p:.35,g:.35,t:0});for(const k of'RL'){const s=k=='R'?-1:1;mano(os,k,s*.1,-.2+sin(T1*6)*.008,.25,1,.7,-.6,-.2);pugno(os,k,1.1)}}
 /* ---------- Mirta ---------- */
 const piccone=gruppo(0,0,0),vela=gruppo(0,0,0),M={u:0,y:0,vy:0,aria:0,plana:0,tuffo:0,arma:0,guarda:0,giroV:0,d0:0,v0:0,acc:0,alt:0,gR:0,gL:0,sp:0,spv:0,parla:0,rot:0,rk:0,col:0,att:0,ak:99,tt:0,lead:1,gu:[0,0]};
 const lama=(()=>{const N=18,g=new T.BufferGeometry(),c=[],i=[];g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*6),3));for(let k=0;k<N;k++){const a=Math.pow(k/(N-1),1.6);c.push(a*.35,a*.3,a*.2,a,a*.92,a*.7);if(k<N-1)i.push(k*2,k*2+1,k*2+2,k*2+2,k*2+1,k*2+3)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(i);const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));m.frustumCulled=false;m.n=N;return m})();
@@ -84,9 +86,9 @@ const passoUno=(u,S,d,c)=>{const o={};if(u<d){const k=u/d;o.z=lerp(.47,-.53,k)*S
 const mescola=(a,b,w)=>{for(const k of['x','y','z','p','g'])a[k]=lerp(a[k],b[k],w)};
 /* cosa merita uno sguardo: nemici, poi persone, poi scoperte */
 function sguardo(){let b=null,m=64;const v=(x,y,z,p=1)=>{const d=((x-P.x)**2+(z-P.z)**2)*p;if(d<m&&d>.2){m=d;b=[x,y,z]}};if(bestie.length)bestie.forEach(e=>v(e.x,e.g.position.y+1,e.z,.2));else{for(const p of[liv.dolfo,liv.nives,liv.tullio,liv.ersilia])p&&v(p.x,p.g.position.y+p.alt,p.z,1.4);semi.forEach(s=>s.preso||v(s.x,s.y,s.z,2));M.fermoLungo&&v(Q.x,P.y+.4,Q.z,6)}return b}
-function muoviMirta(dt,o){const{giu,posa,ix}=o,os=uM.os,L=(a,b,r)=>lerp(a,b,1-Math.exp(-dt*r)),v=giu?0:P.v,an=clamp(v/.7),c=clamp((v-1)/1.9),inScena=!!scena;
+function muoviMirta(dt,o){const{giu,posa,ix}=o,os=uM.os,L=(a,b,r)=>lerp(a,b,1-Math.exp(-dt*r)),vol=!!(MO&&MO.vola),v=giu||vol?0:P.v,an=clamp(v/.7),c=clamp((v-1)/1.9),inScena=!!scena;
  /* pesi delle pose, sempre morbidi */
- M.aria=L(M.aria,!aTerra&&!giu?1:0,aTerra?20:13);const pl=giu?disc.k:plana?1:0;M.plana=L(M.plana,pl,11);M.guarda=L(M.guarda,bestie.length&&!inScena&&!giu?1:0,9);const att=fendT>0;M.arma=L(M.arma,(att||colpo.fine>t-.25||bestie.length)&&!inScena&&!giu&&!plana&&scattoT<=0?1:0,att?32:12);
+ M.aria=L(M.aria,!aTerra&&!giu&&!vol?1:0,aTerra?20:13);const pl=giu?disc.k:plana?1:0;M.plana=L(M.plana,pl,11);M.guarda=L(M.guarda,bestie.length&&!inScena&&!giu?1:0,9);const att=fendT>0;M.arma=L(M.arma,(att||colpo.fine>t-.25||bestie.length)&&!inScena&&!giu&&!plana&&scattoT<=0?1:0,att?32:12);
  const vk=v/os.kk,wc=liscio(.9,1.6,v),fc=v/1.5,f=lerp(max(vk,.3)/falcata(vk),fc,wc),d=lerp(.62,.32,c),S=falcata(vk)*d*min(1,vk/.3);M.u=(M.u+dt*f*(an>.03?1:0))%12;const u=M.u,cc=cos(u*PI*2),st=cos((u-d/2)*PI*2),Sc=vk*CD/max(.1,fc);
  if(aTerra&&!giu&&an>.4){const q=floor(u*2);if(q!=M.q){M.q=q;fx.passo();if(c>.8)polverone(P.x-sin(direz)*.2,P.y,P.z-cos(direz)*.2,1)}}
  const gv=dt>0?atan2(sin(direz-M.d0),cos(direz-M.d0))/dt:0;M.d0=direz;M.giroV=L(M.giroV,clamp(gv,-7,7),9);M.acc=L(M.acc,clamp((v-M.v0)/max(dt,.004),-24,24),8);M.v0=v;
@@ -135,7 +137,7 @@ function muoviMirta(dt,o){const{giu,posa,ix}=o,os=uM.os,L=(a,b,r)=>lerp(a,b,1-Ma
  vela.visible=M.plana>.06;if(M.plana>.02){const k=M.plana,m=versoPetto(os);vela.position.set(0,1.7,.02);vela.scale.set(.15+.85*k,k,.3+.7*k);vela.rotation.set(-.12+sin(t*2.3)*.025,0,sin(t*1.7)*.03);for(const q of'RL'){const s=q=='R'?-1:1;_w.set(s*.33*vela.scale.x,1.08,.03).applyMatrix4(m);mano(os,q,_w.x,_w.y,_w.z,k,.9,-.3,-.2);pugno(os,q,1.2)}}
  M.fermoLungo=fermo>2.5;
  if(posa){const sa=t%8>5.4?1:0;M.sal=L(M.sal||0,sa,7);if(M.sal>.02){mano(os,'L',.3+sin(t*9)*.05,.3,.1,M.sal,.8,-.7,0);pugno(os,'L',0)}}
- gambe(os,R,Lf,pM,wm,M.gR*(1-M.rot),M.gL*(1-M.rot));gambeCorsa(os,u,wC,Sc,M.gR,M.gL);
+ gambe(os,R,Lf,pM,wm,M.gR*(1-M.rot),M.gL*(1-M.rot));gambeCorsa(os,u,wC,Sc,M.gR,M.gL);if(vol)posaSella(os,t);
  /* corpo intero: caduta, piega in curva, rotazione della capriola attorno al bacino */
  const mx=giu?lerp(1.2,.12,M.plana):0,ce=giu?.8:.4;mir.rotation.set(mx,0,giu?-ix*.42+sin(t*2.3)*.05:clamp(-M.giroV*.03,-.2,.2)*c*(1-M.arma)-(plana?ix*.25:0));mir.position.set(0,(giu?ce-ce*cos(mx):0)+(giu?.35:0)+/* la testa grande non deve affondare nel prato */.17*M.rot*sin(clamp(M.rk*1.45)*PI),giu?-ce*sin(mx):0);
  /* zaino, sciarpa e lanterna restano indietro e poi arrivano */
