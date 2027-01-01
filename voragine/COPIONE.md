@@ -167,3 +167,15 @@ Fuori dalla storia: una terrazza libera con quattro terre attorno (bosco, cava, 
 - **Stanza di casa**: `STANZA=ABC234 android/costruisci.sh ...` la mette nell'APK e chi lo installa entra senza codice. Non va scritta nel repository, che è pubblico.
 - **Voci**: spente di base, si accendono dal menu.
 - **Rete**: `js/rete.js` su Firebase Realtime Database con accesso anonimo; indirizzo in `js/rete-dati.js`, regole da incollare in `rete/regole.json`. Da soli si salva sul telefono.
+
+## Anno zero e i cinquanta anelli (versione 2.0)
+- **Inizio.** Cinque domande decidono il mestiere (Costruttore, Mago, Domatore, Medico del Seicento, Medico del Duemila, Meccanico, Acrobata, Cartografo). Poi parte il filmato personale: nome, volto, mestiere e risposte cambiano immagini e frasi. Finisce sull'orlo, con l'urlo del buco.
+- **L'isola deserta.** Tasche vuote. Quattro passi: materiale, fuoco, riparo, argano. Solo allora si scende.
+- **Anelli.** Cinquanta, a dieci regni. In ognuno: una raccolta, una prova diversa, i mostri, l'argano da costruire. Poi ci si cala nel buco. Ogni dieci anelli un guardiano più forte, nove villaggi con mercato e anziano, un libro di magia, una bestia volante da domare.
+- **Caratteristiche.** Forza, Agilità, Resistenza, Magia, Costruzione, Carisma, da 1 a 10. Crescono facendo. Il mestiere dà tre punti di vantaggio.
+- **Oggetti da indossare.** Ventiquattro, tra cappelli, occhiali e mantelli, accanto ai resti o negli zaini abbandonati. Gli amici li vedono.
+- **Squadre.** 4, 5, 6, 7 o 10 persone. Nascono quando ognuno ha portato 30 legno, 20 pietra e 10 fibra al campo base. Le prove finite da uno valgono per tutti. Si scende solo quando tutti sono arrivati nell'anello; chi manca da tre giorni non blocca gli altri.
+- **File.** `mondi.js` testi, `discesa50.js` anelli, `abilita.js` caratteristiche, `vestiti.js` oggetti, `squadra.js` squadre, `annozero.js` filmato, isola e finali. Nessuna regola nuova in `rete/regole.json`: le squadre usano le chiavi `zy…`, l'isola è il luogo numero 60.
+
+### Il finale (da non leggere prima di giocare)
+Ogni cinque anelli finiti si accende una fiamma del Lume: nove fiamme aprono l'anello 50. In fondo il Divoratore non va ucciso ma capito: chiede che cosa hanno in comune quelli che ha chiamato. Ognuno, la sera prima, aveva lasciato una luce accesa per qualcuno che non era tornato. Ogni filmato iniziale contiene quella luce. Dopo la risposta ciascuno si sveglia a casa propria e, in un finale diverso per mestiere, quel qualcuno torna.

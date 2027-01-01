@@ -39,7 +39,7 @@ function strada(ax,az,bx,bz){const A=linea(qualeTerra(ax,az)),B=linea(qualeTerra
 const lunga=(ax,az,bx,bz)=>{let d=0,x=ax,z=az;for(const[a,b]of strada(ax,az,bx,bz)){d+=hypot(a[0]-x,a[1]-z)+hypot(b[0]-a[0],b[1]-a[1]);x=b[0];z=b[1]}return d+hypot(bx-x,bz-z)};
 /* la luce indica il prossimo ponte, o la cosa cercata se è su questa terra */
 function mira(x,z){if(x==null)return vai();const p=ponti.findIndex(q=>pontePunto(q,P.x,P.z)!=null&&!inTerra(P.x,P.z,.2));if(p>=0){const q=ponti[p],la=linea(qualeTerra(x,z)).includes(p+1)?q.b:q.a,s=la==q.b?1:-1;return vai(la[0]+q.ux*s*1.6,la[1]+q.uz*s*1.6)}
- const r=strada(P.x,P.z,x,z)[0];if(!r)return vai(x,z);const[a,b]=r,l=hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l,la=abs((P.x-a[0])*uz-(P.z-a[1])*ux),av=(P.x-a[0])*ux+(P.z-a[1])*uz;/* prima davanti al ponte, poi dritti */if(la<1&&av>-3.4)vai(a[0]+ux*2.4,a[1]+uz*2.4);else vai(a[0]-ux*1.7,a[1]-uz*1.7)}
+ const r=strada(P.x,P.z,x,z)[0];if(!r)return vai(x,z);const[a,b]=r,l=hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l,la=abs((P.x-a[0])*uz-(P.z-a[1])*ux),av=(P.x-a[0])*ux+(P.z-a[1])*uz;/* prima davanti al ponte, poi dritti */const gia=meta&&hypot(meta.x-a[0]-ux*2.4,meta.z-a[1]-uz*2.4)<.1;if(la<(gia?2.6:1)&&av>(gia?-5:-3.4))vai(a[0]+ux*2.4,a[1]+uz*2.4);else vai(a[0]-ux*1.7,a[1]-uz*1.7)}
 const vicinoA=(o)=>o.sort((a,b)=>lunga(P.x,P.z,a.x,a.z)-lunga(P.x,P.z,b.x,b.z))[0];
 const lumino=(x,z,c='#ffe39a',s=.2)=>{DOVE=LV;const g=gruppo(x,quota(x,z)+1,z);g.add(new T.Mesh(sfera(s,14,10),luceM('#fff6d0')),aloneLuce(c,s*9));DOVE=S;return g};
 const nota1=(f,v=.2,d=.35)=>audio.ctx&&nota(f,audio.ctx.currentTime,d,v,'sine',audio.fx);
