@@ -10,7 +10,7 @@ function arto(a,b,c,x,y,z,px,py,pz,s,w=1){const B=b.position,C=c.position,l=B.le
 /* piedi: ognuno {x,y,z,p,g} nello spazio del corpo; y = altezza da terra, p = punta giù (rad), g = punta in fuori */
 const SUOLA=.055;
 function poggia(os,R,L){for(const [k,f,s] of[['R',R,-1],['L',L,1]]){const co=os['coscia'+k],st=os['stinco'+k],pi=os['piede'+k],a0=pi.a0,q=f.p>0?-.11:.04;
-  _w.set(f.x,f.y-SUOLA+SUOLA*cos(f.p)-q*sin(f.p),f.z-q+SUOLA*sin(f.p)+q*cos(f.p)).multiplyScalar(os.kk);_w.y+=a0+(f.t||0);_w.sub(os.bacino.position);_q1.copy(os.bacino.quaternion).conjugate();_w.applyQuaternion(_q1);
+  _w.set(f.x,f.y-SUOLA+SUOLA*cos(f.p)-q*sin(f.p),f.z-q+SUOLA*sin(f.p)+q*cos(f.p)).multiplyScalar(os.kk);_w.x+=s*os.lg;_w.y+=a0+(f.t||0);_w.sub(os.bacino.position);_q1.copy(os.bacino.quaternion).conjugate();_w.applyQuaternion(_q1);
   arto(co,st,pi,_w.x,_w.y,_w.z,s*.12,0,1,1);_q2.copy(os.bacino.quaternion).multiply(co.quaternion).multiply(st.quaternion).conjugate();pi.quaternion.copy(_q2).multiply(_q1.setFromEuler(_eu.set(f.p,s*f.g,0,'YXZ')))}}
 const misuraPiedi=u=>{for(const k of'RL')u.os['piede'+k].a0=u.m.ossa['piede'+k][1]};
 /* da spazio del corpo a spazio del petto */
@@ -38,7 +38,7 @@ function vestiPosa(os,p,w,su=0){const kk=os.kk;_ag.set(p[0]*kk,(p[1]-.0629)*kk+o
 /* gambe: parte calcolata (R, L come in poggia) e parte ripresa */
 function gambe(os,R,L,p,w,gR=0,gL=0){if(w<=0)return poggia(os,R,L);if(w<1)poggia(os,R,L);
  for(const[k,c,g]of[['R',43,gR],['L',53,gL]]){const co=os['coscia'+k],st=os['stinco'+k],pi=os['piede'+k];let qa,qb,qc;if(w<1){qa=co.quaternion.clone();qb=st.quaternion.clone();qc=pi.quaternion.clone()}
-  _qb.copy(os.bacino.quaternion).conjugate();const kk=os.kk;_w.set(p[c]*kk,(p[c+1]-.0629)*kk+pi.a0+g,p[c+2]*kk).sub(os.bacino.position).applyQuaternion(_qb);_ag.set(p[c+3],p[c+4],p[c+5]).applyQuaternion(_qb);
+  _qb.copy(os.bacino.quaternion).conjugate();const kk=os.kk;_w.set(p[c]*kk+(k=='R'?-1:1)*os.lg,(p[c+1]-.0629)*kk+pi.a0+g,p[c+2]*kk).sub(os.bacino.position).applyQuaternion(_qb);_ag.set(p[c+3],p[c+4],p[c+5]).applyQuaternion(_qb);
   arto(co,st,pi,_w.x,_w.y,_w.z,_ag.x,_ag.y,_ag.z,1);_q2.copy(os.bacino.quaternion).multiply(co.quaternion).multiply(st.quaternion).conjugate();_q1.set(p[c+6],p[c+7],p[c+8],p[c+9]);pi.quaternion.copy(_q2).multiply(_q1);
   if(w<1){for(const[b,q]of[[co,qa],[st,qb],[pi,qc]]){_q1.copy(b.quaternion);b.quaternion.copy(q).slerp(_q1,w)}}}}
 const pM=nuovaPosa(),pA=nuovaPosa(),_r3b=nuovaPosa(),_sp=nuovaPosa();

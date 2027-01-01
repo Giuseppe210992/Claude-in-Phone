@@ -171,7 +171,7 @@ Fuori dalla storia: una terrazza libera con quattro terre attorno (bosco, cava, 
 - **Voci**: spente di base, si accendono dal menu.
 - **Rete**: `js/rete.js` su Firebase Realtime Database con accesso anonimo; indirizzo in `js/rete-dati.js`, regole da incollare in `rete/regole.json`. Da soli si salva sul telefono.
 
-## Anno zero e i cinquanta anelli (versione 2.2)
+## Anno zero e i cinquanta anelli (versione 2.3)
 - **Inizio.** Dieci domande concrete: ogni risposta vale per un mestiere solo, il risultato cita le risposte date e l'ultima parola spetta a chi gioca. Si decide il mestiere (Costruttore, Mago, Domatore, Medico del Seicento, Medico del Duemila, Meccanico, Acrobata, Cartografo). Poi parte il filmato personale: nome, volto, mestiere e risposte cambiano scene e frasi. È recitato in 3D dal personaggio di chi gioca (`regia.js`), non più fatto di immagini. Finisce sull'orlo, con l'urlo del buco.
 - **L'Orlo.** Il prato intorno alla voragine (nel codice si chiama ancora isola). Tasche vuote. Quattro passi: riparo, materiale, fuoco, argano. Solo allora si scende.
 - **Anelli.** Cinquanta, a dieci regni. In ognuno: una raccolta, una prova diversa, i mostri, l'argano da costruire. Poi ci si cala nel buco. Con l'animaletto dell'anello si parla quando si vuole: dopo la prima volta ha frasi nuove (`PAROLE`). Ogni dieci anelli un guardiano più forte, nove villaggi con mercato e anziano, un libro di magia, una bestia volante da domare.
