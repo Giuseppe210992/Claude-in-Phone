@@ -1,5 +1,7 @@
 /* Voci (file), musica ed effetti (sintetizzati) */
-const audio={ctx:null,voci:true,musica:true,voce:new Audio(),capo:0};
+/* i personaggi partono muti: chi vuole le voci le accende dal menu e la scelta resta */
+const vociScelte=()=>{try{return localStorage.getItem('voragine_voci')=='si'}catch{return false}},giraVoci=()=>{audio.voci=!audio.voci;if(!audio.voci)zitta();try{localStorage.setItem('voragine_voci',audio.voci?'si':'no')}catch{}};
+const audio={ctx:null,voci:vociScelte(),musica:true,voce:new Audio(),capo:0};
 audio.voce.preload='auto';
 function accendiAudio(){if(audio.ctx){audio.ctx.resume&&audio.ctx.resume();return}try{const C=window.AudioContext||window.webkitAudioContext,c=audio.ctx=new C(),l=c.createDynamicsCompressor();l.connect(c.destination);
   audio.fx=c.createGain();audio.fx.gain.value=.5;audio.fx.connect(l);audio.mus=c.createGain();audio.mus.gain.value=audio.musica?.3:0;audio.mus.connect(l);

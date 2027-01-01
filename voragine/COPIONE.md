@@ -163,5 +163,7 @@ Fuori dalla storia: una terrazza libera con quattro terre attorno (bosco, cava, 
 - **Raccogliere**: il piccone su alberi, sassi, cespugli, argilla, rame e cristalli. Ricrescono dopo due minuti.
 - **Costruire**: 37 pezzi tra muri, tetti, oggetti e colori (`js/blocchi.js`). Togliere un pezzo restituisce il materiale. Alcuni chiedono un banco.
 - **Oggetti che servono**: porta, baule, letto (si riparte da lì), cartello, campana, lanterna. Il giorno dura quindici minuti.
-- **Amici**: stanza con codice di sei caratteri, fino a otto persone, otto personaggi. Niente testo libero: frasi pronte, più nome e cartelli.
+- **Amici**: stanza con codice di sei caratteri, fino a otto persone, otto personaggi. Chat per tutta la stanza o per una persona sola (`js/chat.js`): i messaggi privati stanno nella cassetta di chi li riceve e si cancellano appena arrivano.
+- **Stanza di casa**: `STANZA=ABC234 android/costruisci.sh ...` la mette nell'APK e chi lo installa entra senza codice. Non va scritta nel repository, che è pubblico.
+- **Voci**: spente di base, si accendono dal menu.
 - **Rete**: `js/rete.js` su Firebase Realtime Database con accesso anonimo; indirizzo in `js/rete-dati.js`, regole da incollare in `rete/regole.json`. Da soli si salva sul telefono.

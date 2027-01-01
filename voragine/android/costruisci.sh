@@ -7,6 +7,8 @@ QUI="$(cd "$(dirname "$0")" && pwd)"; W="$(mkdir -p "$1" && cd "$1" && pwd)"; CH
 JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
 T="$(mktemp -d "$W/prova.XXXXXX")"; G="$T/assets/gioco"; mkdir -p "$G/font" "$T/classi" "$T/pacchetti"
 cp -r "$QUI/../index.html" "$QUI/../stile.css" "$QUI/../js" "$QUI/../voci" "$QUI/../volti" "$G/"
+# STANZA=ABC234: la stanza in cui chi ha questo APK entra da solo. Non va scritta nel repository
+if [ -n "${STANZA:-}" ]; then [[ "$STANZA" =~ ^[A-HJ-NP-Z2-9]{6}$ ]] && sed -i "s/^const STANZA_CASA=null;/const STANZA_CASA='$STANZA';/" "$G/js/rete-dati.js" && grep -q "STANZA_CASA='" "$G/js/rete-dati.js"; fi
 # libreria 3D e caratteri dentro l'app, cosi' si gioca senza internet
 for p in three@0.128.0 @fontsource/alegreya-sans@5 @fontsource/grenze-gotisch@5; do (cd "$T/pacchetti" && f=$(npm pack --silent "$p" | tail -1) && mkdir x && tar xzf "$f" -C x && case $p in
   three*) cp x/package/build/three.min.js "$G/js/";; *) cp x/package/files/*latin-{500,600,700}-normal.woff2 "$G/font/" 2>/dev/null || true;; esac; mv x "x_${f%.tgz}"); done

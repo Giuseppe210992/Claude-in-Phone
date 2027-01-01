@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Voragine</title>
-<meta name="claude:search" content="Videogioco d'avventura 3D in italiano con aspetto da anime e dialoghi doppiati. Una cartografa e un bambino di rame col casco scendono in un'enorme voragine per scoprire chi è lui davvero: sei capitoli, cadute libere da schivare, combattimento col piccone, un enigma di campane, pietre da orientare, un guardiano gigante e tre finali. Ricorda i giochi d'esplorazione in terza persona. Si gioca con le dita o con la tastiera.">
+<meta name="claude:search" content="Videogioco d'avventura 3D in italiano con aspetto da anime e dialoghi doppiati, che si accendono dal menu. Una cartografa e un bambino di rame col casco scendono in un'enorme voragine per scoprire chi è lui davvero: sei capitoli, cadute libere da schivare, combattimento col piccone, un enigma di campane, pietre da orientare, un guardiano gigante e tre finali. Ricorda i giochi d'esplorazione in terza persona. C’è anche un rifugio dove raccogliere materiale e costruire case. Si gioca con le dita o con la tastiera.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Alegreya+Sans:wght@500;700&display=swap">
 <link rel="stylesheet" href="stile.css">
@@ -28,21 +28,23 @@
  <div id="quaderni"></div>
  <div class="riga"><button id="tvoci">Voci</button><button id="tmusica">Musica</button><button id="volti">Personaggi</button></div>
  <button id="riprendi">Riprendi</button><button id="azzera">Ricomincia da capo</button></div></section>
-<section id="copertina"><h1>Voragine</h1><p>Scendere è gratis. È risalire che costa.</p><button id="inizia">Inizia la discesa</button><button id="amici">Costruisci con gli amici</button><button id="nuova">Nuova partita</button><small>Alza il volume: i dialoghi sono doppiati.</small></section>
+<section id="copertina"><h1>Voragine</h1><p>Scendere è gratis. È risalire che costa.</p><button id="inizia">Inizia la discesa</button><button id="amici">Costruisci con gli amici</button><button id="nuova">Nuova partita</button><small>I personaggi sono muti. Puoi accendere le voci dalla mappa.</small></section>
 <section id="finale"><h2 id="ftitolo"></h2><p id="ftesto"></p><small id="fnota"></small><button id="altro">Scegli un altro finale</button><button id="daccapo">Continua a esplorare</button></section>
 <div class="hud" id="borsa"></div><div class="hud" id="piu"></div><div id="croce"></div>
-<button id="vista">Dagli occhi</button><button id="frasi">Frasi</button>
+<button id="vista">Dagli occhi</button><button id="chat">Chat</button>
 <button class="tondo" id="costruisci">Costruisci</button><button class="tondo" id="gira">Gira</button><button class="tondo" id="togli" aria-pressed="false">Togli</button>
 <div id="barra"><nav id="scaffali"></nav><div id="pezzi"></div></div>
 <section id="atrio" aria-label="Il rifugio"><div>
  <h2>Il rifugio</h2><p id="atrioTesto"></p><strong id="codice"></strong><p id="chiSiete"></p>
  <label>Il tuo nome<input id="nome" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label>
  <div id="voltiScelta"></div><p id="atrioMsg" role="status"></p>
- <div id="fuori"><button id="crea" class="oro">Crea una stanza</button><button id="entra">Entra con un codice</button><div id="stanze"></div><button id="solo"><span>Gioca da solo</span></button><button id="atrioIndietro">Indietro</button></div>
+ <div id="fuori"><button id="casa" class="oro">Entra dagli amici</button><button id="crea" class="oro">Crea una stanza</button><button id="entra">Entra con un codice</button><div id="stanze"></div><button id="solo"><span>Gioca da solo</span></button><button id="atrioIndietro">Indietro</button></div>
  <div id="dentro"><button id="riprendiR" class="oro">Torna a costruire</button><div class="riga due"><button id="rvoci">Voci</button><button id="rmusica">Musica</button></div><button id="lascia">Esci e torna alla storia</button></div></div></section>
+<section id="messaggi" aria-label="Messaggi"><nav id="chatChi"></nav><button id="chatChiudi">Chiudi</button><div id="chatLista" role="log"></div><div id="chatFrasi"></div>
+ <form id="chatForma"><input id="chatTesto" maxlength="120" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" aria-label="Messaggio"><button id="chatManda" class="oro">Invia</button></form></section>
 <form id="chiedi"><div><label><span id="domanda"></span><input id="risposta" autocomplete="off" enterkeyhint="done"></label><div class="riga due"><button type="button" id="chiediNo">Annulla</button><button type="submit" id="chiediOk" class="oro">Entra</button></div></div></form>
 <div id="velo"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/motore.js"></script><script src="js/pupazzi.js"></script><script src="js/riprese.js"></script><script src="js/moto.js"></script>
-<script src="js/personaggi.js"></script><script src="js/amici.js"></script><script src="js/blocchi.js"></script><script src="js/livelli.js"></script><script src="js/storia.js"></script><script src="js/audio.js"></script><script src="js/scoperte.js"></script><script src="js/fogli.js"></script><script src="js/gioco.js"></script><script src="js/rete-dati.js"></script><script src="js/rete.js"></script><script src="js/rifugio.js"></script>
+<script src="js/personaggi.js"></script><script src="js/amici.js"></script><script src="js/blocchi.js"></script><script src="js/livelli.js"></script><script src="js/storia.js"></script><script src="js/audio.js"></script><script src="js/scoperte.js"></script><script src="js/fogli.js"></script><script src="js/gioco.js"></script><script src="js/rete-dati.js"></script><script src="js/rete.js"></script><script src="js/rifugio.js"></script><script src="js/chat.js"></script>
 </body></html>

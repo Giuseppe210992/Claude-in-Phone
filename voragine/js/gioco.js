@@ -52,7 +52,7 @@ function scegli(titolo,voci){modo('dialogo',true);$('scelte').style.display='fle
 /* ---------- Comandi ---------- */
 const P={x:.2,z:-18.2,y:0,vy:0,v:0},Q={x:1.7,z:-17.9};let direz=PI,yaw=0,pit=.13,dist=4.9,tl={x:0,y:0},idL=null,idC=null,o0={},c0={};const tasti={};
 const cv=$('c');const SCATTO=.6;let aTerra=true,plana=false,vuolePlanare=false,doppio=false,ariaT=0,coyote=0,tempo=1,tempoT=0,campo=0,qy=0,ultimaPerf=-9,sicuro={x:0,z:0},scattoT=0,scattoD=0,fendT=0,fendFatto=true,cadutaY=0;
-const occupato=()=>body.classList.contains('dialogo')||body.classList.contains('chiede'),libera=()=>fase=='gioco'&&!volti&&!scena&&!pausa&&!veduta&&!occupato();
+const occupato=()=>body.classList.contains('dialogo')||body.classList.contains('chiede')||body.classList.contains('chatta'),libera=()=>fase=='gioco'&&!volti&&!scena&&!pausa&&!veduta&&!occupato();
 const salta=()=>{if(!libera()||scattoT>.12)return;if(aTerra||coyote>0){P.vy=6.6;aTerra=false;coyote=0;ariaT=0;M.lead*=-1;M.vy+=.6;fx.salto();polverone(P.x,P.y,P.z,3);if(Math.random()<.25)grido(3,6);return}
  vuolePlanare=true;if(dono(2)&&!doppio&&!plana){doppio=true;P.vy=6;M.lead*=-1;fx.salto();sprizza(P.x,P.y+.1,P.z,'#dfe8ff',7,2)}};
 const rallenta=(k,s)=>{tempo=k;tempoT=s};
@@ -83,9 +83,9 @@ function foglio(){const L=$('strati');L.innerHTML='';CAPITOLI.forEach((c,i)=>{co
   const a=document.createElement('b'),b=document.createElement('span');a.textContent=ok?c.nome:'Non ancora disegnato';b.textContent=ok?`${c.m.toLocaleString('it-IT')} m, semi ${n} su ${tot}`:'';k.append(a,b);if(i==stato.cap&&!FO)k.setAttribute('aria-current','true');k.onclick=()=>{menu(false);if(i<stato.max||stato.incontro)scegli(c.nome,[[i==5?'Vai da Ersilia':'Esplora liberamente',i==5?'Il foglio aspetta sempre.':((q,d)=>q?`Bricco ti guida verso i ricordi che mancano: ${q}.`:d?'Qui hai trovato tutto. Gli altri semi sono nella caduta.':'Hai trovato tutto. Goditi il panorama.')(...['d',0].map(f=>semiDi(i).filter(k=>!stato.semi[k]&&(f?k[0]!='d':1)).length)),()=>velo(()=>capitolo(i,i<5))],['Rivivi il capitolo','La storia riparte da questo strato.',()=>{if(i==5)stato.incontro=0;velo(()=>capitolo(i))}],['Resta dove sei','',()=>{}]]);else velo(()=>capitolo(i))};L.append(k)});
  $('ricordi').textContent=stato.voce?'Ricordi: la voce della nonna, il suo cappello, la strada di casa.':'Ricordi: il suo cappello, la strada di casa. C\'è una riga cancellata.';
  {const k=RELIQUIE.filter((_,i)=>dono(i)).map(r=>r.n);$('reliquie').textContent=`Reliquie: ${k.length} su 5. ${k.length?k.join(', ')+'.':'Cerca i soffi d\'aria e sali sulle isole sospese.'} Vedute: ${Object.keys(stato.semi).filter(k=>k[0]=='w').length} su 11.`}
- $('traccia').style.display=liv&&liv.cap==3?'block':'none';$('tvoci').setAttribute('aria-pressed',audio.voci);$('tmusica').setAttribute('aria-pressed',audio.musica)}
+ $('traccia').style.display=liv&&liv.cap==3?'block':'none';$('tvoci').setAttribute('aria-pressed',audio.voci);$('tvoci').textContent=audio.voci?'Voci: sì':'Voci: no';$('tmusica').setAttribute('aria-pressed',audio.musica)}
 $('menu').onclick=()=>menu(true);$('riprendi').onclick=()=>menu(false);
-$('tvoci').onclick=()=>{audio.voci=!audio.voci;if(!audio.voci)zitta();foglio()};$('tmusica').onclick=()=>{audio.musica=!audio.musica;foglio()};
+$('tvoci').onclick=()=>{giraVoci();foglio()};$('tmusica').onclick=()=>{audio.musica=!audio.musica;foglio()};
 const mostraVolti=si=>{volti=si;modo('volti',si);if(si){direz=yaw;Q.x=P.x+cos(yaw)*.82;Q.z=P.z-sin(yaw)*.82;bdir=yaw-.2;bv=0}};$('volti').onclick=()=>{menu(false);mostraVolti(true)};$('indietro').onclick=()=>veduta?fineVeduta():mostraVolti(false);
 let sicuroReset=0;$('azzera').onclick=()=>{if(!sicuroReset){sicuroReset=1;$('azzera').textContent='Tocca ancora per cancellare tutto';setTimeout(()=>{sicuroReset=0;$('azzera').textContent='Ricomincia da capo'},3000);return}stato=nuovoStato();salva();menu(false);velo(()=>capitolo(0))};
 $('inizia').onclick=()=>{accendiAudio();if(salvata&&stato.foglio&&stato.foglio.qui)velo(()=>{modo('titolo',false);apriFoglio(stato.foglio.n,stato.foglio.k)});else parti(salvata?stato.cap:0)};$('nuova').onclick=()=>{accendiAudio();stato=nuovoStato();parti(0)};

@@ -2,6 +2,21 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "posta": {
+      "$a": {
+        ".read": "auth != null && auth.uid === $a",
+        "$i": {
+          ".write": "auth != null && ((!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && auth.uid === $a))",
+          ".validate": "newData.hasChildren(['u', 'n', 's', 'x', 't']) && newData.child('s').isString() && newData.child('s').val().matches(/^[A-HJ-NP-Z2-9]{6}$/) && root.child('stanze/' + newData.child('s').val() + '/p/' + auth.uid + '/n').val() === newData.child('n').val() && root.child('stanze/' + newData.child('s').val() + '/p/' + $a).exists()",
+          "u": { ".validate": "newData.val() === auth.uid" },
+          "n": { ".validate": "newData.isString()" },
+          "s": { ".validate": "newData.isString()" },
+          "x": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120" },
+          "t": { ".validate": "newData.val() === now" },
+          "$x": { ".validate": false }
+        }
+      }
+    },
     "stanze": {
       "$s": {
         ".read": "auth != null && $s.matches(/^[A-HJ-NP-Z2-9]{6}$/)",
@@ -43,6 +58,17 @@
           "u": { ".validate": "newData.val() === auth.uid" },
           "t": { ".validate": "newData.val() === now" },
           "$x": { ".validate": false }
+        },
+        "g": {
+          "$i": {
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('stanze/' + $s + '/p/' + auth.uid).exists()",
+            ".validate": "newData.hasChildren(['u', 'n', 'x', 't'])",
+            "u": { ".validate": "newData.val() === auth.uid" },
+            "n": { ".validate": "newData.val() === root.child('stanze/' + $s + '/p/' + auth.uid + '/n').val()" },
+            "x": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120" },
+            "t": { ".validate": "newData.val() === now" },
+            "$x": { ".validate": false }
+          }
         },
         "p": {
           "$u": {
