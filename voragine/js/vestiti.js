@@ -38,9 +38,9 @@ const DOSSO={
 function vestiCorpo(u,tipo,cod){const[h,e,c]=[floor(cod/100)%10,floor(cod/10)%10,cod%10],os=u.os,q=TIPI[tipo].mis,su=[],da=DOVE,li=linee;linee=true;const metti=(osso,y,f,...a)=>{if(!f)return;const g=new T.Group();osso.add(g);g.position.y=y;DOVE=g;f(g,...a);g.traverse(m=>{m.castShadow=m.isMesh&&m.castShadow});su.push([osso,g])},k=q.testa.y-q.col;
  metti(os.testa,k,CAPO[h]);metti(os.testa,k,OCCHIO[e]);metti(os.petto,q.spY-q.pet+.01,DOSSO[c],q.spY-q.cav-.14);if(tipo=='bricco')su.forEach(([,g])=>g.scale.setScalar(.95));DOVE=da;linee=li;
  return{onda:t=>su.forEach(([,g])=>g.onda&&g.onda(t)),via(){su.forEach(([o,g])=>{o.remove(g);g.traverse(m=>m.geometry&&m.geometry.dispose())})}}}
-let addosso=null;function vediAbito(){if(addosso){addosso.via();addosso=null}if(!RF.on||!codiceAbito())return;addosso=io?vestiCorpo(io.u,ESPLORATORI[RS.volto][1],codiceAbito()):vestiCorpo(uM,'mirta',codiceAbito())}
+let addosso=null;function vediAbito(){if(addosso){addosso.via();addosso=null}if(!RF.on||!codiceAbito())return;addosso=io?vestiCorpo(io.u,io.tipo,codiceAbito()):vestiCorpo(uM,'mirta',codiceAbito())}
 /* l'abito di un amico, dal decimo numero della sua posizione */
-function abitoAmico(a,cod){cod=clamp(floor(cod||0),0,999);if(a.cod==cod&&a.fv==a.f)return;if(a.abito)a.abito.via();a.cod=cod;a.fv=a.f;a.abito=cod?vestiCorpo(a.f.u,ESPLORATORI[a.volto][1],cod):null}
+function abitoAmico(a,cod){cod=clamp(floor(cod||0),0,999);if(a.cod==cod&&a.fv==a.f)return;if(a.abito)a.abito.via();a.cod=cod;a.fv=a.f;a.abito=cod?vestiCorpo(a.f.u,a.f.tipo,cod):null}
 
 /* ---------- Trovare ---------- */
 const capoDi=n=>CAPI[(n*7+3)%CAPI.length];

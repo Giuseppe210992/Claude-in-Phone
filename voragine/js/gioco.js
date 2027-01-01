@@ -51,7 +51,7 @@ function scegli(titolo,voci){modo('dialogo',true);$('scelte').style.display='fle
 
 /* ---------- Comandi ---------- */
 const P={x:.2,z:-18.2,y:0,vy:0,v:0},Q={x:1.7,z:-17.9};let direz=PI,yaw=0,pit=.13,dist=4.9,tl={x:0,y:0},idL=null,idC=null,o0={},c0={};const tasti={};
-const cv=$('c');const SCATTO=.6;let aTerra=true,plana=false,vuolePlanare=false,doppio=false,ariaT=0,coyote=0,tempo=1,tempoT=0,campo=0,qy=0,ultimaPerf=-9,sicuro={x:0,z:0},scattoT=0,scattoD=0,fendT=0,fendFatto=true,cadutaY=0;
+/* palco: il mondo è nascosto e si vede solo una scena. ripresa: il gioco va avanti e un'altra mano tiene la camera */let palco=null,ripresa=null;const cv=$('c');const SCATTO=.6;let aTerra=true,plana=false,vuolePlanare=false,doppio=false,ariaT=0,coyote=0,tempo=1,tempoT=0,campo=0,qy=0,ultimaPerf=-9,sicuro={x:0,z:0},scattoT=0,scattoD=0,fendT=0,fendFatto=true,cadutaY=0;
 const occupato=()=>['dialogo','chiede','filma'].some(c=>body.classList.contains(c))||!!(MO&&MO.cala),libera=()=>fase=='gioco'&&!volti&&!scena&&!pausa&&!veduta&&!occupato();
 const salta=()=>{if(!libera()||scattoT>.12)return;if(aTerra||coyote>0){P.vy=6.6+.07*piu(1);aTerra=false;coyote=0;ariaT=0;M.lead*=-1;M.vy+=.6;fx.salto();polverone(P.x,P.y,P.z,3);if(Math.random()<.25)grido(3,6);return}
  if(MO&&MO.vola)return;vuolePlanare=true;/* ogni salto in più: la piuma grigia, oppure il mestiere dell'acrobata */if(doppio<(dono(2)?1:0)+(MO&&ruolo()==6?1:0)&&!plana){doppio++;P.vy=6;M.lead*=-1;fx.salto();sprizza(P.x,P.y+.1,P.z,'#dfe8ff',7,2)}};
@@ -228,7 +228,7 @@ function primoPiano(c){const st=innerWidth<innerHeight;if(c=='G'||c=='Z')return 
  /* mai con la testa di un altro davanti o addosso all'obiettivo */const altri=[P,Q,liv.smarrito,liv.dolfo,liv.nives,liv.tullio,liv.ersilia].filter(p=>p&&hypot(p.x-x,p.z-z)>.25),libero=a=>min(9,...altri.map(p=>{const k=clamp(((p.x-x)*sin(a)+(p.z-z)*cos(a))/d,0,1)*d;return hypot(p.x-x-sin(a)*k,p.z-z-cos(a)*k)}));
  if(c!='X'){let m=-1;for(const q of[l,-l,l*2,-l*2,l*3,-l*3,l*4,-l*4]){const v=libero(r+q);if(v>.62){l=q;m=9;break}if(v>m){m=v;l=q}}}
  const cx=x+sin(r+l)*d,cz=z+cos(r+l)*d;return{c:[cx,max(y+h+.05,quota(cx,cz)+.5),cz],g:[x,y+h-(d<2?(st?.24:.13):(st?.38:.2)),z]}}
-function giro(ms){requestAnimationFrame(giro);const reale=(ms-prec)/1000;prec=ms;let dt=min(.05,max(.001,reale));if(pausa){R.render(S,cam);return}if(tempoT>0){tempoT-=dt;dt*=tempo}t+=dt;U.t.value=calma?0:t;
+function giro(ms){requestAnimationFrame(giro);const reale=(ms-prec)/1000;prec=ms;let dt=min(.05,max(.001,reale));/* filmati e specchio hanno un palco tutto loro */if(palco){t+=dt;U.t.value=calma?0:t;palco(dt);R.render(S,cam);return}if(pausa){R.render(S,cam);return}if(tempoT>0){tempoT-=dt;dt*=tempo}t+=dt;U.t.value=calma?0:t;
  /* se il telefono fatica si toglie prima il dettaglio delle ombre, poi un po' di nitidezza, mai sotto una soglia */
  if(t>2&&reale<.5){lenti=lenti*.97+reale*.03;const minimo=min(devicePixelRatio,lenti>.05?1:1.5);if(veduta){if(lenti>.07&&veduta.nitido){veduta.nitido=0;nitidezza(dpr);lenti=.016}}else if(lenti>.034){if(sole.shadow.mapSize.x>1024){sole.shadow.mapSize.set(1024,1024);if(sole.shadow.map){sole.shadow.map.dispose();sole.shadow.map=null}lenti=.016}else if(dpr>minimo){dpr=max(minimo,dpr-.25);nitidezza(dpr);lenti=.016}}}
  let ix=tl.x+(tasti.KeyD||tasti.ArrowRight?1:0)-(tasti.KeyA||tasti.ArrowLeft?1:0),iy=tl.y+(tasti.KeyS||tasti.ArrowDown?1:0)-(tasti.KeyW||tasti.ArrowUp?1:0);const l=hypot(ix,iy);if(l>1){ix/=l;iy/=l}
@@ -265,8 +265,8 @@ function giro(ms){requestAnimationFrame(giro);const reale=(ms-prec)/1000;prec=ms
  for(const p of[liv.smarrito,liv.dolfo,liv.ersilia,liv.nives,liv.tullio,...(liv.altri||[])])if(p){const c=scena&&riga>=0?scena[riga].c:'';p.tick(t+(p.x||0),(p==liv.dolfo&&/[DO]/.test(c)||p==liv.nives&&/[NV]/.test(c)||p==liv.ersilia&&c=='E'||p==liv.tullio&&c=='T'||p==liv.smarrito&&/[YW]/.test(c))&&parlando(c));}
  semi.forEach((s,i)=>{if(s.preso){s.preso+=dt;s.g.position.y+=dt*2.4;s.g.scale.setScalar(max(.001,1-s.preso*1.4));if(s.preso>.8)s.g.visible=false;return}s.g.children[0].rotation.y=t*1.4+i;s.g.position.y=s.y+sin(t*2+i)*.1;if(!giù&&attivo&&hypot(P.x-s.x,P.z-s.z)<.95&&abs(P.y+.9-s.g.position.y)<1.4)prendi(s)});
  scintille.forEach(p=>{if(p.k<=0)return;p.k-=dt*1.7;p.v.y-=dt*6;p.s.position.addScaledVector(p.v,dt);p.s.material.opacity=max(0,p.k);if(p.k<=0)p.s.visible=false});
- /* il fondo più lontano si disegna solo dove lo si può vedere */{const giuF=!!veduta||fase!='gioco'||!!scena||alt>1||!inTerra(P.x,P.z,8);mari[1].visible=mari[2].visible=giuF}
- for(const z of zolle){const v=hypot(P.x-z.x,P.z-z.z)<z.r+(leggera()?24:36);for(const m of z.m)m.visible=v}
+ /* il fondo più lontano si disegna solo dove lo si può vedere */{const giuF=!!veduta||!!ripresa||fase!='gioco'||!!scena||alt>1||!inTerra(P.x,P.z,8);mari[1].visible=mari[2].visible=giuF}
+ for(const z of zolle){const v=ripresa||hypot(P.x-z.x,P.z-z.z)<z.r+(leggera()?24:36);for(const m of z.m)m.visible=v}
  if(fase=='gioco'){stato.ore+=min(.5,reale);muoviBestie(dt);muoviColpi(dt);muoviLuoghi(dt);muoviFoglio(dt);muoviRifugio(dt);const tk=!FO&&!RF.on&&!liv.foglio&&TRAMA[liv.cap].tick;tk&&tk.call(TRAMA[liv.cap],dt);if(!RF.on)$('prof').textContent=((liv.foglio?liv.m+(liv.foglio-1)%8*130+90:CAPITOLI[liv.cap].m)+max(0,Math.round(-P.z+(-P.y)*4-9))).toLocaleString('it-IT')+' m'}
  vicina=attivo&&aTerra&&!(MO&&MO.vola)?[...interazioni,...fissi].find(i=>hypot(P.x-i.x,P.z-i.z)<i.r&&(!i.se||i.se()))||null:null;const co=RF.on&&cs.on,nome=co?(cs.togli?'Togli':'Metti'):vicina?vicina.nome:'Colpisci';if($('azione').textContent!=nome){$('azione').textContent=nome;$('azione').classList.toggle('viva',co||!!vicina)}
  faro.visible=!!meta&&!scena&&!giù;if(meta){faro.position.set(meta.x,max(-3,quota(meta.x,meta.z))+7,meta.z);faro.rotation.y=atan2(camP.x-meta.x,camP.z-meta.z);faro.material.opacity=(.38+.14*sin(t*3))*clamp(hypot(P.x-meta.x,P.z-meta.z)/4)}
@@ -282,6 +282,7 @@ function giro(ms){requestAnimationFrame(giro);const reale=(ms-prec)/1000;prec=ms
  if(!giù){cy=max(cy,inTerra(cx,cz,-1)?suolo(cx,cz)+.45:-99);const r=hypot(cx,cz-CZ);if(r>RG-9){const k=(RG-9)/r;cx*=k;cz=CZ+(cz-CZ)*k}}
  /* nei primi piani le piante davanti all'obiettivo non si disegnano */U.vic.value=volti?(stretto?3.2:2.1):pp?.95:-999;
 {const v=veduta?(stretto?14:12):calma?0:giù?(1-disc.k)*7:scattoT>0?7:plana?6:clamp((P.v-2.4)/1.4)*2.5,c0=campo;campo=lerp(campo,v,1-Math.exp(-dt*5));if(abs(campo-c0)>.01){cam.fov=(stretto?60:46)+campo;cam.updateProjectionMatrix()}}
+ if(ripresa){[cx,cy,cz,gx,gy,gz]=ripresa(dt);k=1;U.vic.value=3.4;if(ripresa.solo){E.visible=false;if(io)io.g.visible=false}}
  if(taglio){k=1;taglio=false;attesaCam=0}camP.lerp(D.position.set(cx,cy,cz),k);guarda.lerp(D.position.set(gx,gy,gz),k);cam.position.copy(camP);if(scossa>0&&!calma){cam.position.x+=(Math.random()-.5)*scossa*.4;cam.position.y+=(Math.random()-.5)*scossa*.4}cam.lookAt(guarda);cielo.position.copy(camP);
  sole.target.position.set(P.x,P.y,P.z-3);sole.position.set(P.x-24,P.y+44,P.z+21);R.render(S,cam)}
 let alt=0;const leggera=()=>sole.shadow.mapSize.x<2048,nitidezza=v=>{R.setPixelRatio(v);misura()};

@@ -46,5 +46,5 @@ const RETE=(()=>{let F=null,app,auth,db,io_=null,base='',stacchi=[],ultimo='',tM
   esci(){if(!N.codice)return;stacchi.forEach(f=>{try{f()}catch{}});stacchi=[];const p=r('p/'+io_);F.onDisconnect(p).cancel().catch(()=>{});F.remove(p).catch(()=>{});N.codice=null;N.viva=false;setTimeout(()=>{if(!N.codice)F.goOffline(db)},1500)}};
  const firma=u=>{let h=7;for(const c of String(u))h=(h*31+c.charCodeAt(0))%9973;return h};
  function offerta_(k,v){const[dm,am,dq,aq,u,c]=v;if(!dm||!am)return N.offerte.delete(k);const mia=u==firma(io_),o={dm:min(5,dm-1),am:min(5,am-1),dq,aq,c,u:mia?io_:u,n:([...amici].find(([i])=>firma(i)==u)||[0,{nome:'Un amico'}])[1].nome};/* la mia è stata presa: incasso e tolgo il cartellino */if(c&&mia){if(!N.offerte.has(k)||!N.offerte.get(k).fatta){o.fatta=1;N.offerte.set(k,o);F.runTransaction(r('c/'+k),x=>x==null?x:null,{applyLocally:false}).then(x=>{x.committed&&venduto(o)}).catch(()=>{})}return}N.offerte.set(k,o)}
- const dove=()=>[P.x*100,P.y*100,P.z*100,atan2(sin(direz),cos(direz))*100,(aTerra?0:1)+(plana?2:0),nColpi%100,fraseN,P.vy*10,quiM(),codiceAbito()].map(Math.round).join();
+ const dove=()=>[P.x*100,P.y*100,P.z*100,atan2(sin(direz),cos(direz))*100,(aTerra?0:1)+(plana?2:0),nColpi%100,fraseN,P.vy*10,quiM(),codiceAbito(),...(codiceAspetto()?[codiceAspetto()]:[])].map(Math.round).join();
  return N})();
