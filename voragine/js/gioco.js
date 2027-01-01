@@ -52,7 +52,7 @@ function scegli(titolo,voci){modo('dialogo',true);$('scelte').style.display='fle
 /* ---------- Comandi ---------- */
 const P={x:.2,z:-18.2,y:0,vy:0,v:0},Q={x:1.7,z:-17.9};let direz=PI,yaw=0,pit=.13,dist=4.9,tl={x:0,y:0},idL=null,idC=null,o0={},c0={};const tasti={};
 const cv=$('c');const SCATTO=.6;let aTerra=true,plana=false,vuolePlanare=false,doppio=false,ariaT=0,coyote=0,tempo=1,tempoT=0,campo=0,qy=0,ultimaPerf=-9,sicuro={x:0,z:0},scattoT=0,scattoD=0,fendT=0,fendFatto=true,cadutaY=0;
-const occupato=()=>body.classList.contains('dialogo')||body.classList.contains('chiede')||body.classList.contains('chatta'),libera=()=>fase=='gioco'&&!volti&&!scena&&!pausa&&!veduta&&!occupato();
+const occupato=()=>body.classList.contains('dialogo')||body.classList.contains('chiede'),libera=()=>fase=='gioco'&&!volti&&!scena&&!pausa&&!veduta&&!occupato();
 const salta=()=>{if(!libera()||scattoT>.12)return;if(aTerra||coyote>0){P.vy=6.6;aTerra=false;coyote=0;ariaT=0;M.lead*=-1;M.vy+=.6;fx.salto();polverone(P.x,P.y,P.z,3);if(Math.random()<.25)grido(3,6);return}
  vuolePlanare=true;if(dono(2)&&!doppio&&!plana){doppio=true;P.vy=6;M.lead*=-1;fx.salto();sprizza(P.x,P.y+.1,P.z,'#dfe8ff',7,2)}};
 const rallenta=(k,s)=>{tempo=k;tempoT=s};
