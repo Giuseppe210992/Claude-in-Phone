@@ -1,8 +1,10 @@
 #!/bin/bash
 # Costruisce l'APK di Voragine. Uso: costruisci.sh <cartella di lavoro> <chiave.jks> <numero versione> <nome versione>
 # Serve: apt install aapt apksigner zipalign libandroid-23-java dalvik-exchange, un JDK, npm, python3.
+# La password della chiave va passata nella variabile CHIAVE_PASS: qui non va mai scritta.
 # La chiave di firma NON sta nel repository (e' pubblico): senza la stessa chiave gli aggiornamenti non si installano sopra.
 set -euo pipefail
+: "${CHIAVE_PASS:?manca la password della chiave: CHIAVE_PASS=... costruisci.sh ...}"
 QUI="$(cd "$(dirname "$0")" && pwd)"; W="$(mkdir -p "$1" && cd "$1" && pwd)"; CHIAVE="$(realpath "$2")"; N="$3"; V="$4"
 JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
 T="$(mktemp -d "$W/prova.XXXXXX")"; G="$T/assets/gioco"; mkdir -p "$G/font" "$T/classi" "$T/pacchetti"
@@ -28,6 +30,6 @@ dalvik-exchange --dex --min-sdk-version=24 --output="$T/classes.dex" "$T/classi"
 aapt package -f -M "$QUI/AndroidManifest.xml" -S "$QUI/res" -A "$T/assets" -I "$JAR" --min-sdk-version 24 --target-sdk-version 34 --version-code "$N" --version-name "$V" -F "$T/grezzo.apk"
 (cd "$T" && aapt add grezzo.apk classes.dex >/dev/null)
 zipalign -f 4 "$T/grezzo.apk" "$T/pari.apk"
-apksigner sign --ks "$CHIAVE" --ks-pass "pass:${CHIAVE_PASS:-voragine}" --out "$W/Voragine-$V.apk" "$T/pari.apk"
+apksigner sign --ks "$CHIAVE" --ks-pass env:CHIAVE_PASS --out "$W/Voragine-$V.apk" "$T/pari.apk"
 apksigner verify --verbose "$W/Voragine-$V.apk" | grep -i "verif"
 echo "$T"; ls -la "$W/Voragine-$V.apk"
