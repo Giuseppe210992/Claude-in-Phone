@@ -131,3 +131,9 @@ body.dialogo #carta,body.filma #carta{visibility:hidden}
 .casa.stanza:is(.atrio,.dialogo,.volti,.veduta,.filma,.specchia,.chatta,.mappa,.scheda,.costr) #voceB,.casa:is(.atrio,.dialogo,.volti,.filma,.specchia,.mappa,.scheda) #parlano.su{display:none}
 #parlano.su{display:block;position:fixed;right:14px;top:330px;max-width:46vw;margin:0;padding:4px 12px;border-radius:14px;background:#2f8f5be6;color:#fff;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none}#parlano::before{content:'Parla: '}
 @media(min-aspect-ratio:1/1){.casa.stanza #voceB{top:70px;right:410px}#parlano.su{top:120px;right:410px}}
+/* vivere negli anelli: cibo, acqua, ora */#viveri,#ora{display:none}.mondo #viveri{display:flex;gap:10px;pointer-events:auto;margin:6px 0 0 -6px;min-height:46px;padding:0 10px;align-items:center;border-radius:14px;background:#0f2230c4;border:1px solid #ffffff38;font-size:15px;line-height:1.1;text-shadow:none}#viveri span{display:block;width:58px;text-align:left}#viveri i{display:block;height:8px;margin-top:4px;border-radius:4px;background:#ffffff2e;overflow:hidden}#viveri u{display:block;height:100%;border-radius:4px}#viveri .poco{color:#ffb3a0}#viveri .poco i{outline:2px solid #ff6a4a}
+.mondo #ora{display:block;font-size:15px;font-weight:600;line-height:1.15;max-width:150px;margin-left:auto}#ora.sera{color:#ffd36b}#ora.male{color:#ff9a86}
+@media(max-aspect-ratio:1/1){.mondo.casa:not(.chatta) #msg{top:236px}}
+.mondo.costr #ora{display:none}
+@media(max-aspect-ratio:1/1){.mondo #carta{top:318px;bottom:auto;transform:none}.mondo #carta h2{font-size:38px}#mappa h2{font-size:21px;line-height:1.15}}
+@media(min-aspect-ratio:1/1){.mondo #luogo{display:none}.mondo #ora{max-width:none;white-space:nowrap}}

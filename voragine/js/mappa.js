@@ -1,7 +1,7 @@
 /* La mappa del posto in cui ci si trova: terreno, amici, oggetti messi, materiali da raccogliere. Si aggiorna mentre si gioca */
 const MP={aperta:false,t:0,fondo:null,chi:'',x0:0,z0:0,s:1,ox:0,oy:0,vicino:null},TINTE_AM=['#ff8a5c','#7fd0ff','#ffd36b','#c79bff','#7fe08a','#ff9ecb','#9ff5ea','#f2ece0'],figP={};
 /* oggetti che meritano la figurina; gli altri sono quadratini */
-const SEGNATI=new Set([38,39,40,25,26,34,32,33,43,48,47,31]);
+const SEGNATI=new Set([38,39,40,25,26,34,32,33,43,48,47,31,46]);
 const figPiccola=i=>{if(!figP[i]){figP[i]=new Image();figP[i].src=figurina(i)}return figP[i]};
 function apriMappa(si){if(si&&(!RF.on||!libera()&&!pausa))return;MP.aperta=si;modo('mappa',si);if(!si)return;apriChat(false);cs.on&&apriBarra(false);tl={x:0,y:0};idL=null;$('mappaNome').textContent=MO?`${MO.n}. ${MONDI[MO.n][0]}`:'L\'Orlo';fondoMappa();vediMappa()}
 /* il terreno si disegna una volta sola: ogni punto chiede al gioco se lì c'è terra */
@@ -15,7 +15,7 @@ function vediMappa(){const c=$('mappaC'),g=c.getContext('2d'),k=MP.k,F=`"Alegrey
  for(const n of nodi){if(!vivo(n))continue;const[x,y]=suMappa(n.x,n.z);g.fillStyle=MAT[TIPIN[n.tipo].m].c;g.strokeStyle='#0b1a2699';g.lineWidth=k;g.beginPath();g.arc(x,y,3*k,0,7);g.fill();g.stroke()}
  const nomi=[];for(const[q,v]of RF.b){const i=v&63,p=PEZZI[i],a=RF.grandi.get(q),[X,,Z]=daChiave(q),[x,y]=a?suMappa((a[0]+a[3])/2,(a[2]+a[5])/2):suMappa(X+.5,Z+.5);if(SEGNATI.has(i)){const d=(a?30:20)*k;g.globalAlpha=v&CANT?.55:1;g.drawImage(figPiccola(i),x-d/2,y-d/2,d,d);g.globalAlpha=1;if(v&CANT)nomi.push([x,y+19*k,'Cantiere','#ffd36b']);else if(i==32&&testi.has(q))nomi.push([x,y+15*k,corto(testi.get(q).x,14),'#efe3c6'])}else{g.fillStyle=p.col||'#c9935c';const d=max(3*k,MP.s*.9);g.fillRect(x-d/2,y-d/2,d,d)}}
  const segno=(x,z,t,col1)=>{const[a,b]=suMappa(x,z);g.fillStyle=col1;g.strokeStyle='#0b1a26';g.lineWidth=2*k;g.beginPath();g.moveTo(a,b-7*k);g.lineTo(a+7*k,b);g.lineTo(a,b+7*k);g.lineTo(a-7*k,b);g.closePath();g.fill();g.stroke();nomi.push([a,b-15*k,t,col1])};
- if(MO)MO.uscita&&segno(MO.uscita[0],MO.uscita[1],'Argano','#ffd36b');else{isolaA&&segno(isolaA.x,isolaA.z,'Argano','#ffd36b');segno(-4.2,5,'Squadre','#9fd8ff');if(online())for(let s=0;s<3;s++){const q=leggiSq(s);q&&segno(...SEDI[s],q.nome,TINTE_SQ[s]=='#2f6fb0'?'#7fb8ff':TINTE_SQ[s]=='#d1432f'?'#ff8a78':'#8fe08a')}}
+ if(MO)for(const q of[...(MO.segni||[]),...(MO.segni_||[])])segno(...q);if(MO)MO.uscita&&segno(MO.uscita[0],MO.uscita[1],'Argano','#ffd36b');else{isolaA&&segno(isolaA.x,isolaA.z,'Argano','#ffd36b');segno(-4.2,5,'Squadre','#9fd8ff');if(online())for(let s=0;s<3;s++){const q=leggiSq(s);q&&segno(...SEDI[s],q.nome,TINTE_SQ[s]=='#2f6fb0'?'#7fb8ff':TINTE_SQ[s]=='#d1432f'?'#ff8a78':'#8fe08a')}}
  if(meta){const[x,y]=suMappa(meta.x,meta.z);g.strokeStyle='#ffd36b';g.lineWidth=3*k;g.beginPath();g.arc(x,y,(9+3*sin(performance.now()/180))*k,0,7);g.stroke()}
  nomi.forEach(n=>scrivi1(...n));
  const freccia=(x,z,d,col1,nome)=>{const[a,b]=suMappa(x,z);g.save();g.translate(a,b);g.rotate(-d+PI);g.fillStyle=col1;g.strokeStyle='#0b1a26';g.lineWidth=2.5*k;g.beginPath();g.moveTo(0,-11*k);g.lineTo(8*k,8*k);g.lineTo(0,4*k);g.lineTo(-8*k,8*k);g.closePath();g.fill();g.stroke();g.restore();scrivi1(a,b+19*k,nome,col1,16)};
