@@ -161,11 +161,11 @@ function arcoPietra(x,y,z,r,sp,su=DOVE,c='#cfc4b4',filo=.03){const g=gruppo(x,y,
 arcoPietra(-42,-6,-78,5,2.4,gruppiG[0].g,'#9fb0ae',.06);arcoPietra(-9,-26,-104,8,3.4,gruppiG[2].g,'#c6bccb',.08);
 
 /* ---------- Cascate ---------- */
-const acqua=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,uniforms:{t:U.t,o:U.oriz,f:U.fondo,nb:U.neb,l:U.luce,pr:U.prof,uStrato:U.strato},
+const acqua=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,uniforms:{t:U.t,o:U.oriz,f:U.fondo,nb:U.neb,l:U.luce,pr:U.prof,uStrato:U.strato,tin:{value:new T.Vector4(1,1,1,0)}},
  vertexShader:'varying vec2 u;varying vec3 w;void main(){u=uv;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
- fragmentShader:`uniform float uStrato;${fasce}varying vec2 u;varying vec3 w;uniform float t,nb,l,pr;uniform vec3 o,f;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
+ fragmentShader:`uniform float uStrato;${fasce}varying vec2 u;varying vec3 w;uniform float t,nb,l,pr;uniform vec3 o,f;uniform vec4 tin;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
  float n(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(h(i),h(i+vec2(1,0)),q.x),mix(h(i+vec2(0,1)),h(i+1.),q.x),q.y);}
- void main(){float k=n(vec2(u.x*9.,w.y*.22+t*2.2))*.6+n(vec2(u.x*22.,w.y*.4+t*3.4))*.4;vec3 c=mix(vec3(.42,.78,.93),vec3(1.),step(.5,k)*.75+.1);c=mix(c,vec3(.35,.95,1.),l*.4);
+ void main(){float k=n(vec2(u.x*9.,w.y*.22+t*2.2))*.6+n(vec2(u.x*22.,w.y*.4+t*3.4))*.4;vec3 c=mix(vec3(.42,.78,.93),vec3(1.),step(.5,k)*.75+.1);c=mix(c,vec3(.35,.95,1.),l*.4);c=mix(c,tin.rgb*(.45+.75*c.r),tin.a);
  float b=smoothstep(0.,.16+.1*k,u.x)*smoothstep(0.,.16+.1*k,1.-u.x);float nf=1.-exp(-distance(w,cameraPosition)*nb*.4-max(0.,-w.y-10.)*.0016*pr);
  gl_FragColor=vec4(mix(c,mix(mix(f,o,smoothstep(-95.,18.,w.y)),mix(fascia(w.y),vec3(1.),.35),smoothstep(-20.,-70.,w.y)),nf),step(.4,b)*.93);}`});
 for(const [a,l,n0,n1] of[[-PI/2-.16,9,3,-9],[-PI/2+.2,5,3,-4],[-PI/2-.6,8,3,-8],[-PI/2+.62,7,3,-9],[-2.7,6,3,-5],[-.35,5,2,-3],[1.9,3.4,2,1]])for(let n=n0;n>=n1;n--){const r=scalino(a,n)-1.9,m=new T.Mesh(new T.PlaneGeometry(l*(1+(n0-n)*.06),PASSO+1.5),acqua);m.position.set(cos(a)*r,n*PASSO-PASSO/2+.6,CZ+sin(a)*r);m.rotation.y=-a-PI/2;DOVE.add(m)}

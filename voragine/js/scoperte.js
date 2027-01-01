@@ -4,7 +4,7 @@ const RELIQUIE=[
  {n:'Punta d\'argento',d:'Il terzo colpo è molto più forte.'},{n:'Tela doppia',d:'Plani più lontano.'}];
 /* per ogni strato: soffio, isola sospesa */
 const POSTI=[{s:[4,-7],i:[-4,-3,8]},{s:[14,1],i:[7,3,9]},{s:[-10,3],i:[-16.5,1,7.5]},{s:[10,-14],i:[16,-10.5,8.5]},{s:[-5,2],i:[-11.5,2.5,8]}];
-let soffi=[],cristalli=[],fissi=[];const dono=i=>!!(stato.doni&&stato.doni[i]),vmax=()=>(dono(1)?6:5)+liv_b('lanterna');
+let soffi=[],cristalli=[],fissi=[];const dono=i=>!!(stato.doni&&stato.doni[i]),vmax=()=>MO?vitaMondi():(dono(1)?6:5)+liv_b('lanterna');
 const liberoVicino=(x,z,m)=>{for(let i=0;i<40;i++){const a=i*2.4,r=i*.16,X=x+cos(a)*r,Z=z+sin(a)*r;if(inTerra(X,Z,1.2)&&libero(X,Z,m))return[X,Z]}return[x,z]};
 function creaScoperte(i){soffi=[];cristalli=[];fissi=[];const q=POSTI[i];if(!q)return;const c=MOODS[i].luce>.3?'#8ff5e0':'#fff0c0';if(!liv.foglio){
  /* soffio: fili di luce che salgono a spirale */
