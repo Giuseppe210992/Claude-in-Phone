@@ -5,7 +5,7 @@ const TINTE_C=['#2c2024','#5a3a26','#8a5a34','#b5482c','#e8c25c','#efe6d4','#9aa
 const VOCI_A=[['Taglio',TAGLI],['Colore dei capelli',TINTE_C],['Colore degli occhi',TINTE_O],['Segni',['Nessuno','Lentiggini','Cerotto','Cicatrice']],['Pelle',TINTE_P],['Forma degli occhi',['Ciglia lunghe','Semplici','Furbi']],['Maglia',TINTE_V],['Salopette',TINTE_V],['In testa',['Casco','Fascia con lampada','Niente']],['Colore di casco e fascia',TINTE_V],['Occhiali',['Tondi','Nessuno','Rossi']],['Sciarpa',TINTE_V]];
 const SCHEDE_A=[['Capelli',[0,1]],['Viso',[4,2,5,3]],['Vestiti',[6,7,11]],['Testa',[8,9,10]]];
 /* da dove si parte: gli otto volti già pronti */
-const BASE_A=[[0,7,0,0,1,0,0,1,0,2,0,3],[1,1,8,0,2,1,0,6,0,4,1,5],[2,3,2,1,1,0,0,7,0,7,0,5],[1,0,1,0,4,1,2,6,0,6,0,4],[0,4,3,0,1,0,0,3,0,3,0,6],[1,2,2,0,1,1,6,1,0,4,0,7],[2,0,0,0,5,0,0,8,0,8,0,5],[1,5,4,0,1,1,0,9,0,9,0,3]];
+const BASE_A=[[0,7,0,0,1,0,0,1,0,2,0,3],[1,1,8,0,2,1,0,6,0,4,1,5],[2,3,2,1,1,0,0,7,0,7,0,5],[1,0,1,0,4,1,2,6,0,6,0,4],[0,4,3,0,1,0,0,3,0,3,0,6],[1,2,2,0,1,1,6,1,0,4,0,7],[2,0,0,0,5,0,0,8,0,8,0,5],[2,5,7,0,1,0,6,9,1,1,0,3]];
 const codA=v=>v.reduce((n,x,i)=>n*VOCI_A[i][1].length+x,0)+1,deA=c=>{let n=c-1;const v=[];for(let i=VOCI_A.length-1;i>=0;i--){const q=VOCI_A[i][1].length;v[i]=n%q;n=floor(n/q)}return v},MAX_A=VOCI_A.reduce((n,x)=>n*x[1].length,1);
 const leggiAspetto=x=>{const n=+x;return Number.isInteger(n)&&n>0&&n<=MAX_A?n:0},codiceAspetto=()=>RS.usaMio?leggiAspetto(RS.mio):0;
 /* ---------- Capelli: il casco nasconde la cima, quindi code e ciuffi scendono ---------- */
