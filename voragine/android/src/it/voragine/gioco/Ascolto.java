@@ -16,7 +16,7 @@ import android.os.IBinder;
 import android.os.SystemClock;
 import org.json.JSONObject;
 
-/** Resta acceso a gioco chiuso, in ascolto della stanza: se un amico chiama, mostra la notifica. Parte solo se chi gioca ha detto di si'. */
+/** Riserva del Campanello: resta acceso a gioco chiuso, in ascolto della stanza. Serve solo finche' la strada di Google non ha dimostrato di funzionare. */
 public class Ascolto extends Service {
   static final String PREF = "ascolto", QUIETO = "ascolto", SQUILLO = "chiamate";
   private static final int FISSA = 1, CHIAMATA = 2;
@@ -26,15 +26,17 @@ public class Ascolto extends Service {
   static SharedPreferences pref(Context c) { return c.getSharedPreferences(PREF, MODE_PRIVATE); }
 
   static void avvia(Context c) {
-    if (pref(c).getString("dati", null) == null) return;
+    if (pref(c).getString("dati", null) == null || Campanello.funziona(c)) return;
     Intent i = new Intent(c, Ascolto.class);
     try { if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i); }
     catch (RuntimeException e) { /* il telefono non lo permette adesso: si riprova alla prossima sveglia o aprendo il gioco */ }
     sveglia(c, true);
   }
 
-  static void spegni(Context c) {
-    pref(c).edit().remove("dati").apply();
+  static void spegni(Context c) { pref(c).edit().remove("dati").apply(); riposa(c); }
+
+  /** smette di ascoltare, ma le chiamate restano volute */
+  static void riposa(Context c) {
     sveglia(c, false);
     c.stopService(new Intent(c, Ascolto.class));
   }
@@ -100,13 +102,16 @@ public class Ascolto extends Service {
 
   @Override public IBinder onBind(Intent i) { return null; }
 
-  private void squilla(String chi, long quando) {
-    pref(this).edit().putLong("ultima", quando).apply();
+  /** La stessa chiamata puo' arrivare per due strade: suona una volta sola */
+  static synchronized void squilla(Context c, String chi, long quando) {
+    if (quando <= pref(c).getLong("ultima", 0) + 15000) return;
+    pref(c).edit().putLong("ultima", quando).apply();
     /* chi sta giocando vede gia' l'avviso dentro il gioco */
     if (Gioco.davanti) return;
-    Notification n = carta(this, SQUILLO).setContentTitle(chi + " ti sta chiamando nel gioco").setContentText("Tocca per raggiungere la stanza")
+    canali(c);
+    Notification n = carta(c, SQUILLO).setContentTitle(chi + " ti sta chiamando nel gioco").setContentText("Tocca per raggiungere la stanza")
       .setAutoCancel(true).setWhen(quando).setShowWhen(true).setCategory(Notification.CATEGORY_CALL).setVisibility(Notification.VISIBILITY_PUBLIC).build();
-    ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(CHIAMATA, n);
+    ((NotificationManager) c.getSystemService(NOTIFICATION_SERVICE)).notify(CHIAMATA, n);
   }
 
   /** Il giro continuo: si collega, ascolta, e se cade aspetta un po' di piu' ogni volta */
@@ -128,7 +133,7 @@ public class Ascolto extends Service {
         JSONObject j = new JSONObject(dati);
         filo = new Filo(j.getString("db"), j.getString("chiave"), j.getString("uid"), j.getString("gettone"), j.getString("stanza"), j.optString("nome"),
           pref(Ascolto.this).getLong("ultima", 0), "https://securetoken.googleapis.com/v1/token", new Filo.Orecchio() {
-            @Override public void chiama(String chi, long quando) { if (!fermo) squilla(chi, quando); }
+            @Override public void chiama(String chi, long quando) { if (!fermo) squilla(Ascolto.this, chi, quando); }
           });
       } catch (Exception e) { stopSelf(); return; }
       while (!fermo) {

@@ -2,6 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="it.voragine.gioco">
   <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.INTERNET"/>
+  <!-- la voce con gli amici: il telefono chiede il permesso solo quando si accende -->
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+  <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+  <!-- le chiamate a gioco chiuso arrivano dai servizi di Google del telefono -->
+  <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <queries><package android:name="com.google.android.gms"/></queries>
   <!-- chiamate degli amici: si usano solo se chi gioca dice di si' -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
@@ -18,6 +26,9 @@
     <service android:name=".Ascolto" android:exported="false" android:foregroundServiceType="specialUse">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Riceve le chiamate degli amici nella stanza di gioco"/>
     </service>
+    <receiver android:name=".Campanello" android:exported="true" android:permission="com.google.android.c2dm.permission.SEND">
+      <intent-filter><action android:name="com.google.android.c2dm.intent.RECEIVE"/><action android:name="com.google.android.c2dm.intent.REGISTRATION"/></intent-filter>
+    </receiver>
     <receiver android:name=".Riavvio" android:exported="false">
       <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
     </receiver>

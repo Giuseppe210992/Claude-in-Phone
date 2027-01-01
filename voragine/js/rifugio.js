@@ -30,7 +30,7 @@ const vivo=n=>!n.fino;
 function abbatti(n,fino){if(n.fino==fino)return;const era=!n.fino;n.fino=fino;n.o[2]=-9;if(era){n.giu=1;const c=[['#6fa650','#8a6250'],['#a3adb0'],['#8dbb58'],['#d99070'],['#e08a48'],['#8ff5e0']][n.tipo];sprizza(n.x,n.y+.8*n.s,n.z,c[0],16,3.4);polverone(n.x,n.y,n.z,7,1.3)}}
 /* il piccone arriva su un albero o un sasso: solo il più vicino */
 function raccogli(davanti,forte){let b=null,m=9;for(const n of nodi){if(!vivo(n)||abs(n.y-P.y)>1.7||!davanti(n.x,n.z,1.5+n.r0,1.3))continue;const d=hypot(n.x-P.x,n.z-P.z)-n.r0;if(d<m){m=d;b=n}}if(!b)return 0;const T0=TIPIN[b.tipo];b.sc=1;b.col+=forte?2:1;let q=forte?2:1;[fx.colpo,fx.pietra,fx.passo,fx.passo,fx.pietra,fx.cristallo][b.tipo]();
- if(b.col>=T0.h){q+=4;b.col=0;abbatti(b,adesso()+RICRESCE);allenaA(4,2);fx.schianto();online()&&!MO&&RETE.nodo(b.i)}if(MO&&ruolo()==5)q*=2;if(Math.random()<.07*piu(4))q++;allenaA(4,.5);guadagna(T0.m,q);sprizza(b.x+(P.x-b.x)*.35,P.y+.9,b.z+(P.z-b.z)*.35,MAT[T0.m].c,6,2.4);return 1}
+ if(b.col>=T0.h){q+=4;b.col=0;abbatti(b,adesso()+RICRESCE);allenaA(4,2);fx.schianto();online()&&RETE.nodo(b.i)}if(MO&&ruolo()==5)q*=2;if(Math.random()<.07*piu(4))q++;allenaA(4,.5);guadagna(T0.m,q);sprizza(b.x+(P.x-b.x)*.35,P.y+.9,b.z+(P.z-b.z)*.35,MAT[T0.m].c,6,2.4);return 1}
 function guadagna(m,q,zitto){RS.borsa[m]=min(9999,RS.borsa[m]+q);vediBorsa(q>0?m:-1);salvaT=max(salvaT,.01);if(q>0&&!zitto){const e=$('piu');e.textContent=`+${q} ${MAT[m].n}`;e.classList.remove('su');void e.offsetWidth;e.classList.add('su')}}
 const costa=c=>c.every(([m,q])=>RS.borsa[m]>=q),paroleCosto=c=>c.map(([m,q])=>`${q} ${MAT[m].n.toLowerCase()}`).join(', ');
 function vediBorsa(sal=-1){const B=$('borsa');if(!B.children.length)B.innerHTML=MAT.map(m=>`<span><i style="background:${m.c}"></i><em>${m.n}</em><b></b></span>`).join('');MAT.forEach((m,i)=>{const e=B.children[i];e.lastChild.textContent=RS.borsa[i];if(i==sal){e.classList.remove('salto');void e.offsetWidth;e.classList.add('salto')}});if(cs.on)for(const e of $('pezzi').children)e.dataset.i&&e.classList.toggle('manca',!posso(+e.dataset.i))}
@@ -137,7 +137,7 @@ function muoviRifugio(dt){if(!RF.on)return;RS.solo.ora+=online()?0:dt;if((cieloT
  if((cs.q-=dt)<0){cs.q=.08;cs.mira=cs.on?mirino():null;vediSagoma()}
  if(fendT>0&&!muoviRifugio.att){nColpi++;io&&io.colpisci()}muoviRifugio.att=fendT>0;
  if(io)io.muovi(dt,{x:P.x,y:P.y,z:P.z,d:direz,v:P.v,aria:!aTerra,vy:P.vy,plana,su:0,sella:!!(MO&&MO.vola)});
- for(const a of amici.values())muoviAmico(a,dt);muoviMondo(dt);muoviAnimali(dt);chiediChiamate();muoviIsola(dt);muoviSquadra(dt);muoviMappa(dt);addosso&&addosso.onda(t);for(const a of amici.values())a.abito&&a.abito.onda(t);if(online())RETE.manda(dt);
+ for(const a of amici.values())muoviAmico(a,dt);muoviMondo(dt);muoviAnimali(dt);chiediChiamate();muoviIsola(dt);muoviSquadra(dt);INS.adotta(dt);muoviMappa(dt);addosso&&addosso.onda(t);for(const a of amici.values())a.abito&&a.abito.onda(t);if(online())RETE.manda(dt);
  if(salvaT>0&&(salvaT+=dt)>2){salvaT=0;if(!salvaRS())avviso('Memoria del telefono piena: il rifugio non si salva',4000)}}
 const dz_=id=>{const a=Math.round(id/1000);return hypot(a*PZ+6-P.x,(id-a*1000)*PZ+6-P.z)};
 /* l'amico si muove un quarto di secondo indietro, tra due posizioni ricevute: niente scatti */

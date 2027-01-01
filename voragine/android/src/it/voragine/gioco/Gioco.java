@@ -3,8 +3,11 @@ package it.voragine.gioco;
 import android.Manifest;
 import android.app.Activity;
 import android.app.NotificationManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -13,6 +16,8 @@ import android.provider.Settings;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -29,6 +34,7 @@ public class Gioco extends Activity {
   static final String CASA = "https://voragine.localhost/";
   private WebView web;
   private long indietro;
+  private PermissionRequest microfono;
   /* vero mentre il gioco e' sullo schermo: le chiamate si vedono gia' li' dentro */
   static volatile boolean davanti;
 
@@ -49,6 +55,17 @@ public class Gioco extends Activity {
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return fuori(r.getUrl()) ? null : dallApp(r.getUrl()); }
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !url.startsWith(CASA); }
+    });
+    web.setWebChromeClient(new WebChromeClient() {
+      /* il microfono, solo per la pagina del gioco e solo quando chi gioca accende la voce */
+      @Override public void onPermissionRequest(final PermissionRequest r) {
+        boolean voce = CASA.startsWith(r.getOrigin().toString()) && r.getResources().length == 1 && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r.getResources()[0]);
+        if (!voce) { r.deny(); return; }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { r.grant(r.getResources()); return; }
+        if (microfono != null) microfono.deny();
+        microfono = r;
+        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 2);
+      }
     });
     web.addJavascriptInterface(new Telefono(), "Telefono");
     setContentView(web);
@@ -73,6 +90,44 @@ public class Gioco extends Activity {
       runOnUiThread(new Runnable() { @Override public void run() { Ascolto.spegni(Gioco.this); } });
     }
 
+    /** Iscrive il telefono al campanello di Google: la risposta arriva a CAMPANELLO.pronto(dati, errore) */
+    @JavascriptInterface public void campanello() {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        Campanello.provaArrivata = new Runnable() { @Override public void run() { dillo("prova()"); } };
+        Campanello.iscrivi(Gioco.this, new Campanello.Esito() {
+          @Override public void fatto(String dati, String errore) { dillo("pronto(" + (dati == null ? "null" : JSONObject.quote(dati)) + "," + (errore == null ? "null" : JSONObject.quote(errore)) + ")"); }
+        });
+      } });
+    }
+
+    /** Suona il campanello di un amico: la risposta arriva a CAMPANELLO.esito(chi, codice) */
+    @JavascriptInterface public void suona(final String uid, final String dati, final String chi, final double ora, final boolean prova) {
+      new Thread() { @Override public void run() {
+        int k;
+        try { k = Campanello.suona(new JSONObject(dati), chi, (long) ora, prova); } catch (Exception e) { k = 0; }
+        dillo("esito(" + JSONObject.quote(uid) + "," + k + ")");
+      } }.start();
+    }
+
+    /** Google non riconosce piu' questo telefono: la prossima iscrizione parte da capo */
+    @JavascriptInterface public void campanelloNuovo() { Campanello.daCapo(Gioco.this); }
+
+    @JavascriptInterface public boolean campanelloVa() { return Campanello.funziona(Gioco.this); }
+
+    @JavascriptInterface public boolean notifichePermesse() { return Build.VERSION.SDK_INT < 24 || ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).areNotificationsEnabled(); }
+
+    /** La pagina del telefono con le regole di questa app: avvio automatico, batteria, notifiche */
+    @JavascriptInterface public void impostazioni() {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (RuntimeException e) { /* schermata che manca */ }
+      } });
+    }
+
+    /** La voce degli amici esce dall'altoparlante, o dalle cuffie se ci sono; i tasti del volume regolano quella */
+    @JavascriptInterface public void voce(final boolean si) {
+      runOnUiThread(new Runnable() { @Override public void run() { altoparlante(si); } });
+    }
+
     /** Il permesso per le notifiche, poi quello per restare acceso mentre il telefono riposa */
     @JavascriptInterface public void permessi() {
       runOnUiThread(new Runnable() { @Override public void run() {
@@ -84,7 +139,30 @@ public class Gioco extends Activity {
     }
   }
 
-  @Override public void onRequestPermissionsResult(int q, String[] p, int[] r) { super.onRequestPermissionsResult(q, p, r); if (q == 1) riposo(); }
+  private void dillo(final String x) {
+    runOnUiThread(new Runnable() { @Override public void run() { if (!isDestroyed()) web.evaluateJavascript("window.CAMPANELLO&&CAMPANELLO." + x, null); } });
+  }
+
+  @SuppressWarnings("deprecation")
+  private void altoparlante(boolean si) {
+    AudioManager a = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+    setVolumeControlStream(si ? AudioManager.STREAM_VOICE_CALL : AudioManager.USE_DEFAULT_STREAM_TYPE);
+    if (!si) return;
+    for (AudioDeviceInfo d : a.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+      int t = d.getType();
+      if (t == AudioDeviceInfo.TYPE_WIRED_HEADSET || t == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || t == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || t == 22 /* cuffie USB */ || t == 26 /* cuffie Bluetooth LE */) return;
+    }
+    if (a.getMode() == AudioManager.MODE_IN_COMMUNICATION && !a.isSpeakerphoneOn()) a.setSpeakerphoneOn(true);
+  }
+
+  @Override public void onRequestPermissionsResult(int q, String[] p, int[] r) {
+    super.onRequestPermissionsResult(q, p, r);
+    if (q == 1) riposo();
+    if (q == 2 && microfono != null) {
+      if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) microfono.grant(microfono.getResources()); else microfono.deny();
+      microfono = null;
+    }
+  }
 
   private void riposo() {
     PowerManager m = (PowerManager) getSystemService(POWER_SERVICE);
@@ -130,7 +208,7 @@ public class Gioco extends Activity {
   @Override public void onWindowFocusChanged(boolean ha) { super.onWindowFocusChanged(ha); if (ha) schermoIntero(); }
   @Override protected void onPause() { davanti = false; web.onPause(); super.onPause(); }
   @Override protected void onResume() { super.onResume(); davanti = true; web.onResume(); ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(2); }
-  @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { Campanello.provaArrivata = null; web.destroy(); super.onDestroy(); }
 
   /* un tocco sbagliato su Indietro non deve chiudere la partita */
   @Override public void onBackPressed() {
