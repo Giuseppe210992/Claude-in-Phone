@@ -10,6 +10,8 @@ import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Looper;
+import android.os.Handler;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
@@ -123,6 +125,14 @@ public class Gioco extends Activity {
       } });
     }
 
+    /** La versione di Android, per scegliere da dove far uscire le voci */
+    @JavascriptInterface public int android() { return Build.VERSION.SDK_INT; }
+
+    /** Vero se le voci escono insieme ai suoni del gioco: i tasti del volume regolano quelli */
+    @JavascriptInterface public void canale(final boolean gioco) {
+      runOnUiThread(new Runnable() { @Override public void run() { setVolumeControlStream(gioco ? AudioManager.STREAM_MUSIC : AudioManager.STREAM_VOICE_CALL); } });
+    }
+
     /** La voce degli amici esce dall'altoparlante, o dalle cuffie se ci sono; i tasti del volume regolano quella */
     @JavascriptInterface public void voce(final boolean si) {
       runOnUiThread(new Runnable() { @Override public void run() { altoparlante(si); } });
@@ -143,16 +153,54 @@ public class Gioco extends Activity {
     runOnUiThread(new Runnable() { @Override public void run() { if (!isDestroyed()) web.evaluateJavascript("window.CAMPANELLO&&CAMPANELLO." + x, null); } });
   }
 
-  @SuppressWarnings("deprecation")
+  private boolean inVoce, acceso;
+  private final Handler orologio = new Handler(Looper.getMainLooper());
+  /* il telefono entra in chiamata quando vuole, e certi modelli tornano all'auricolare da soli: si controlla finche' dura la voce */
+  private final Runnable guardia = new Runnable() { @Override public void run() { if (!inVoce) return; versoAltoparlante(); orologio.postDelayed(this, 1500); } };
+
   private void altoparlante(boolean si) {
     AudioManager a = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
     setVolumeControlStream(si ? AudioManager.STREAM_VOICE_CALL : AudioManager.USE_DEFAULT_STREAM_TYPE);
-    if (!si) return;
-    for (AudioDeviceInfo d : a.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
-      int t = d.getType();
-      if (t == AudioDeviceInfo.TYPE_WIRED_HEADSET || t == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || t == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || t == 22 /* cuffie USB */ || t == 26 /* cuffie Bluetooth LE */) return;
-    }
-    if (a.getMode() == AudioManager.MODE_IN_COMMUNICATION && !a.isSpeakerphoneOn()) a.setSpeakerphoneOn(true);
+    orologio.removeCallbacks(guardia);
+    boolean prima = inVoce;
+    inVoce = si;
+    if (!si) { if (acceso) lasciaUscita(a); return; }
+    if (!prima) try {
+      /* il volume delle chiamate e' diverso da quello del gioco e spesso e' al minimo */
+      int m = a.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL) * 7 / 10;
+      if (a.getStreamVolume(AudioManager.STREAM_VOICE_CALL) < m) a.setStreamVolume(AudioManager.STREAM_VOICE_CALL, m, 0);
+    } catch (RuntimeException e) { /* non disturbare */ }
+    guardia.run();
+  }
+
+  private static boolean cuffie(int t) {
+    return t == AudioDeviceInfo.TYPE_WIRED_HEADSET || t == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || t == 22 /* cuffie USB */ || t == 26 /* cuffie Bluetooth LE */;
+  }
+
+  @SuppressWarnings("deprecation")
+  private void versoAltoparlante() {
+    AudioManager a = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+    if (a.getMode() != AudioManager.MODE_IN_COMMUNICATION) return;
+    try {
+      if (Build.VERSION.SDK_INT >= 31) {
+        AudioDeviceInfo ora = a.getCommunicationDevice(), cassa = null;
+        if (ora != null && (cuffie(ora.getType()) || ora.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER)) return;
+        for (AudioDeviceInfo d : a.getAvailableCommunicationDevices()) {
+          if (cuffie(d.getType())) { acceso = a.setCommunicationDevice(d) || acceso; return; }
+          if (d.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) cassa = d;
+        }
+        if (cassa != null) acceso = a.setCommunicationDevice(cassa) || acceso;
+        return;
+      }
+      for (AudioDeviceInfo d : a.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) if (cuffie(d.getType())) return;
+      if (!a.isSpeakerphoneOn()) { a.setSpeakerphoneOn(true); acceso = true; }
+    } catch (RuntimeException e) { /* alcuni telefoni rifiutano: resta la scelta dell'uscita nel menu della voce */ }
+  }
+
+  @SuppressWarnings("deprecation")
+  private void lasciaUscita(AudioManager a) {
+    acceso = false;
+    try { if (Build.VERSION.SDK_INT >= 31) a.clearCommunicationDevice(); else a.setSpeakerphoneOn(false); } catch (RuntimeException e) { /* gia' libera */ }
   }
 
   @Override public void onRequestPermissionsResult(int q, String[] p, int[] r) {
@@ -208,7 +256,7 @@ public class Gioco extends Activity {
   @Override public void onWindowFocusChanged(boolean ha) { super.onWindowFocusChanged(ha); if (ha) schermoIntero(); }
   @Override protected void onPause() { davanti = false; web.onPause(); super.onPause(); }
   @Override protected void onResume() { super.onResume(); davanti = true; web.onResume(); ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(2); }
-  @Override protected void onDestroy() { Campanello.provaArrivata = null; web.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { altoparlante(false); Campanello.provaArrivata = null; web.destroy(); super.onDestroy(); }
 
   /* un tocco sbagliato su Indietro non deve chiudere la partita */
   @Override public void onBackPressed() {
