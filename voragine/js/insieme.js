@@ -8,7 +8,7 @@ const INS=(()=>{const V=new Map(),mie={},VER=3,TIPO_E=[null,'sputo','rapido'],ST
   /* l'ora che muove il mondo: uguale per tutti nella stanza, da soli quella del telefono */
   T:()=>online()?orario():t,
   metti(k,x){if(!online()||mie[k]===x)return;mie[k]=x;RETE.vivo(k,x)},tutteMie:()=>mie,
-  ricevi(u,o){if(!o){V.delete(u);VOCE.via(u);return}const i=String(o.i||'').split('.');if(+i[0]!=VER)return;const v=V.get(u)||{};Object.assign(v,{n:+i[1],passo:+i[2],att:i[3]=='1',mic:+i[4]||0,nato:+i[5]||0,m:o.m||'',h:o.h||'',p:o.p||'',k:o.k||'',r:o.r||'',z:o.z||'',y:o.y||'',ru:i[6]==null?null:+i[6],dor:i[7]=='1'});V.set(u,v)},
+  ricevi(u,o){if(!o){V.delete(u);VOCE.via(u);return}const i=String(o.i||'').split('.');if(+i[0]!=VER)return;const v=V.get(u)||{};Object.assign(v,{n:+i[1],passo:+i[2],att:i[3]=='1',mic:+i[4]||0,nato:+i[5]||0,m:o.m||'',h:o.h||'',p:o.p||'',k:o.k||'',r:o.r||'',z:o.z||'',y:o.y||'',t:o.t||'',u:o.u||'',ru:i[6]==null?null:+i[6],dor:i[7]=='1'});V.set(u,v)},
   esci(){V.clear();for(const k in mie)delete mie[k];chiaveI='';lettoM='';morti.clear();visti.clear();caricato=0},
   /* dove sono, a che prova, se sto guardando lo schermo. Si riscrive solo se cambia */
   presenta(){if(!online())return;const k=[VER,quiM(),MO&&FO&&FO.tick?FO.i:-1,attivo()?1:0].join('.')+'.'+ruolo()+'.'+(NT.dorme()?1:0);{const q=k.split('.').slice(0,4).join('.');if(q!=chiaveI){chiaveI=q;natoI=Math.round(adesso()/100)}}N.metti('i',`${k.split('.').slice(0,4).join('.')}.${VOCE.acceso()}.${natoI}.${k.split('.').slice(4).join('.')}`)},

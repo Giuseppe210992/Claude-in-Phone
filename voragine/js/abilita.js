@@ -5,7 +5,7 @@ const ABIL=[
  {n:'Resistenza',c:'#ffd36b',fa:'Finisci le prove e rialzati dai colpi.',e:l=>l<4?'a 4 una lanterna di vita in più':l<7?'una lanterna di vita in più':`${floor((l-1)/3)} lanterne di vita in più`},
  {n:'Magia',c:'#b99cff',fa:'Studia i libri di magia e usa il tuo potere.',e:l=>`potere pronto ${(l-1)*5}% prima${l>3?', con scintille':''}`},
  {n:'Costruzione',c:'#e0b070',fa:'Taglia alberi, spacca sassi e costruisci.',e:l=>`argani scontati del ${(l-1)*4}%, più materiale`},
- {n:'Carisma',c:'#ff9ecb',fa:'Parla, ascolta, commercia e doma le bestie.',e:l=>`mercato scontato del ${(l-1)*4}%${l>6?', domi le bestie':''}`}];
+ {n:'Carisma',c:'#ff9ecb',fa:'Parla, ascolta, commercia e doma le bestie.',e:l=>`mercato scontato del ${(l-1)*4}%${l>6?', dall\'anello 10 domi le bestie volanti':''}`}];
 /* ogni mestiere parte avanti in due caratteristiche: due livelli nella prima, uno nella seconda */
 const DOTI=[[4,0],[3,2],[5,1],[2,3],[2,5],[4,3],[1,0],[1,5]];
 if(!Array.isArray(RS.ab)||RS.ab.length!=6)RS.ab=[0,0,0,0,0,0];RS.libri=RS.libri||{};
