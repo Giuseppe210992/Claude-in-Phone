@@ -44,7 +44,7 @@ function abitoAmico(a,cod){cod=clamp(floor(cod||0),0,999);if(a.cod==cod&&a.fv==a
 
 /* ---------- Trovare ---------- */
 const capoDi=n=>CAPI[(n*7+3)%CAPI.length];
-function trova(n,poi){const C=capoDi(n);if(RS.trovati[n])return poi&&poi();RS.trovati[n]=1;const k=C.s+'-'+C.i;if(RS.abiti[k]){RS.tesori+=3;salvaRS();vedi();avviso('Tre monete antiche in una tasca',2200);return poi&&poi()}RS.abiti[k]=1;salvaRS();fx.perfetta();scegli(`Hai trovato: ${C.n}`,[['Indossalo','Lo vedono anche gli amici.',()=>{indossa(C.s,C.i);poi&&poi()}],['Mettilo nello zaino','Lo ritrovi nella scheda, in Guardaroba.',()=>poi&&poi()]])}
+function trova(n,poi){const C=capoDi(n);if(RS.trovati[n])return poi&&poi();RS.trovati[n]=1;const k=C.s+'-'+C.i;if(RS.abiti[k]){RS.tesori+=3;salvaRS();vedi();avviso(`È un doppione: ${C.n}. In una tasca, però, tre monete antiche`,4200);return poi&&poi()}RS.abiti[k]=1;salvaRS();fx.perfetta();scegli(`Hai trovato: ${C.n}`,[['Indossalo','Lo vedono anche gli amici.',()=>{indossa(C.s,C.i);poi&&poi()}],['Mettilo nello zaino','Lo ritrovi nella scheda, in Guardaroba.',()=>poi&&poi()]])}
 function indossa(s,i){RS.indosso[s]=i;salvaRS();vediAbito();fx.seme();online()&&RETE.saluta()}
 function guardaroba(){const L=CAPI.filter(c=>RS.abiti[c.s+'-'+c.i]);scegli(L.length?`Guardaroba: ${L.length} su ${CAPI.length}`:'Il guardaroba è vuoto',[...L.map(c=>{const su=RS.indosso[c.s]==c.i;return[`${su?'Togli':'Indossa'}: ${c.n}`,`${ABITI[c.s].n}${su?', lo porti adesso':''}.`,()=>{indossa(c.s,su?0:c.i);guardaroba()}]}),['Chiudi','Cappelli, occhiali e mantelli si trovano accanto ai resti e negli zaini abbandonati.',()=>{}]])}
 /* negli anelli senza resti c'è uno zaino lasciato da qualcuno */

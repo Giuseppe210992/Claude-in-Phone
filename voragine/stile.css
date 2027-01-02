@@ -141,3 +141,4 @@ body.dialogo #carta,body.filma #carta{visibility:hidden}
 /* intossicazione: la barra dell'acqua si fa verde e i bordi dello schermo anche */body.tox::after{content:'';position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px rgba(120,190,70,.5)}body.tox #viveri{outline:2px solid #a6d66a}
 #scaffali button{font-size:13px;letter-spacing:-.1px}#scaffali{gap:4px;padding:0 5px 6px}#scaffali button{flex:1 1 auto}
 @media(min-aspect-ratio:1/1){#pezzi button{width:120px}}
+/* le lanterne della vita si toccano: spiegano come funziona */.mondo #vita{pointer-events:auto;cursor:pointer;padding:6px 10px 6px 0;margin:-6px 0}

@@ -96,7 +96,7 @@ Quaranta spedizioni in luoghi nuovi, accanto alla storia. Ogni quaderno si apre 
 | Le pietre legate | girare le pietre verso il vuoto; ognuna gira anche la vicina |
 | Chi si è perso | trovare chi si è perso, poi le sue tre cose, poi tornare |
 | Acqua e fuoco | Bricco dice freddo o caldo finché si trova dove scavare |
-| La torre sospesa | salire saltando su pietre sospese |
+| La vecchia torre | salire la scala a chiocciola di una torre di pietra, saltando dove è crollata |
 | Pioggia di piume | restare in un cerchio di luce mentre piovono penne |
 | Il capobranco | un Eco enorme che chiama aiuto due volte |
 
@@ -106,57 +106,57 @@ Quaranta spedizioni in luoghi nuovi, accanto alla storia. Ogni quaderno si apre 
 ### Quaderno delle corde
 
 1. **Due mulini** (ricordi sparsi, acqua e fuoco, il fuoco che cammina, la luce che scappa, il branco). «Primo giorno. Berta dice che una corda è una promessa lunga. Io ho riso. Poi mi sono calata, e non ho riso più.»
-2. **La terrazza storta** (le campane del foglio, il branco, chi si è perso, la torre sospesa, ricordi sparsi). «Berta annoda con tre dita, perché le altre due le ha lasciate a un argano. Dice che così sbaglia meno.»
+2. **La terrazza storta** (le campane del foglio, il branco, chi si è perso, la vecchia torre, ricordi sparsi). «Berta annoda con tre dita, perché le altre due le ha lasciate a un argano. Dice che così sbaglia meno.»
 3. **Orlo di sera** (le pietre legate, il fuoco che cammina, acqua e fuoco, la luce che scappa, il branco). «Oggi ho disegnato il primo mulino. Berta l'ha guardato e ha detto: manca il vento. Aveva ragione. L'ho aggiunto.»
-4. **Vento contrario** (pioggia di piume, ricordi sparsi, la torre sospesa, le campane del foglio, chi si è perso). «Abbiamo litigato. Io volevo scendere ancora, lei no. Quando Berta tace, la corda smette di tremare.»
+4. **Vento contrario** (pioggia di piume, ricordi sparsi, la vecchia torre, le campane del foglio, chi si è perso). «Abbiamo litigato. Io volevo scendere ancora, lei no. Quando Berta tace, la corda smette di tremare.»
 5. **Il ponte di Berta** (il fuoco che cammina, il branco, le pietre legate, la luce che scappa, ricordi sparsi). «Berta intreccia un suo capello in ogni corda. Così, dice, se cadi ti tengo anche quando dormo.»
-6. **Le tre dita** (acqua e fuoco, chi si è perso, pioggia di piume, la torre sospesa, il branco). «Le ho chiesto perché non scende mai. Mi ha risposto: qualcuno deve essere lì, quando tiri due volte.»
+6. **Le tre dita** (acqua e fuoco, chi si è perso, pioggia di piume, la vecchia torre, il branco). «Le ho chiesto perché non scende mai. Mi ha risposto: qualcuno deve essere lì, quando tiri due volte.»
 7. **Corda spezzata** (le campane del foglio, la luce che scappa, il fuoco che cammina, le pietre legate, il branco). «Oggi la corda si è spezzata. Io no. Berta mi ha trovata prima del buio, e non ha detto: te l'avevo detto.»
-8. **L'ultimo nodo** (ricordi sparsi, la torre sospesa, pioggia di piume, acqua e fuoco, il capobranco). «Berta è vecchia, adesso. Mi ha dato l'ultima corda e mi ha detto: questa non serve per scendere. Serve per tornare.»
+8. **L'ultimo nodo** (ricordi sparsi, la vecchia torre, pioggia di piume, acqua e fuoco, il capobranco). «Berta è vecchia, adesso. Mi ha dato l'ultima corda e mi ha detto: questa non serve per scendere. Serve per tornare.»
 
 ### Quaderno delle foglie
 
-1. **La prima resina** (il branco, acqua e fuoco, il fuoco che cammina, la luce che scappa, la torre sospesa). «Nel bosco ho incontrato Anselmo. Raccoglie la resina e parla da solo. Solo che, ogni tanto, il bosco gli risponde.»
+1. **La prima resina** (il branco, acqua e fuoco, il fuoco che cammina, la luce che scappa, la vecchia torre). «Nel bosco ho incontrato Anselmo. Raccoglie la resina e parla da solo. Solo che, ogni tanto, il bosco gli risponde.»
 2. **Radici in cielo** (chi si è perso, le pietre legate, ricordi sparsi, pioggia di piume, il branco). «Anselmo aveva una moglie, Irma. Cantava mentre lavorava. Un'eco le ha rubato la voce, una mattina di nebbia.»
-3. **La voce di Irma** (la torre sospesa, le campane del foglio, acqua e fuoco, il branco, il fuoco che cammina). «Gli altri li cacciano, gli Echi. Anselmo no. Dice: quello là ha ancora la voce di Irma. Non lo tocca nessuno.»
+3. **La voce di Irma** (la vecchia torre, le campane del foglio, acqua e fuoco, il branco, il fuoco che cammina). «Gli altri li cacciano, gli Echi. Anselmo no. Dice: quello là ha ancora la voce di Irma. Non lo tocca nessuno.»
 4. **Pane caldo** (la luce che scappa, ricordi sparsi, le pietre legate, chi si è perso, pioggia di piume). «Gli porta da mangiare ogni sera. L'Eco canta, e lui piange. Non so chi dei due abbia più fame.»
-5. **Il bosco che risponde** (acqua e fuoco, il branco, la torre sospesa, il fuoco che cammina, le campane del foglio). «Gli ho chiesto se non fa male. Ha detto: fa male come il pane caldo. Lo tieni in mano lo stesso.»
+5. **Il bosco che risponde** (acqua e fuoco, il branco, la vecchia torre, il fuoco che cammina, le campane del foglio). «Gli ho chiesto se non fa male. Ha detto: fa male come il pane caldo. Lo tieni in mano lo stesso.»
 6. **Foglie in su** (pioggia di piume, la luce che scappa, il branco, ricordi sparsi, le pietre legate). «Stanotte l'Eco ha detto una cosa che Irma non aveva mai detto. Ha detto: Anselmo, vai a casa.»
-7. **La valigia** (il fuoco che cammina, chi si è perso, la torre sospesa, acqua e fuoco, il branco). «Anselmo non ci crede. Dice che gli Echi ripetono e basta. Però ha fatto la valigia.»
+7. **La valigia** (il fuoco che cammina, chi si è perso, la vecchia torre, acqua e fuoco, il branco). «Anselmo non ci crede. Dice che gli Echi ripetono e basta. Però ha fatto la valigia.»
 8. **L'ultimo albero** (le pietre legate, ricordi sparsi, pioggia di piume, le campane del foglio, il capobranco). «È partito all'alba. L'Eco lo ha seguito fino all'ultimo albero, in silenzio. Poi ha cantato. Una volta sola, e piano.»
 
 ### Quaderno dei suoni
 
-1. **Mani sul bronzo** (le campane del foglio, la torre sospesa, ricordi sparsi, il branco, acqua e fuoco). «Ho conosciuto Lucilla, che fonde le campane. È sorda dalla nascita. Appoggia la mano sul bronzo, e sorride.»
+1. **Mani sul bronzo** (le campane del foglio, la vecchia torre, ricordi sparsi, il branco, acqua e fuoco). «Ho conosciuto Lucilla, che fonde le campane. È sorda dalla nascita. Appoggia la mano sul bronzo, e sorride.»
 2. **Il difetto** (la luce che scappa, il fuoco che cammina, le pietre legate, pioggia di piume, chi si è perso). «Dice che ogni campana ha un difetto, e che il difetto è il suo nome. Senza, sarebbe solo una pentola.»
-3. **Tre giorni di ascolto** (il branco, la torre sospesa, le campane del foglio, acqua e fuoco, ricordi sparsi). «Mi ha insegnato ad ascoltare con la pancia. Ci ho messo tre giorni. Il quarto, ho sentito arrivare la pioggia.»
+3. **Tre giorni di ascolto** (il branco, la vecchia torre, le campane del foglio, acqua e fuoco, ricordi sparsi). «Mi ha insegnato ad ascoltare con la pancia. Ci ho messo tre giorni. Il quarto, ho sentito arrivare la pioggia.»
 4. **Carbone** (il fuoco che cammina, la luce che scappa, chi si è perso, il branco, le pietre legate). «C'è un ragazzo che le porta il carbone. Si chiama Dolfo. Lui parla sempre, lei non sente mai. Vanno d'accordissimo.»
-5. **La piazza vuota** (ricordi sparsi, pioggia di piume, la torre sospesa, le campane del foglio, il branco). «Lucilla vuole fondere una campana per chi non torna. Grande come una piazza. Le ho chiesto dove la metterà. Ha guardato il vuoto.»
+5. **La piazza vuota** (ricordi sparsi, pioggia di piume, la vecchia torre, le campane del foglio, il branco). «Lucilla vuole fondere una campana per chi non torna. Grande come una piazza. Le ho chiesto dove la metterà. Ha guardato il vuoto.»
 6. **Cucchiai e medaglie** (le pietre legate, acqua e fuoco, il fuoco che cammina, il branco, la luce che scappa). «In cento hanno portato il bronzo: chiavi, cucchiai, medaglie. Una bambina ha portato un campanellino. Lucilla l'ha messo per ultimo.»
-7. **Nessuno respira** (la torre sospesa, ricordi sparsi, pioggia di piume, chi si è perso, le campane del foglio). «Stanotte l'hanno appesa. Nessuno respirava. Lucilla ha messo la mano sul bronzo e ha detto: aspetta. Aspetta.»
-8. **La campana che aspetta** (il fuoco che cammina, il branco, la torre sospesa, le pietre legate, il capobranco). «Non ha ancora suonato. Lucilla dice che va bene così. Una campana che aspetta è una porta lasciata aperta.»
+7. **Nessuno respira** (la vecchia torre, ricordi sparsi, pioggia di piume, chi si è perso, le campane del foglio). «Stanotte l'hanno appesa. Nessuno respirava. Lucilla ha messo la mano sul bronzo e ha detto: aspetta. Aspetta.»
+8. **La campana che aspetta** (il fuoco che cammina, il branco, la vecchia torre, le pietre legate, il capobranco). «Non ha ancora suonato. Lucilla dice che va bene così. Una campana che aspetta è una porta lasciata aperta.»
 
 ### Quaderno dei passi
 
-1. **Il primo gradino** (la torre sospesa, le pietre legate, il branco, ricordi sparsi, il fuoco che cammina). «Ottavio costruisce scale. Vuole risalire senza pagare: gradini così bassi che la voragine non se ne accorga.»
+1. **Il primo gradino** (la vecchia torre, le pietre legate, il branco, ricordi sparsi, il fuoco che cammina). «Ottavio costruisce scale. Vuole risalire senza pagare: gradini così bassi che la voragine non se ne accorga.»
 2. **Trecento** (acqua e fuoco, la luce che scappa, le campane del foglio, pioggia di piume, il branco). «Ha fatto i conti su un muro intero. Servono un milione di gradini. Ne ha posati trecento. È di ottimo umore.»
-3. **La parola forchetta** (chi si è perso, la torre sospesa, il fuoco che cammina, le pietre legate, ricordi sparsi). «Ogni sera sale, e ogni sera dimentica una cosa piccola. Ieri il sale. Oggi la parola forchetta.»
-4. **Chi impara a camminare** (pioggia di piume, il branco, la torre sospesa, la luce che scappa, acqua e fuoco). «Gli ho detto di smettere. Mi ha risposto: a casa c'è mio figlio che impara a camminare. Un gradino lo devo fare anch'io.»
+3. **La parola forchetta** (chi si è perso, la vecchia torre, il fuoco che cammina, le pietre legate, ricordi sparsi). «Ogni sera sale, e ogni sera dimentica una cosa piccola. Ieri il sale. Oggi la parola forchetta.»
+4. **Chi impara a camminare** (pioggia di piume, il branco, la vecchia torre, la luce che scappa, acqua e fuoco). «Gli ho detto di smettere. Mi ha risposto: a casa c'è mio figlio che impara a camminare. Un gradino lo devo fare anch'io.»
 5. **Costruire in tanti** (ricordi sparsi, le campane del foglio, il branco, le pietre legate, chi si è perso). «Altri si sono messi a costruire con lui. Nessuno chiede più dove porta la scala. Ci si vuole bene, e si sale.»
-6. **Scherzavo** (il fuoco che cammina, la torre sospesa, pioggia di piume, acqua e fuoco, le campane del foglio). «Oggi Ottavio mi ha chiesto chi sono. Poi ha riso, e ha detto: scherzavo. Non scherzava.»
-7. **Lo stesso nome** (la luce che scappa, il branco, la torre sospesa, chi si è perso, le pietre legate). «Ha inciso un nome su ogni gradino, sempre lo stesso. Dice che non sa di chi è, ma che gli viene bene.»
-8. **La mano che saluta** (acqua e fuoco, ricordi sparsi, il fuoco che cammina, la torre sospesa, il capobranco). «La scala non arriva da nessuna parte. Però, se la guardi dal fondo, sembra una mano che saluta.»
+6. **Scherzavo** (il fuoco che cammina, la vecchia torre, pioggia di piume, acqua e fuoco, le campane del foglio). «Oggi Ottavio mi ha chiesto chi sono. Poi ha riso, e ha detto: scherzavo. Non scherzava.»
+7. **Lo stesso nome** (la luce che scappa, il branco, la vecchia torre, chi si è perso, le pietre legate). «Ha inciso un nome su ogni gradino, sempre lo stesso. Dice che non sa di chi è, ma che gli viene bene.»
+8. **La mano che saluta** (acqua e fuoco, ricordi sparsi, il fuoco che cammina, la vecchia torre, il capobranco). «La scala non arriva da nessuna parte. Però, se la guardi dal fondo, sembra una mano che saluta.»
 
 ### Quaderno delle luci
 
-1. **Il faro** (pioggia di piume, il fuoco che cammina, ricordi sparsi, la torre sospesa, acqua e fuoco). «Quaggiù c'è un faro, e nel faro c'è Nora. Accende la luce per barche che non esistono. Ancora, dice lei.»
+1. **Il faro** (pioggia di piume, il fuoco che cammina, ricordi sparsi, la vecchia torre, acqua e fuoco). «Quaggiù c'è un faro, e nel faro c'è Nora. Accende la luce per barche che non esistono. Ancora, dice lei.»
 2. **Novemila** (il branco, chi si è perso, le campane del foglio, le pietre legate, la luce che scappa). «Nora conta le luci del mare, ogni notte. Dice che sono novemila, e che ogni tanto ne arriva una nuova.»
-3. **Quello che cade** (la torre sospesa, pioggia di piume, acqua e fuoco, il branco, il fuoco che cammina). «Le ho chiesto che cosa sono. Mi ha detto: quello che la gente lascia cadere quando risale. Qualcuno le raccoglie. Non io.»
-4. **Un respiro nel buio** (ricordi sparsi, le pietre legate, chi si è perso, la torre sospesa, pioggia di piume). «Chi, allora? Nora ha spento il faro. Nel buio, qualcosa di grande ha respirato, molto piano.»
+3. **Quello che cade** (la vecchia torre, pioggia di piume, acqua e fuoco, il branco, il fuoco che cammina). «Le ho chiesto che cosa sono. Mi ha detto: quello che la gente lascia cadere quando risale. Qualcuno le raccoglie. Non io.»
+4. **Un respiro nel buio** (ricordi sparsi, le pietre legate, chi si è perso, la vecchia torre, pioggia di piume). «Chi, allora? Nora ha spento il faro. Nel buio, qualcosa di grande ha respirato, molto piano.»
 5. **Troppo grande** (le campane del foglio, il fuoco che cammina, il branco, la luce che scappa, acqua e fuoco). «Non ne ho avuto paura. Ne ho avuto pena. È così grande, e nessuno gli ha mai detto grazie.»
-6. **La ninna nanna** (la torre sospesa, chi si è perso, pioggia di piume, ricordi sparsi, le pietre legate). «La balena è arrivata stasera. Nora dice che è una ninna nanna, cantata da così tante persone che ha imparato a nuotare.»
-7. **Una notte al faro** (le pietre legate, il branco, acqua e fuoco, la torre sospesa, il fuoco che cammina). «Nora mi ha chiesto di tenere acceso il faro, per una notte. Adesso lo so, perché lo fa. Per non essere l'unica a guardare.»
-8. **Più giù** (pioggia di piume, ricordi sparsi, le campane del foglio, la torre sospesa, il capobranco). «Vado più giù. Lascio qui i miei quaderni. Se li trovi tu, vuol dire che sei scesa a cercarmi. E allora, tesoro, sono già meno sola.»
+6. **La ninna nanna** (la vecchia torre, chi si è perso, pioggia di piume, ricordi sparsi, le pietre legate). «La balena è arrivata stasera. Nora dice che è una ninna nanna, cantata da così tante persone che ha imparato a nuotare.»
+7. **Una notte al faro** (le pietre legate, il branco, acqua e fuoco, la vecchia torre, il fuoco che cammina). «Nora mi ha chiesto di tenere acceso il faro, per una notte. Adesso lo so, perché lo fa. Per non essere l'unica a guardare.»
+8. **Più giù** (pioggia di piume, ricordi sparsi, le campane del foglio, la vecchia torre, il capobranco). «Vado più giù. Lascio qui i miei quaderni. Se li trovi tu, vuol dire che sei scesa a cercarmi. E allora, tesoro, sono già meno sola.»
 
 ## Il rifugio (costruire, da soli o con gli amici)
 Fuori dalla storia: una terrazza libera con quattro terre attorno (bosco, cava, pozze d'argilla, giardino di cristallo).
@@ -171,7 +171,7 @@ Fuori dalla storia: una terrazza libera con quattro terre attorno (bosco, cava, 
 - **Voci**: spente di base, si accendono dal menu.
 - **Rete**: `js/rete.js` su Firebase Realtime Database con accesso anonimo; indirizzo in `js/rete-dati.js`, regole da incollare in `rete/regole.json`. Da soli si salva sul telefono.
 
-## Anno zero e i cinquanta anelli (versione 3.1)
+## Anno zero e i cinquanta anelli (versione 3.2)
 - **Inizio.** Dieci domande concrete: ogni risposta vale per un mestiere solo, il risultato cita le risposte date e l'ultima parola spetta a chi gioca. Si decide il mestiere (Costruttore, Mago, Domatore, Medico del Seicento, Medico del Duemila, Meccanico, Acrobata, Cartografo). Poi parte il filmato personale: nome, volto, mestiere e risposte cambiano scene e frasi. È recitato in 3D dal personaggio di chi gioca (`regia.js`), non più fatto di immagini. Finisce sull'orlo, con l'urlo del buco.
 - **L'Orlo.** Il prato intorno alla voragine (nel codice si chiama ancora isola). Tasche vuote. Quattro passi: riparo, materiale, fuoco, argano. Solo allora si scende.
 - **Anelli.** Cinquanta, a dieci regni. In ognuno: una raccolta, una prova diversa, una terza prova che cambia (un riparo nuovo, una vecchia casa da aggiustare, le provviste, oppure un agguato all'argano), l'argano da costruire. Poi ci si cala col sediolino. Con l'animaletto dell'anello si parla quando si vuole: dopo la prima volta ha frasi nuove (`PAROLE`). Ogni dieci anelli un guardiano più forte, nove villaggi con mercato e anziano, un libro di magia, una bestia volante da domare.
@@ -194,6 +194,10 @@ Fuori dalla storia: una terrazza libera con quattro terre attorno (bosco, cava, 
 - **Chi sei.** Nello specchio: femmina o maschio, altezza, grandezza e distanza degli occhi, colore delle labbra, bocca, naso, sopracciglia, statura, forma del viso. Sono in coda allo stesso numero (`VISO_A`). In rete viaggiano nel dodicesimo numero della posizione, a turno con gli animali: chi ha una versione vecchia vede il personaggio senza questi ritocchi.
 - **Animali.** Dodici specie normali in quattro colori (`animali.js`), sull'Orlo e nei primi cinque anelli. Con 3 fibra fanno amicizia (il Domatore non ne ha bisogno). Ne seguono fino a tre, gli altri aspettano sull'Orlo; in tutto venti. Nome e compagnia dal Menu, Animali. A terra camminano sui passi di chi guida, ponti compresi; da fermi si accucciano; coi mostri vicini stanno dietro. In volo vola solo chi ha le ali o galleggia nell'aria, gli altri salgono in groppa.
 - **Animali del profondo.** Dal sesto anello in giù ogni regno ne ha due tutti suoi (`strani.js`), e quelli normali diventano sempre più rari: due strani su sei al sesto, tutti dal quarantunesimo. Acque: gattopesce, assolotto lucente. Nuvole: pecora nuvola, coniglio aquilone. Sabbia: volpe clessidra, scarabeo del sole. Funghi: riccio fungaio, rospo lanterna. Ghiaccio: cervo di brina, pinguino cometa. Ferro: topo a molla, gufo orologio (segna l'ora vera dell'anello). Fuoco: salamandra di brace, pulcino di fenice. Ossa: cucciolo d'altri tempi, gatto di nebbia. Sogni: volpe dei sogni, balena tascabile. Ognuno mangia qualcosa di suo: fibra, argilla, legno, rame o cristallo.
+- **La torre.** Negli anelli 4, 6, 15, 17, 28, 39 e 41 c'è una torre di pietra (`torre.js`), sempre nello stesso posto per tutti: scala a chiocciola con ringhiera, qualche gradino crollato da saltare, terrazza con i merli. In cima, Guarda accende una luce verde sul posto scelto. Camminando non si cade: si vola giù solo saltando.
+- **Bussare.** Alle case dei villaggi si bussa (`incontri.js`): qualcuno apre, la prima volta regala qualcosa, di notte rimanda al riparo.
+- **Bestie del cielo.** Da fermi, quando una passa sopra, Fischia la fa scendere accanto. Si accarezza, e con 5 fibra ci si sale. La vedono atterrare anche gli amici.
+- **Vita.** Non c'è un numero massimo di cadute. Una lanterna ogni 45 secondi se cibo e acqua sono sopra la metà e non ci sono mostri. Toccando le lanterne si legge tutto.
 - **Volo.** In sella si parte già in aria e si va ovunque, anche sul vuoto tra gli isolotti. La quota resta quella; Sali e Scendi la cambiano, e vicino al terreno la bestia si alza da sola. Alcune bestie libere girano tra gli isolotti per conto loro.
 - **Corri.** Tasto che resta acceso (tasto R sul computer). Vale anche in volo.
 - **Chiamate.** «Chiama un amico» è un messaggio della stanza con una forma fissa (`chiamate.js`). Chi gioca vede un avviso grande. A gioco chiuso arriva una notifica vera, dalla linea di Google del telefono: ogni telefono si iscrive con una chiave sua e lascia il suo campanello nella stanza (`d/`); chi chiama lo suona (`Campanello.java`, `Busta.java`). Finché una prova non è arrivata davvero, resta acceso anche il vecchio ascolto (`Ascolto.java`). In Opzioni, «Prova la notifica» dice quale passo non va. Se l'app viene chiusa con «Termina» dalle impostazioni, Android blocca ogni notifica finché non si riapre.
